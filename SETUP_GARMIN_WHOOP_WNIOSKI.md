@@ -6,12 +6,94 @@ Po akceptacji wracamy do kodu i robimy przycisk „Połącz z Garminem / Whoop�
 
 ---
 
-## GARMIN (Health API)
+## GARMIN — PLAN POŁĄCZENIA (stan na 14.11.2026)
 
-Co dostaniemy: sen, tętno spoczynkowe, Body Battery, stres, HRV — automatycznie, bez ręcznych plików .fit.
+**Program jest znowu otwarty.** Garmin wznowił przyjmowanie wniosków 21.10.2026 po około
+siedmiu miesiącach przerwy. Sprawdzone na oficjalnej stronie programu
+(https://developer.garmin.com/gc-developer-program/overview/) — są trzy progi:
+
+| Próg | Dla kogo | Interfejsy | Dostawa danych | Historia | Ilu zawodników | Cena |
+|---|---|---|---|---|---|---|
+| **Personal** | jedna osoba, własne dane | Activity, Health, Women's Health | tylko pobieranie | — | własne konto | darmowy |
+| **Starter** | firmy i twórcy na starcie | Activity, Health, Training, Courses, Women's Health | tylko wypychanie (push) | **brak** | „ograniczona" (wg DC Rainmaker ok. 1000) | darmowy |
+| **Enterprise** | duża skala | to samo + Golf | push albo ping/pull | od 1 miesiąca | bez limitu | wg doniesień 1000 USD wpisowego + opłata za aktywnego zawodnika |
+
+Ceny Enterprise i limit Startera pochodzą z doniesień (DC Rainmaker), nie ze strony Garmina.
+Garmin nie publikuje listy metryk w każdym progu — **czy HRV i Body Battery są w Starterze,
+okaże się dopiero po pierwszym prawdziwym pakiecie danych.**
+
+### Kolejność — trzy kroki, każdy daje dowód potrzebny w następnym
+
+**Krok 1 — klucz osobisty (dziś, 15 minut, bez wniosku).**
+Zaloguj się na stronie Garmin Connect i utwórz własny klucz API. Token żyje 24 godziny,
+klucz od 30 dni do roku, odświeżania nie ma. To NIE jest droga dla użytkowników velm
+(klucz jest tylko do własnych danych) — to sposób, żeby na Twoim koncie zobaczyć prawdziwy
+kształt danych i odpowiedzieć na pytania, na które Garmin nie odpowiada: czy przychodzi HRV,
+czy czas jest „w ruchu", czy dystans jest w sesji. Tego dotąd nie wiedzieliśmy o żadnym źródle.
+
+**Krok 2 — wniosek o Starter (złożyć od razu, równolegle).**
+Formularz jest dla „firm, organizacji i innych podmiotów komercyjnych" i składa go ten,
+kto jest właścicielem aplikacji. Pyta o: adres polityki prywatności (mamy: `/privacy.html`),
+model biznesowy, spodziewaną liczbę użytkowników w 12 miesięcy (wpisz 100–1000) oraz
+**zewnętrzne usługi, które będą przetwarzać dane z Garmina** — tu trzeba wpisać Anthropic,
+Supabase i Railway. Aplikacja ma znaczek „niezweryfikowana", dopóki Garmin jej nie przejrzy.
+
+**Krok 3 — budowa (po akceptacji, ok. 3–5 dni pracy).** Szczegóły niżej.
+
+### Trzy warunki umowy, które dotyczą velm wprost
+
+Z umowy deweloperskiej (wersja B, marzec 2026), wg streszczenia — **przed podpisaniem
+przeczytać oryginał**:
+
+1. **Punkt 15.10 — sztuczna inteligencja.** Użycie danych zawodnika w AI wymaga
+   **widocznej informacji o AI i wyraźnej, odwoływalnej zgody**. velm wysyła dane do
+   Claude, więc przy przycisku „Połącz z Garminem" musi stanąć osobna zgoda (nie ukryta
+   w regulaminie) i przycisk jej cofnięcia. Polityka prywatności już opisuje Anthropic —
+   brakuje samego ekranu zgody.
+2. **Punkt 6.4 — oznaczenie źródła.** Wszędzie, gdzie pokazujemy dane z Garmina, także
+   wyliczone z nich wskaźniki (Forma, gotowość), musi być dopisek o Garminie według ich
+   wytycznych graficznych.
+3. **Punkty 9.2 i 10.1 — niepewność.** Garmin może wypowiedzieć umowę z 30-dniowym
+   terminem i wprowadzić opłaty z 30-dniowym uprzedzeniem. Dlatego Garmin nie może być
+   jedynym kanałem — Health Connect zostaje jako droga zapasowa.
+
+### Co zbudować po akceptacji
+
+Większość już stoi — warstwa z `velm-backend/lib/` (wrzesień 2026) była pisana pod wiele źródeł:
+
+| Element | Stan | Do zrobienia |
+|---|---|---|
+| Tabele `connections`, `activities`, `wellness`, `sync_log` | są na produkcji | — |
+| Odsiewanie duplikatów między źródłami (`lib/dedup.js`) | jest, 132 testy | dopisać `garmin` do `source_priority` nad `health_connect` |
+| Pomijanie biegów przekazanych przez telefon (`RELAY_PACKAGES`) | jest | — |
+| Logowanie OAuth 2.0 (`/api/garmin/connect`, `/callback`) | **brak** | wzór: Polar w `server.js` (jednorazowy `state`, token w bazie) |
+| Odbiornik danych `POST /api/garmin/webhook` | **brak** | Starter działa TYLKO na wypychaniu — to jest serce integracji |
+| Tłumacz ładunku Garmina na wspólny kształt (`lib/canonical.js`) | **brak** | `fromGarminActivity`, `fromGarminDaily` (sen, HRV, tętno spoczynkowe) |
+| Rozłączenie + usunięcie danych na żądanie Garmina | **brak** | Garmin wysyła powiadomienie o cofnięciu zgody — trzeba je obsłużyć |
+| Ekran zgody na AI + dopisek o źródle | **brak** | patrz warunki 1 i 2 wyżej |
+
+**Trzy rzeczy, o których łatwo zapomnieć:**
+
+- **Starter nie daje historii.** Nowy zawodnik po połączeniu ma w velm pusto, dopóki nie
+  pobiegnie. Pierwszy plan trzeba więc dalej układać z ankiety, a na ekranie powiedzieć
+  wprost „dane zaczną spływać od następnego treningu" — inaczej wygląda to na awarię.
+- **Odbiornik musi odpowiadać natychmiast** (200 w ułamku sekundy) i przetwarzać w tle.
+  Garmin wyłącza odbiorniki, które się spóźniają. Ładunek zapisać, potem dopiero analizować.
+- **Z plików aktywności zniknęły VO2 max, czas regeneracji i „performance condition"**
+  (Runalyze, 6.10.2026) — Garmin wycina pola nieudokumentowane. Nie planować na nich niczego.
+
+### Co z dotychczasowymi drogami
+
+- **Health Connect** — zostaje jako darmowa droga na Androidzie i jedyna dla Samsunga.
+  Nadal ani razu nie uruchomiony na prawdziwym telefonie; to wciąż pierwszy test do zrobienia.
+- **intervals.icu** — przestaje być konieczny jako przekaźnik Garmina. Zostawić kod, nie rozwijać.
+- **Agregator (Terra, ok. 399 USD/mies.)** — niepotrzebny, dopóki Starter wystarcza.
+- **Strava** — punkt 5.3 jej regulaminu (zakaz użycia danych w AI) nadal nierozstrzygnięty.
+
+### Stare kroki wniosku (formularz wygląda dziś inaczej — traktować jako ściągę z opisem aplikacji)
 
 1. Wejdź na **https://developer.garmin.com/gc-developer-program/**
-2. Kliknij **„Request Access”** (prawy górny róg / sekcja Health API).
+2. Kliknij **„Request Now”** przy progu Starter.
 3. Zaloguj się swoim kontem Garmin (tym samym co w zegarku) albo załóż nowe na firmę.
 4. Wypełnij formularz zgłoszeniowy. Co wpisać:
    - **Company/App name:** velm
@@ -20,7 +102,7 @@ Co dostaniemy: sen, tętno spoczynkowe, Body Battery, stres, HRV — automatyczn
      > velm is an AI-powered running coach app (PWA + mobile). It creates weekly training plans and adapts them using the runner's daily wellness data. We request Health API access to read sleep, resting heart rate, Body Battery, stress and HRV so our AI coach can adjust training load and recovery recommendations.
    - **Use case:** Health & Fitness / Training optimization
    - **Ilość użytkowników:** wpisz szczerze (np. „pre-launch, expected <1000 in first year”)
-5. Wyślij i czekaj na maila. Według FAQ Garmina potwierdzenie statusu wniosku przychodzi w ciągu **2 dni roboczych**, a typowa integracja zajmuje potem **1–4 tygodnie**.
+5. Wyślij i czekaj na maila. Garmin nie podaje terminu rozpatrzenia. (Dawne „2 dni robocze" z FAQ okazało się nieaktualnym szablonem — nie planować pod tę liczbę.)
 6. Po otrzymaniu akceptacji dostaniesz Consumer Key + Secret. **Nie wklejaj ich nigdzie do kodu** — wrzucimy je jako zmienne środowiskowe na Railway (tak jak Strava).
 
 ## WHOOP (Developer Platform)
