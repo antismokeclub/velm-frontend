@@ -416,7 +416,7 @@
             const celBlock = celShort ? `
                 <div class="week-stat-anim" style="margin-top:10px;padding:14px 16px;background:#FFFFFF;border:1px solid rgba(235,235,235,0.5);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.03);animation-delay:500ms;">
                     <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8A8A8A;margin-bottom:5px;">${t('cal.weekgoal')}</div>
-                    <div style="font-size:13px;color:#111;line-height:1.55;">${celShort}</div>
+                    <div style="font-size:13px;color:#111;line-height:1.55;">${sanitizeHTML(celShort)}</div>
                 </div>` : '';
 
             const animClass = slideAnim === 'left' ? 'cal-slide-in-left' : slideAnim === 'right' ? 'cal-slide-in-right' : 'cal-animate';
@@ -562,8 +562,8 @@
                     <div style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0;"></div>
                     <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.12em;color:#111;font-family:'Inter',sans-serif;">${t('cal.desc')}</div>
                 </div>
-                ${day.opis ? `<div style="font-size:14px;color:#333;line-height:1.75;font-weight:400;font-family:'Inter',sans-serif;">${day.opis}</div>` : ''}
-                ${day.uwagi ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid #EBEBEB;font-size:13px;color:#8A8A8A;font-style:italic;line-height:1.6;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${day.uwagi}</div>` : ''}
+                ${day.opis ? `<div style="font-size:14px;color:#333;line-height:1.75;font-weight:400;font-family:'Inter',sans-serif;">${sanitizeHTML(day.opis)}</div>` : ''}
+                ${day.uwagi ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid #EBEBEB;font-size:13px;color:#8A8A8A;font-style:italic;line-height:1.6;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(day.uwagi)}</div>` : ''}
             </div>`;
         }
 
@@ -597,7 +597,7 @@
                 return `${header}<div style="text-align:center;padding:16px 0;">
                     <div style="margin-bottom:14px;color:#C4BFB4;">${velmIkona('odpoczynek', 34)}</div>
                     <div style="font-size:15px;color:#8A8A8A;line-height:1.7;font-family:'Inter',sans-serif;">${t('cal.rest.a')}<br>${t('cal.rest.b')}</div>
-                    ${day.uwagi ? `<div style="margin-top:18px;padding:14px 16px;background:var(--surface-color,#fff);border-radius:12px;border:1px solid rgba(235,235,235,0.5);font-size:13px;color:#8A8A8A;font-style:italic;text-align:left;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${day.uwagi}</div>` : ''}
+                    ${day.uwagi ? `<div style="margin-top:18px;padding:14px 16px;background:var(--surface-color,#fff);border-radius:12px;border:1px solid rgba(235,235,235,0.5);font-size:13px;color:#8A8A8A;font-style:italic;text-align:left;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(day.uwagi)}</div>` : ''}
                 </div>`;
             }
 
