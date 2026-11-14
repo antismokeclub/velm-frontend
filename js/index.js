@@ -1018,9 +1018,19 @@ async function done() {
         if (data.accessToken || data.token) localStorage.setItem('velm_token', data.accessToken || data.token);
         if (data.refreshToken) localStorage.setItem('velm_refresh_token', data.refreshToken);
         try{localStorage.removeItem('velm_theme');}catch(x){}
+        try{ if (S.data.name) localStorage.setItem('velm_user_name', String(S.data.name)); }catch(x){}
         // Narada z onboardingu = obejrzana — dashboard nie pokaże jej drugi raz
         const weekKey = data.plan?.tydzien_od || data.plan?.dni?.[0]?.data;
         if (weekKey) localStorage.setItem('velm_narada_seen_week', weekKey);
+        // Konto powstało, ale narada się nie udała (serwer: planPending).
+        // Nie odgrywamy wtedy finału z konfetti i przyciskiem „Zobacz plan",
+        // bo planu NIE MA. Przechodzimy prosto do aplikacji — ta sama narada
+        // zostanie tam zwołana jeszcze raz (checkWeeklyNarada, gałąź „brak planu").
+        if (data.planPending || !data.plan) {
+          velmFinale.fail();
+          window.location.href = 'dashboard.html';
+          return;
+        }
         await velmFinale.success();   // domyka naradę, konfetti, czeka na "Zobacz plan"
         window.location.href = 'dashboard.html';
       } else if (response.status === 409) {

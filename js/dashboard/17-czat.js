@@ -251,7 +251,7 @@
             const reader = response.body.getReader();
             const dekoder = new TextDecoder('utf-8');
             let ogon = '', tresc = '', bubble = null, zakonczone = false;
-            let ostatnieMeta = null, konwId = null, trialLeft, agentOdp = selectedAgent;
+            let ostatnieMeta = null, konwId = null, trialLeft, agentOdp = selectedAgent, kodBledu = null;
 
             // Cisza dłuższa niż 6 s znaczy zwykle, że pośrednik buforuje całą
             // odpowiedź. Nie ponawiamy żądania (to podwójny koszt modelu za
@@ -283,6 +283,7 @@
                     if (dane.agent) agentOdp = dane.agent;
                 } else if (typ === 'error') {
                     zakonczone = true;
+                    kodBledu = (dane && dane.code) || null;
                 }
             };
 
@@ -312,7 +313,10 @@
             removeMessage(loadingId);
             if (!bubble) {
                 // Strumień skończył się bez ani jednego kawałka tekstu.
-                addMessage('ai', t('chat.replyerr'), null, { agent: agentOdp });
+                // Serwer mówi wprost, gdy zawiódł model (np. brak środków na koncie
+                // API) — wtedy „błąd odpowiedzi" wprowadzałoby w błąd: ponowienie
+                // za sekundę nic nie da, a zawodnik powinien wiedzieć, że to nie on.
+                addMessage('ai', t(kodBledu === 'ai_unavailable' ? 'chat.aidown' : 'chat.replyerr'), null, { agent: agentOdp });
                 return;
             }
 
@@ -891,6 +895,15 @@
                 else if (hour < 12) greetingEl.innerText = t('greet.morning');
                 else if (hour < 18) greetingEl.innerText = t('greet.day');
                 else greetingEl.innerText = t('greet.evening');
+            }
+            // Imię zawodnika, a gdy go nie znamy — przetłumaczone „Biegaczu".
+            // Wcześniej w tym miejscu stał sztywny polski napis w HTML-u: nikt
+            // nie widział swojego imienia, a Niemiec czytał „Guten Morgen, Biegaczu".
+            const nameEl = document.getElementById('home-greeting-name');
+            if (nameEl) {
+                let imie = '';
+                try { imie = (localStorage.getItem('velm_user_name') || '').trim().split(/\s+/)[0] || ''; } catch (e) {}
+                nameEl.textContent = imie ? imie.slice(0, 24) : t('greet.runner');
             }
         }
 

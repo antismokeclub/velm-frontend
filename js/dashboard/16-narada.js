@@ -365,9 +365,13 @@
                 try { await apiFetch('/api/coaching/return-checkin', { method: 'POST', body: { userId: currentUserId, trained } }); } catch(e) {}
                 const narada = showNaradaOverlay({ estimateMs: 60000 });
                 try {
-                    await apiFetch('/api/weekly-update', { method: 'POST', body: { userId: currentUserId } });
+                    const wynik = await apiFetch('/api/weekly-update', { method: 'POST', body: { userId: currentUserId } });
                     calendarPlan = null; loadCalendar(); loadTodayCard();
-                    await narada.finish();
+                    // `awaryjny` = model nie odpowiedział i serwer przeniósł stary plan.
+                    // Narady NIE BYŁO, więc nie domykamy animacji „sztab ułożył plan" —
+                    // zamykamy ją i mówimy wprost, co się stało.
+                    if (wynik && wynik.awaryjny) { narada.abort(); showVelmToast(t('nrd.awaryjny'), true); }
+                    else await narada.finish();
                 } catch(e) {
                     narada.abort();
                     if (e.status !== 402) showVelmToast(t('nrd.fail'), true);
@@ -431,7 +435,7 @@
                 // Narada przejmuje ekran — zamknij poranny check-in, gdyby zdążył się otworzyć.
                 if (typeof closeCheckin === 'function') closeCheckin();
                 try {
-                    await apiFetch('/api/weekly-update', { method: 'POST', body: { userId: currentUserId } });
+                    const wynik = await apiFetch('/api/weekly-update', { method: 'POST', body: { userId: currentUserId } });
                     // calendarPlan to wspólny cache — loadCalendar/loadTodayCard
                     // bez wyczyszczenia go od razu wypadają na "if (calendarPlan)"
                     // i renderują STARY plan sprzed narady, bez pytania serwera.
@@ -439,7 +443,8 @@
                     loadCalendar();
                     loadTodayCard();
                     if (typeof loadPlanChanges === 'function') loadPlanChanges();
-                    await narada.finish();
+                    if (wynik && wynik.awaryjny) { narada.abort(); showVelmToast(t('nrd.awaryjny'), true); }
+                    else await narada.finish();
                 } catch (e) {
                     narada.abort();
                     if (e.status === 402) {
@@ -531,7 +536,7 @@
 
             const narada = showNaradaOverlay();
             try {
-                await apiFetch('/api/weekly-update', {
+                const wynik = await apiFetch('/api/weekly-update', {
                     method: 'POST',
                     body: { userId: userId }
                 });
@@ -540,7 +545,8 @@
                 loadCalendar();
                 loadTodayCard();
                 loadPlanChanges();
-                await narada.finish();
+                if (wynik && wynik.awaryjny) { narada.abort(); showVelmToast(t('nrd.awaryjny'), true); }
+                else await narada.finish();
                 resetBtn();
             } catch(e) {
                 narada.abort();
@@ -549,7 +555,8 @@
                     showPaywall(e.data?.message || t('nrd.premium.short'), { surveyAvailable: e.data?.surveyAvailable });
                     return;
                 }
-                showVelmToast(e?.message || t('nrd.generr'), true);
+                showVelmToast(e?.data?.code === 'ai_unavailable' ? t('nrd.fail.call')
+                    : (e?.message || t('nrd.generr')), true);
             }
         }
 

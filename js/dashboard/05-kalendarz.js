@@ -181,7 +181,11 @@
             // formatRange sam skraca powtórzony miesiąc ("1–7 sierpnia 2026")
             // i odmienia go poprawnie w każdym języku.
             const weekLabel = _i18nDateRange(from, to, { day: 'numeric', month: 'long', year: 'numeric' });
-            const dayLbl = _dayNamesShort();
+            // Etykieta z DATY, nie z pozycji. Okno tygodnia zaczyna się w dniu
+            // startu planu (patrz loadCalendar), więc pierwsza kolumna to nie
+            // zawsze poniedziałek. _dayNamesShort() ma 0 = poniedziałek.
+            const _skroty = _dayNamesShort();
+            const dayLbl = days.map(d => _skroty[(d.getDay() + 6) % 7]);
 
             // Short type names for compact cards
             const TYPE_SHORT = { easy:t('wshort.easy'), interval:t('wshort.interval'), tempo:t('wshort.tempo'), long:t('wshort.long'), rest:t('wshort.rest'), cross:t('wshort.cross'), walkrun:t('wshort.walkrun') };
@@ -327,7 +331,7 @@
                 const rowY2 = pT + cH + 24;  // type label (colored)
                 const rowY3 = pT + cH + 35;  // pace (amber)
 
-                const dayAbbr   = _dayNamesShort();
+                const dayAbbr   = dayLbl;   // te same etykiety co w kafelkach dni — liczone z dat
                 const xLabels   = cd.map((_,i) => `<text x="${xs[i].toFixed(1)}" y="${rowY1}" text-anchor="middle" font-size="8" fill="#8A8A8A" font-family="Inter,sans-serif">${dayAbbr[i]}</text>`).join('');
                 const typeLabels = cd.map((d,i) => {
                     const col = d.hasData && d.short !== 'Rest' ? d.color : '#C8C2B8';
@@ -725,8 +729,32 @@
                 </div>`;
         }
 
+        // Ustawia okno widoku tygodnia na 7 dni planu — RAZ na plan.
+        //
+        // Musi być osobną funkcją wołaną z OBU gałęzi loadCalendar: `calendarPlan`
+        // to pamięć wspólna i zwykle wypełnia ją karta „dziś" na Domu, zanim
+        // zawodnik otworzy Kalendarz. Gałąź pobierająca plan (niżej) wtedy się
+        // nie wykonuje — i ustawienie okna, które stało tylko tam, nie działało
+        // prawie nigdy. Pamiętamy, dla którego planu już wyrównano, żeby strzałki
+        // ‹ › nie były cofane przy każdym powrocie na zakładkę.
+        let _calOknoDlaPlanu = null;
+        function _wyrownajOknoDoPlanu() {
+            const start = calendarPlan?.dni?.[0]?.data;
+            if (!start) return null;
+            const klucz = String(start).slice(0, 10);
+            // 'T00:00:00' = północ LOKALNA. Sama data 'RRRR-MM-DD' parsuje się jako
+            // północ UTC, czyli na zachód od Greenwich jako POPRZEDNI dzień.
+            const planStart = new Date(klucz + 'T00:00:00');
+            if (isNaN(planStart.getTime())) return null;
+            if (_calOknoDlaPlanu !== klucz) {
+                _calOknoDlaPlanu = klucz;
+                calWeekStart = planStart;
+            }
+            return planStart;
+        }
+
         async function loadCalendar() {
-            if (calendarPlan) { renderCalendar(); updateCalToggle(calView); return; }
+            if (calendarPlan) { _wyrownajOknoDoPlanu(); renderCalendar(); updateCalToggle(calView); return; }
             const calContent = document.getElementById('cal-content');
             if (!calContent) return;
 
@@ -753,10 +781,15 @@
                 const _rawPlan = data?.plan?.plan ?? data?.plan ?? null;
                 calendarPlan = (_rawPlan && Array.isArray(_rawPlan.dni)) ? _rawPlan : null;
                 if (calendarPlan?.dni?.length) {
-                    calWeekStart  = getMonday(new Date(calendarPlan.dni[0].data));
+                    // OKNO TYGODNIA = OKNO PLANU, nie tydzień kalendarzowy.
+                    // Plan jest kroczący: zaczyna się w dniu narady i trwa 7 dni.
+                    // Wcześniej widok ustawiał się na poniedziałek, więc plan
+                    // zaczęty w czwartek był pocięty na dwa ekrany, a „km w tygodniu"
+                    // liczyło tylko tę część, która zmieściła się do niedzieli
+                    // (np. 24 km z 56). Teraz 7 kolumn to dokładnie 7 dni planu.
+                    const planStart = _wyrownajOknoDoPlanu() || new Date();
                     calSelectedDay = toDateStr(new Date());
                     // sync month view to first plan week
-                    const planStart = new Date(calendarPlan.dni[0].data);
                     calMonth = planStart.getMonth();
                     calYear  = planStart.getFullYear();
                     renderCalendar();

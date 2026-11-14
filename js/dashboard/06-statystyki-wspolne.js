@@ -10,7 +10,11 @@
             const start = performance.now();
             const ease  = t => 1 - Math.pow(1 - t, 3);
             (function tick(now) {
-                const t = Math.min((now - start) / duration, 1);
+                // Dolna granica też: znacznik czasu klatki bywa WCZEŚNIEJSZY niż
+                // `start` (klatka zaczęła się, zanim skrypt zdążył go odczytać,
+                // albo karta wróciła z tła). Ujemny postęp po wygładzeniu
+                // sześciennym dawał na ekranie liczby typu „-1711".
+                const t = Math.max(0, Math.min((now - start) / duration, 1));
                 const v = from + (to - from) * ease(t);
                 el.textContent = (Number.isInteger(to) ? Math.round(v) : v.toFixed(1)) + suffix;
                 if (t < 1) requestAnimationFrame(tick);
