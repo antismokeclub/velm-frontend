@@ -89,10 +89,12 @@
         // interwałowy) — jeden widget, inny krok/format zależnie od _fuKmUnit
         let _fuKmUnit = 'km';
         let _checkinStepsLockedHeight = 0;
-        function openCheckinSmart() {
+        async function openCheckinSmart() {
             const today = todayStr();
             const morningDone = localStorage.getItem('velm_checkin_morning_done');
-            if (morningDone !== today) {
+            // Poranny check-in to dane o zdrowiu. Odmowa nie blokuje check-inu po treningu.
+            const rano = morningDone !== today && (maZgodeZdrowie() || await poprosOZgodeZdrowie('zg.po.checkin'));
+            if (rano) {
                 openCheckin('morning');
                 return;
             }
@@ -105,7 +107,7 @@
                 openCheckin('post', window._todayTyp, window._todayKm);
                 return;
             }
-            showVelmToast(t('ci.alreadydone'));
+            if (morningDone === today || postDone === today) showVelmToast(t('ci.alreadydone'));
         }
 
         function _ciSetText(id, txt) {
@@ -1153,7 +1155,7 @@
         }; }
         function _FU_2C_OPTS_() { return [
             {key:'zmeczenie',label:t('ci.cause.zmeczenie'),color:'#C07264'},
-            {key:'bol',label:t('ci.cause.bol'),color:'#C07264'},
+            ...(maZgodeZdrowie() ? [{key:'bol',label:t('ci.cause.bol'),color:'#C07264'}] : []),
             {key:'brak_czasu',label:t('ci.cause.brak_czasu'),color:'#C4A35A'},
             {key:'pogoda',label:t('ci.cause.pogoda'),color:'#C4A35A'},
             {key:'motywacja',label:t('ci.cause.motywacja'),color:'#6B8F71'},

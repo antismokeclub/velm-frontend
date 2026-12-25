@@ -172,7 +172,9 @@ function _wizSteps() {
         }
 
         // Wybór karty przesuwa dalej sam — jak w onboardingu (setTimeout(next,190)).
-        function wizPickAdvance(field, val) {
+        async function wizPickAdvance(field, val) {
+            if (field === 'comebackReason' && val === 'injury' && !maZgodeZdrowie()
+                && !(await poprosOZgodeZdrowie('zg.po.kontuzja'))) val = 'break';
             _goalWiz[field] = val;
             renderGoalWiz();
             setTimeout(wizNext, 190);

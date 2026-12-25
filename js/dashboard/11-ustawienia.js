@@ -242,6 +242,7 @@
             const nm = document.getElementById('settings-edit-name')?.value?.trim();
             const rn = document.getElementById('profil-row-name');
             if (rn) rn.textContent = nm || t('prof.name.sub');
+            zapiszStanZgod(_zgody);
             const rd = document.getElementById('profil-row-dni');
             if (rd) rd.textContent = _settingsSelectedDays.length ? tp('prof.days.count', _settingsSelectedDays.length) : t('prof.days.sub');
             const rl = document.getElementById('profil-row-lang');
@@ -255,3 +256,169 @@
             btn.classList.toggle('selected', _settingsSelectedDays.includes(idx));
         }
 
+        // ── ZGODY ────────────────────────────────────────────────
+        // Regulamin jest konieczny, dane o zdrowiu dobrowolne. Prawdę trzyma serwer
+        // (lib/zgody.js), tu jest tylko kopia, żeby nie pytać o coś, co już wiadomo.
+        // Brak kopii (null) = nie wiemy, więc niczego nie blokujemy: serwer i tak odpowie 403.
+        let _zgody = null;
+        function zapiszStanZgod(z) {
+            if (!z || typeof z !== 'object') return;
+            _zgody = z;
+            const w = document.getElementById('profil-row-zgody');
+            if (w) w.textContent = t(z.zdrowie ? 'zg.row.on' : 'zg.row.off');
+        }
+        const maZgodeZdrowie = () => !_zgody || _zgody.zdrowie === true;
+
+        async function _wyslijZgody(decyzja) {
+            const d = await apiFetch('/api/user/' + currentUserId + '/consents', { method: 'PUT', body: decyzja });
+            zapiszStanZgod(d?.zgody);
+            return d?.zgody;
+        }
+
+        // Okno w stylu velmKomunikat. `budowa(karta, zamknij)` dokłada treść; wynik zamknij() wraca z obietnicy.
+        function _oknoZgod(tytul, budowa) {
+            return new Promise(gotowe => {
+                document.getElementById('velm-zgody')?.remove();
+                const tlo = document.createElement('div');
+                tlo.className = 'velm-kom';
+                tlo.id = 'velm-zgody';
+                tlo.setAttribute('role', 'dialog');
+                tlo.setAttribute('aria-modal', 'true');
+                tlo.setAttribute('aria-labelledby', 'velm-zgody-t');
+                const karta = document.createElement('div');
+                karta.className = 'velm-kom-karta';
+                const h = document.createElement('h2');
+                h.id = 'velm-zgody-t';
+                h.textContent = tytul;
+                karta.appendChild(h);
+                budowa(karta, wynik => { tlo.remove(); gotowe(wynik); });
+                tlo.appendChild(karta);
+                document.body.appendChild(tlo);
+                (karta.querySelector('button, input') || karta).focus?.({ preventScroll: true });
+            });
+        }
+        function _zgAkapit(karta, tekst, klasa) {
+            const p = document.createElement('p');
+            if (klasa) p.className = klasa;
+            p.textContent = tekst;
+            karta.appendChild(p);
+            return p;
+        }
+        function _zgPrzycisk(karta, tekst, klasa, akcja) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = klasa;
+            b.textContent = tekst;
+            b.onclick = akcja;
+            karta.appendChild(b);
+            return b;
+        }
+        // „Akceptuję {r} i {p}." z linkami. Teksty są nasze, ale i tak składamy z węzłów, nie z HTML.
+        function _zgRegulamin(cel) {
+            const jez = _appLang === 'pl' ? 'pl' : 'en';
+            const linki = { '{r}': ['/terms.html', 'zg.reg.r'], '{p}': ['/privacy.html', 'zg.reg.p'] };
+            for (const kawalek of t('zg.reg').split(/(\{[rp]\})/)) {
+                const l = linki[kawalek];
+                if (!l) { cel.appendChild(document.createTextNode(kawalek)); continue; }
+                const a = document.createElement('a');
+                a.href = l[0] + '?lang=' + jez;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                a.textContent = t(l[1]);
+                cel.appendChild(a);
+            }
+        }
+        function _zgPole(karta, wypelnij) {
+            const l = document.createElement('label');
+            l.className = 'zg-pole';
+            const c = document.createElement('input');
+            c.type = 'checkbox';
+            const s = document.createElement('span');
+            wypelnij(s);
+            l.append(c, s);
+            karta.appendChild(l);
+            return c;
+        }
+
+        // Konta sprzed regulaminu albo z jego starą wersją. Bez decyzji nie idziemy dalej,
+        // ale zawsze można się wylogować albo usunąć konto.
+        function ekranZgod() {
+            return _oknoZgod(t('zg.scr.t'), (karta, zamknij) => {
+                _zgAkapit(karta, t('zg.scr.p'));
+                const reg = _zgPole(karta, _zgRegulamin);
+                let zdr = null;
+                if (!_zgody?.zdrowie) zdr = _zgPole(karta, s => {
+                    s.appendChild(document.createTextNode(t('zg.zdr')));
+                    const m = document.createElement('small');
+                    m.textContent = t('zg.zdr.h');
+                    s.appendChild(m);
+                });
+                const blad = _zgAkapit(karta, '', 'zg-blad');
+                blad.setAttribute('role', 'alert');
+                const dalej = _zgPrzycisk(karta, t('zg.scr.ok'), 's-btn-primary', async () => {
+                    blad.textContent = '';
+                    if (!reg.checked) { blad.textContent = t('zg.scr.need'); return; }
+                    if (zdr && !zdr.checked && !confirm(t('zg.scr.bez'))) return;
+                    dalej.disabled = true;
+                    try {
+                        await _wyslijZgody(zdr ? { terms: true, health: zdr.checked } : { terms: true });
+                        zamknij(true);
+                    } catch (e) {
+                        blad.textContent = apiErr(e?.data, 'err.noserver');
+                        dalej.disabled = false;
+                    }
+                });
+                _zgPrzycisk(karta, t('acc.logout'), 's-btn-ghost', () => doLogout());
+                _zgPrzycisk(karta, t('acc.delete'), 's-btn-ghost zg-maly', () => deleteAccount());
+            });
+        }
+
+        /** Pyta o zgodę na dane o zdrowiu w miejscu, w którym jest potrzebna. true = jest zgoda. */
+        async function poprosOZgodeZdrowie(powod) {
+            if (_zgody?.zdrowie === true) return true;
+            return _oknoZgod(t('zg.ask.t'), (karta, zamknij) => {
+                if (powod) _zgAkapit(karta, t(powod));
+                _zgAkapit(karta, t('zg.zdr'));
+                _zgAkapit(karta, t('zg.zdr.h'), 'zg-drobne');
+                const blad = _zgAkapit(karta, '', 'zg-blad');
+                blad.setAttribute('role', 'alert');
+                const tak = _zgPrzycisk(karta, t('zg.yes'), 's-btn-primary', async () => {
+                    tak.disabled = true;
+                    try { await _wyslijZgody({ health: true }); zamknij(true); }
+                    catch (e) { blad.textContent = apiErr(e?.data, 'err.noserver'); tak.disabled = false; }
+                });
+                _zgPrzycisk(karta, t('zg.no'), 's-btn-ghost', () => zamknij(false));
+            }).then(ok => ok === true);
+        }
+
+        // Opcje → Konto → Zgody
+        function otworzZgody() {
+            return _oknoZgod(t('zg.set.t'), (karta, zamknij) => {
+                const z = _zgody || {};
+                _zgAkapit(karta, t('zg.set.reg').replace('{v}', z.wersja || '2026-12-26'));
+                const od = z.zdrowieOd ? new Date(z.zdrowieOd) : null;
+                _zgAkapit(karta, z.zdrowie
+                    ? t('zg.set.on').replace('{d}', od && !isNaN(od) ? od.toLocaleDateString(_appLang, { day: 'numeric', month: 'long', year: 'numeric' }) : '')
+                    : t('zg.set.off'));
+                if (z.zdrowie) {
+                    const w = _zgPrzycisk(karta, t('zg.wd'), 's-btn-secondary', async () => {
+                        if (!confirm(t('zg.wd.confirm'))) return;
+                        w.disabled = true;
+                        try {
+                            await _wyslijZgody({ health: false });
+                            // Kopie w telefonie też znikają, a ekrany czytają świeże dane.
+                            for (const k of ['velm_checkin_morning_done', 'velm_strefy', 'velm_watch_connected', 'velm_watch_last_sync']) localStorage.removeItem(k);
+                            zamknij(true);
+                            showVelmToast(t('zg.wd.done'));
+                            setTimeout(() => window.location.reload(), 1600);
+                        } catch (e) { showVelmToast(apiErr(e?.data, 'err.noserver'), true); w.disabled = false; }
+                    });
+                } else {
+                    _zgPrzycisk(karta, t('zg.yes'), 's-btn-secondary', async () => {
+                        zamknij(true);
+                        if (await poprosOZgodeZdrowie()) showVelmToast(t('zg.saved'));
+                    });
+                }
+                _zgPrzycisk(karta, t('com.close'), 's-btn-ghost', () => zamknij(false));
+            });
+        }

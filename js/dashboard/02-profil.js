@@ -110,6 +110,7 @@
                 if (res.status === 401) { forceReauth(t('err.session.relogin')); return; }
                 const data = await res.json();
                 const u = data?.user;
+                zapiszStanZgod(data?.zgody);
                 // Onboarding globalnie — check-in musi wiedzieć, czy DZIŚ jest dzień
                 // startu, a _settingsOnb zapełnia się dopiero po wejściu w ustawienia.
                 window._userOnb = u?.onboarding_data ?? null;

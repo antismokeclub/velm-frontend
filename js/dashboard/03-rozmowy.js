@@ -220,6 +220,10 @@
         }
 
         function selectAgent(agent, btn) {
+            if (agent === 'fizjo' && !maZgodeZdrowie()) {
+                poprosOZgodeZdrowie('zg.po.fizjo').then(ok => { if (ok) selectAgent(agent, btn); });
+                return;
+            }
             selectedAgent = agent;
             _closeAgentSheet();
             const _vc = document.getElementById('view-coach');

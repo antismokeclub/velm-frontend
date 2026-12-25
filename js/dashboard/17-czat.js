@@ -457,6 +457,14 @@
                 // 4. Remove loading
                 removeMessage(loadingId);
 
+                // Fizjo bez zgody na dane o zdrowiu (np. wycofanej na innym telefonie)
+                if (response.status === 403 && data.code === 'health_consent_required') {
+                    addMessage('ai', apiErr(data));
+                    zapiszStanZgod({ ...(_zgody || { regulamin: true }), zdrowie: false });
+                    poprosOZgodeZdrowie('zg.po.fizjo');
+                    return;
+                }
+
                 // Premium paywall
                 if (response.status === 403 && data.error === 'premium_required') {
                     showPaywall(data.message || t('chat.premium'));
