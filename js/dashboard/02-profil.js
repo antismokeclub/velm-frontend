@@ -4,6 +4,15 @@
         let userMaxHR = parseInt(localStorage.getItem('velm_maxHR') || '190');
         let userAge = parseInt(localStorage.getItem('velm_age') || '30');
 
+        // Data startu (albo celu) z profilu. Każdy ekran zapisuje ją pod inną nazwą,
+        // a miejsca, które ją czytały, miały cztery różne kolejności. Tu jest ta sama
+        // co w backendzie (resolveRaceDate w lib/racePrediction.js): `time_race_target`
+        // aktualizuje każda późniejsza zmiana, `distance_race_target` tylko rejestracja.
+        function dataStartu(onb) {
+            const o = onb || {};
+            return o.time_race_target || o.time_race_date || o.dist_goal_date || o.distance_race_target || null;
+        }
+
         // --- Sleep Ring ---
         function getRecommendedSleep(age) {
             if (age < 6)  return 12;

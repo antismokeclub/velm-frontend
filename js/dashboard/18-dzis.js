@@ -190,18 +190,25 @@
                     const fromLabel = TYPE_LABEL(c.original_typ) || c.original_typ || '—';
                     const toLabel = TYPE_LABEL(c.new_typ) || c.new_typ || '—';
                     const hasChange = c.new_day && c.new_day !== c.original_day;
+                    // „2026-12-26" to zapis z bazy, nie dla człowieka → „sob., 26 gru".
+                    const dzienTxt = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '')
+                        ? new Date(d + 'T12:00:00').toLocaleDateString(_appLang, { weekday: 'short', day: 'numeric', month: 'short' })
+                        : sanitizeHTML(d || '—');
+                    // Ten sam dzień, inny trening (interwały → lekki bieg). Wcześniej
+                    // każda taka zmiana podpisywana była jako „pominięty".
+                    const innyTrening = !hasChange && c.new_typ && c.new_typ !== 'rest' && c.new_typ !== c.original_typ;
 
                     return `<div style="background:var(--surface-color);border:1px solid rgba(235,235,235,0.5);border-left:3px solid var(--primary-color);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.03);padding:12px 14px;animation:fadeInUp 0.25s ease both;">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
                             <span style="font-size:11px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.08em;">${t('today.planchange')}</span>
                             <span style="font-size:11px;color:#C8C2B8;">${new Date(c.created_at).toLocaleDateString(_appLang,{day:'numeric',month:'short'})}</span>
                         </div>
-                        <div style="display:flex;align-items:center;gap:8px;font-size:14px;">
-                            <span style="font-weight:600;color:#111;">${c.original_day}</span>
-                            <span style="color:#8A8A8A;">${fromEmoji} ${fromLabel}</span>
-                            ${hasChange ? `<span style="color:#C8C2B8;">→</span><span style="font-weight:600;color:#111;">${c.new_day}</span><span style="color:#8A8A8A;">${toEmoji} ${toLabel}</span>` : `<span style="color:#C8C2B8;font-size:12px;">${t('today.skipped')}</span>`}
+                        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px;">
+                            <span style="font-weight:600;color:#111;">${dzienTxt(c.original_day)}</span>
+                            <span style="color:#8A8A8A;">${fromEmoji} ${sanitizeHTML(fromLabel)}</span>
+                            ${hasChange || innyTrening ? `<span style="color:#C8C2B8;">→</span>${hasChange ? `<span style="font-weight:600;color:#111;">${dzienTxt(c.new_day)}</span>` : ''}${hasChange && c.new_typ === c.original_typ ? '' : `<span style="color:#8A8A8A;">${toEmoji} ${sanitizeHTML(toLabel)}</span>`}` : `<span style="color:#C8C2B8;font-size:12px;">${t('today.skipped')}</span>`}
                         </div>
-                        ${c.reason ? `<div style="font-size:12px;color:#8A8A8A;margin-top:4px;line-height:1.4;">${c.reason}</div>` : ''}
+                        ${c.reason ? `<div style="font-size:12px;color:#8A8A8A;margin-top:4px;line-height:1.4;">${sanitizeHTML(c.reason)}</div>` : ''}
                     </div>`;
                 }).join('');
             } catch(e) { console.error('loadPlanChanges:', e); }
@@ -218,10 +225,7 @@
                 if (currentUserId) {
                     const res  = await authFetch(`${API_BASE}/api/user/${currentUserId}`, { headers: authHeaders() });
                     const data = await res.json();
-                    raceDate = data.user?.onboarding_data?.time_race_target
-                             || data.user?.onboarding_data?.time_race_date
-                             || data.user?.onboarding_data?.dist_goal_date
-                             || null;
+                    raceDate = dataStartu(data.user?.onboarding_data);
                 }
             } catch(e) { console.error('updateRaceCountdown error:', e); }
 

@@ -46,7 +46,7 @@
             // Zapamiętane argumenty — po zmianie języka _refreshActiveView()
             // przerysowuje ten panel bez wołania loadSettings() (patrz 12-i18n.js).
             window._settingsGoalArgs = { user, planData };
-            const raceDate = onb.time_race_target || onb.time_race_date || onb.dist_goal_date || null;
+            const raceDate = dataStartu(onb);
             _setText(['cel-sum-dist','cel-d-dist'], _celGoalLabel(onb));
 
             let dateTxt = '—', leftTxt = t('set.setracedate'), pct = null;
@@ -136,7 +136,7 @@
                 const { user } = userRes.ok ? await userRes.json() : {};
                 const planData = planRes.ok ? await planRes.json() : {};
                 const onb = user?.onboarding_data ?? {};
-                const raceDate = onb.time_race_date ?? onb.dist_goal_date ?? null;
+                const raceDate = dataStartu(onb);
 
                 // Profil — avatar initials + editable fields
                 const name = user?.name ?? onb.name ?? '—';

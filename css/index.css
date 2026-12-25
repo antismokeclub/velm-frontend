@@ -178,7 +178,7 @@
     .txt:focus{border-color:var(--navy)}
 
     /* ════════════════════════════════
-       HERO CHART – POLISHED
+       EKRAN POWITALNY – KARTA TYGODNIA
     ════════════════════════════════ */
     .chart-card{width:100%;border-radius:22px;background:var(--navy);overflow:visible;margin:16px 0 24px;position:relative}
     .chart-card-inner{border-radius:22px;overflow:hidden;position:relative}
@@ -187,56 +187,38 @@
     .chart-card::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,.06) 1px,transparent 1px);background-size:20px 20px;pointer-events:none;z-index:0}
 
     .ch-top{padding:20px 20px 0;position:relative;z-index:1}
-    .ch-logo{position:absolute;top:18px;right:18px;font-family:var(--font-d);font-size:13px;font-weight:800;color:rgba(255,255,255,.18);letter-spacing:-.03em}
-    .ch-ey{font-size:10px;font-weight:600;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:.12em;margin-bottom:6px}
+    .ch-ey{font-size:12px;font-weight:500;color:rgba(255,255,255,.62);margin-bottom:4px}
 
-    /* animated counter number */
-    .ch-num{font-family:var(--font-d);font-size:40px;font-weight:800;color:#fff;letter-spacing:-.05em;line-height:1;display:flex;align-items:baseline;gap:4px}
-    .ch-num-val{display:inline-block}
-    .ch-num sup{font-size:16px;font-weight:500;color:rgba(255,255,255,.45);vertical-align:super;margin-left:2px}
-    .ch-sub{font-size:12px;color:rgba(255,255,255,.35);margin-top:4px;margin-bottom:16px}
-
-    /* badges */
-    .ch-badges{display:flex;gap:8px;margin-bottom:18px}
-    .ch-badge{display:flex;align-items:center;gap:5px;border-radius:99px;padding:5px 11px;font-size:11px;font-weight:600}
-    .cb-g{background:rgba(74,222,128,.15);color:#4ade80}
-    .cb-b{background:rgba(147,197,253,.1);color:#93c5fd}
-    .cbd{width:6px;height:6px;border-radius:50%;background:currentColor}
-
-    /* chart SVG */
-    .ch-svg-w{position:relative;padding:0 20px;z-index:1;overflow:visible}
-    .ch-svg{width:100%;display:block;overflow:visible}
-
-    /* week labels */
-    .ch-wks{display:flex;justify-content:space-between;padding:6px 20px 0;z-index:1;position:relative}
-    .ch-wk{font-size:10px;color:rgba(255,255,255,.26);font-weight:500}
-
-    /* path animations */
-    @keyframes draw{from{stroke-dashoffset:700}to{stroke-dashoffset:0}}
-    @keyframes popIn{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
     @keyframes fadeUp{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-    @keyframes ttIn{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
 
-    .p-other{stroke-dasharray:700;stroke-dashoffset:700;animation:draw 1.3s cubic-bezier(.4,0,.2,1) .2s forwards}
-    .p-velm{stroke-dasharray:700;stroke-dashoffset:700;animation:draw 1.5s cubic-bezier(.4,0,.2,1) .5s forwards}
-    .dot-s{opacity:0;animation:popIn .3s ease .15s forwards;transform-origin:center}
-    .dot-e{opacity:0;animation:popIn .4s cubic-bezier(.34,1.56,.64,1) 1.7s forwards;transform-origin:center}
-    .lbl-e{opacity:0;animation:fadeUp .3s ease 1.9s forwards}
+    /* przykładowy tydzień na ekranie powitalnym */
+    .tw-t{font-family:var(--font-d);font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.2;color:#fff;max-width:270px}
+    .tw-czat{position:relative;z-index:1;display:flex;flex-direction:column;gap:6px;padding:16px 20px 0}
+    .tw-ja,.tw-on{max-width:84%;font-size:13px;line-height:1.4;padding:9px 13px;border-radius:14px}
+    .tw-ja{align-self:flex-end;background:#fff;color:#111;border-bottom-right-radius:5px;animation:fadeUp .35s ease .5s both}
+    .tw-on{align-self:flex-start;background:rgba(255,255,255,.1);color:rgba(255,255,255,.88);border-bottom-left-radius:5px;animation:fadeUp .35s ease 1.4s both}
+    .tw-on b{display:block;font-size:11px;font-weight:600;color:#A9C4AE;margin-bottom:1px}
+    .tw-dni{position:relative;z-index:1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:22px 20px 0}
+    .tw-d{min-width:0;text-align:center}
+    .tw-d>span{display:block;margin-top:8px;font-size:11px;font-weight:500;color:rgba(255,255,255,.62)}
+    .tw-tor{height:112px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid rgba(255,255,255,.14)}
+    .tw-sl{position:relative;width:100%;border-radius:8px 8px 0 0}
+    .tw-sl b{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding-bottom:4px;font-size:11px;font-weight:600;color:#fff;white-space:nowrap}
+    .tw-sl.easy{background:#8FB296}.tw-sl.tempo{background:#C4A35A}.tw-sl.interval{background:#D08A7D}
+    .tw-wolne{width:10px;height:2px;border-radius:2px;background:rgba(255,255,255,.3);margin-bottom:8px}
+    /* Słupek stoi już na niedzieli; animacja tylko pokazuje, skąd przyszedł. Bez
+       animacji (ograniczony ruch, stary WebView) zostaje poprawny stan końcowy. */
+    .tw-sl.idzie{animation:twIdzie .7s cubic-bezier(.65,0,.2,1) 2.1s both}
+    .tw-wolne.po{animation:twWolne .3s ease 2.6s both}
+    @keyframes twIdzie{from{transform:translateX(calc(-100% - 6px))}to{transform:translateX(0)}}
+    @keyframes twWolne{from{opacity:0}to{opacity:1}}
+    .tw-leg{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:4px 16px;padding:14px 20px 18px;font-size:12px;color:rgba(255,255,255,.72)}
+    .tw-leg span::before{content:'';display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:6px}
+    .tw-leg .easy::before{background:#8FB296}.tw-leg .tempo::before{background:#C4A35A}.tw-leg .interval::before{background:#D08A7D}
+    @media (prefers-reduced-motion:reduce){
+      .tw-ja,.tw-on,.tw-sl.idzie,.tw-wolne.po{animation:none}
+    }
 
-    /* stats */
-    .ch-stats{display:flex;border-top:1px solid rgba(255,255,255,.08);position:relative;z-index:1}
-    .ch-stat{flex:1;padding:13px 14px;border-right:1px solid rgba(255,255,255,.08)}
-    .ch-stat:last-child{border-right:none}
-    .sv{font-family:var(--font-d);font-size:16px;font-weight:800;color:#fff;letter-spacing:-.02em;line-height:1}
-    .sl{font-size:10px;color:rgba(255,255,255,.33);margin-top:3px;text-transform:uppercase;letter-spacing:.07em}
-
-    /* legend */
-    .ch-leg{display:flex;gap:16px;padding:11px 20px;border-top:1px solid rgba(255,255,255,.06);position:relative;z-index:1}
-    .ch-li{display:flex;align-items:center;gap:7px;font-size:11px;color:rgba(255,255,255,.42)}
-    .ch-ll{width:18px;height:2px;border-radius:1px}
-    .ll-s{background:#fff}
-    .ll-d{background:repeating-linear-gradient(90deg,rgba(255,255,255,.4) 0,rgba(255,255,255,.4) 4px,transparent 4px,transparent 8px)}
-  
     @media (prefers-color-scheme: dark) {
       :root { color-scheme: light only; }
       html, body { background: #F8F5EE !important; color: var(--navy) !important; }
@@ -244,7 +226,7 @@
       .cc, .ctile, .li, .gc, .spin-wrap, .cal, .cal-day, .cal-nav, .day-btn, .round-btn, .day-dot, .txt, .bk { background: #FDFBF7 !important; color: var(--navy) !important; }
       .ctaf { background: linear-gradient(to top, #F8F5EE 62%, transparent) !important; }
       .hl { color: var(--navy) !important; }
-      .sh, .cs, .ts, .gdes, .lsb, .spin-suf, .ch-wk, .sl, .ch-li, .sel-date, .days-lbl, .lab, .pace-label, .day-lbl { color: #5C6B85 !important; }
+      .sh, .cs, .ts, .gdes, .lsb, .spin-suf, .sel-date, .days-lbl, .lab, .pace-label, .day-lbl { color: #5C6B85 !important; }
       .btn-p { background: var(--navy) !important; color: #ffffff !important; }
       .cc.s, .ctile.s, .li.s, .gc.s { background: var(--navy) !important; }
       .status-bar { background: var(--navy-pale) !important; color: var(--navy-2) !important; }

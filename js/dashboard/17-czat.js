@@ -247,12 +247,12 @@
             });
         }
 
-        // Trener zmienił plan w rozmowie. calendarPlan to wspólna pamięć Domu i Kalendarza:
-        // bez wyczyszczenia oba pokazywały stary plan aż do ponownego otwarcia apki.
-        function _planZmienionyZCzatu() {
-            calendarPlan = null;
-            if (typeof loadTodayCard === 'function') loadTodayCard();
-            if (typeof loadPlanChanges === 'function') loadPlanChanges();
+        // Trener zmienił plan z czatu. Kalendarz i kafelek „dziś" trzymają plan
+        // w pamięci, więc bez tego zawodnik wchodził w kalendarz po „zapisane"
+        // i przez chwilę oglądał stary tydzień.
+        function _planZmienionyWCzacie() {
+            if (typeof calendarPlan !== 'undefined') calendarPlan = null;
+            try { loadTodayCard(); loadPlanChanges(); } catch (e) { console.error('plan po czacie:', e?.message || e); }
         }
 
         async function _czytajStrumien(response, { loadingId, text }) {
@@ -289,7 +289,7 @@
                     trialLeft = dane.trialMessagesLeft;
                     if (dane.meta && dane.meta.loaded) ostatnieMeta = dane.meta;
                     if (dane.agent) agentOdp = dane.agent;
-                    if (dane.planZmieniony) _planZmienionyZCzatu();
+                    if (dane.planChanged) _planZmienionyWCzacie();
                 } else if (typ === 'error') {
                     zakonczone = true;
                     kodBledu = (dane && dane.code) || null;
@@ -489,6 +489,8 @@
                 addMessage('ai', data.reply || data.error || t('chat.replyerr'), data.meta,
                     { agent: data.agent || selectedAgent });
                 if (data.planZmieniony) _planZmienionyZCzatu();
+
+                if (data.planChanged) _planZmienionyWCzacie();
 
                 // Zaktualizuj licznik trialu (null = premium, bez limitu)
                 if (data.trialMessagesLeft !== null && data.trialMessagesLeft !== undefined) {
