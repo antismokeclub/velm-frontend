@@ -36,6 +36,12 @@ aspireflow/                — frontend repo (this one)
     skills-loader.js      — Loads skill files at startup
 ```
 
+### Logo
+- Shape source: `ikony/znak.svg`. Pages use `<symbol id="velm-znak">` (in `dashboard.html` and `index.html`), always black or white, never tinted.
+- Full logo (mark + "velm") on both sign-in screens; the app header keeps the "velm" wordmark alone.
+- `icon-*.png` = purpose "any" (rounded). `ikony/maskable-*` = full bleed for Android. `ikony/start-*` = iPhone launch screens, one per screen size: a new iPhone size needs a new file and a `<link>` in both pages.
+- New static folder = add it to `builds` in `vercel.json` and `DIRS` in `scripts/build-dist.js`.
+
 ### Stack
 - **Backend**: Node.js + Express (CommonJS), hosted on Railway
 - **Database**: Supabase (PostgreSQL)

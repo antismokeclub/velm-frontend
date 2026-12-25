@@ -33,8 +33,44 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="velm">
-    <link rel="apple-touch-icon" href="/icon-192.png">
-    <link rel="icon" type="image/png" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/ikony/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="/ikony/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/ikony/favicon-32.png">
+    <!-- Ekran startowy na iPhonie: bez dokładnego rozmiaru telefonu iOS pokazuje pusty ekran. -->
+    <link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/ikony/start-750x1334.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/ikony/start-828x1792.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1125x2436.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1242x2208.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1242x2688.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1170x2532.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1179x2556.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1206x2622.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1260x2736.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1284x2778.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1290x2796.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1320x2868.png">
+    <!-- Ekran startowy w środku apki: przejmuje czarny ekran od systemu i trzyma go,
+         aż widok będzie gotowy (klasę zdejmuje 21-start.js). W zwykłej karcie
+         przeglądarki się nie pokazuje. Style są tutaj, bo mają zadziałać przed plikiem CSS. -->
+    <style>
+        /* Napis jest drugim tłem, nie osobnym elementem: tło zawsze leży POD widokiem apki. */
+        html.ekran-startowy {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='46 80 420 349'%3E%3Cpath fill='%23fff' d='M46,128L194,97.6C211,214 231,326 260.1,425.7Q262,432 256.7,428C166,360 94,250 46,128ZM466,80L358,102.2C341,206 319,304 292.9,391.7Q291,398 295.7,393.4C373,318 433,208 466,80Z'/%3E%3C/svg%3E") center / min(38.5vw, 170px) auto no-repeat,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 835 296.4'%3E%3Cpath fill='%23fff' d='M79.2 291.6 -0.4 96H74L124.8 260.8H96.4L146.8 96H220.4L140.8 291.6ZM321.2 296Q288.4 296 263.2 283Q238 270 223.6 246.8Q209.2 223.6 209.2 193.6Q209.2 164 223.2 141Q237.2 118 261.4 104.6Q285.6 91.2 316 91.2Q345.6 91.2 368.6 103.8Q391.6 116.4 404.6 138.6Q417.6 160.8 417.6 189.2Q417.6 195.2 417 201.4Q416.4 207.6 414.4 215.6L242 216.4V171.6L386.8 170.4L355.6 190Q355.2 173.6 350.8 163Q346.4 152.4 338 146.8Q329.6 141.2 316.8 141.2Q303.6 141.2 294 147.6Q284.4 154 279.2 165.6Q274 177.2 274 193.6Q274 210.4 279.6 222.2Q285.2 234 295.6 240Q306 246 321.2 246Q335.6 246 346.6 241.2Q357.6 236.4 366.4 226.4L402.8 262.8Q388.4 279.2 367.8 287.6Q347.2 296 321.2 296ZM426 291.6V0H495.6V291.6ZM518.4 291.6V96H588V291.6ZM641.2 291.6V178.4Q641.2 166 633.6 159Q626 152 614.8 152Q606.8 152 600.8 155.2Q594.8 158.4 591.4 164.2Q588 170 588 178.4L560.8 167.6Q560.8 144 571.2 127.2Q581.6 110.4 599.2 101.2Q616.8 92 639.2 92Q659.2 92 675.4 101.4Q691.6 110.8 701.2 127.6Q710.8 144.4 710.8 167.2V291.6ZM764 291.6V178.4Q764 166 756.4 159Q748.8 152 737.6 152Q730 152 723.8 155.2Q717.6 158.4 714.2 164.2Q710.8 170 710.8 178.4L670 176.4Q670.8 150 681.6 131.2Q692.4 112.4 711.4 102.2Q730.4 92 754.4 92Q777.2 92 795.2 101.6Q813.2 111.2 823.4 129.4Q833.6 147.6 833.6 172.8V291.6Z'/%3E%3C/svg%3E") center bottom 7.6vh / 68px auto no-repeat,
+                #111111 !important;
+            height: 100%;
+        }
+        html.ekran-startowy body:not(.loaded) { opacity: 0; }
+    </style>
+    <script>
+        (function () {
+            try {
+                var apka = navigator.standalone === true || window.Capacitor ||
+                    (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+                if (apka) document.documentElement.classList.add('ekran-startowy');
+            } catch (e) { /* bez ekranu startowego, apka działa dalej */ }
+        })();
+    </script>
     <!-- Use same fonts and styles as onboarding for consistency -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
@@ -44,12 +80,14 @@
 </head>
 
 <body>
+    <!-- Znak velm. Źródło kształtu: ikony/znak.svg -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="velm-znak" viewBox="46 80 420 349"><path fill="currentColor" d="M46,128L194,97.6C211,214 231,326 260.1,425.7Q262,432 256.7,428C166,360 94,250 46,128ZM466,80L358,102.2C341,206 319,304 292.9,391.7Q291,398 295.7,393.4C373,318 433,208 466,80Z"/></symbol></svg>
 
     <!-- Login overlay — startuje UKRYTY; JS zdejmuje `hidden` tylko gdy brakuje
          userId albo gdy sesja wygasła (forceReauth / 401 w 01-core.js).
          Bez `hidden` w markupie ta nakładka jest pełnoekranowa i z z-index 99999. -->
     <div id="login-overlay" class="hidden">
-        <div class="login-logo">VELM</div>
+        <div class="login-logo" aria-label="velm"><svg class="velm-znak" aria-hidden="true"><use href="#velm-znak"/></svg><span aria-hidden="true">velm</span></div>
         <div class="login-tagline" data-i18n="login.tagline">Twój AI trener biegowy</div>
         <div class="login-card">
             <h2 data-i18n="login.title">Zaloguj się</h2>
@@ -364,7 +402,7 @@
                 <!-- Messages -->
                 <div id="coach-messages">
                     <div id="coach-intro">
-                        <div id="coach-intro-monogram"><span>V</span></div>
+                        <div id="coach-intro-monogram"><svg class="velm-znak" aria-hidden="true"><use href="#velm-znak"/></svg></div>
                         <div id="coach-intro-title">Trener</div>
                         <div id="coach-intro-desc">Twój prywatny sztab AI. Trener, analityk, fizjoterapeuta i psycholog sportowy — wszystko w jednym miejscu. Zapytaj o cokolwiek.</div>
                     </div>

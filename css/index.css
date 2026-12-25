@@ -65,18 +65,17 @@
     #auth-overlay>:first-child{margin-top:auto}
     #auth-overlay>:last-child{margin-bottom:auto}
     #auth-overlay.out{opacity:0;transform:scale(.97);pointer-events:none}
-    /* Znak marki — ten sam co w nagłówku aplikacji. Wcześniej był to sam napis
-       „velm" w Bricolage Grotesque, czyli TRZECIM foncie (velm używa Outfit
-       i Inter), i bez żadnego znaku graficznego. */
-    .auth-logo{display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+    /* Pełne logo: znak i sygnatura na jednej linii pisma. Wysokość znaku to
+       wysokość litery „l" w Outfit 800 (0,73 em), odstęp 0,22 em. */
+    .auth-logo{display:flex;align-items:baseline;justify-content:center;margin-bottom:6px;font-size:44px;line-height:1;color:#111;animation:authSlowoIn 620ms cubic-bezier(0.16,1,0.3,1) both}
+    .auth-logo .velm-znak{height:.73em;width:.878em;margin-right:.22em}
     .auth-slowo{
         font-family:'Outfit',sans-serif;font-weight:800;font-size:44px;
         letter-spacing:-.045em;color:#111;line-height:1;
-        animation:authSlowoIn 620ms cubic-bezier(0.16,1,0.3,1) both;
     }
     @keyframes authSlowoIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
     @media (prefers-reduced-motion:reduce){
-        .auth-slowo{animation:authBezRuchu 200ms ease both}
+        .auth-logo{animation:authBezRuchu 200ms ease both}
         @keyframes authBezRuchu{from{opacity:0}to{opacity:1}}
     }
     .auth-tag{font-size:14px;color:#5C6B85;margin-bottom:52px;text-align:center}
@@ -491,6 +490,7 @@ body[data-theme="default"] .level-card.s { background:#111111!important; border-
     .env-front::before{content:'';position:absolute;inset:0;background:#F6F2E9;clip-path:polygon(0 0,50% 56%,0 100%);border-radius:10px}
     .env-front::after{content:'';position:absolute;inset:0;background:#F6F2E9;clip-path:polygon(100% 0,100% 100%,50% 56%);border-radius:10px}
     #seal{position:absolute;left:50%;top:48px;width:34px;height:34px;margin-left:-17px;border-radius:50%;z-index:6;background:var(--navy);color:#FFF;font-family:var(--font-d);font-weight:800;font-size:15px;letter-spacing:-0.03em;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 3px rgba(255,255,255,0.22),inset 0 -3px 5px rgba(0,0,0,0.4),0 3px 8px rgba(0,0,0,0.28);opacity:0;transform:scale(1.7);transition:opacity 160ms ease,transform 300ms cubic-bezier(0.34,1.56,0.64,1)}
+    #seal .velm-znak{width:17px;height:14px}
     #seal::before{content:'';position:absolute;inset:3px;border:1px solid rgba(255,255,255,0.28);border-radius:50%}
     #seal.on{opacity:1;transform:scale(1)}
     #seal-ring{position:absolute;left:50%;top:48px;width:34px;height:34px;margin-left:-17px;border:2px solid rgba(17,17,17,0.4);border-radius:50%;opacity:0;z-index:5;pointer-events:none}
