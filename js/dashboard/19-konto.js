@@ -13,9 +13,16 @@
             : 'https://velm-backend-production.up.railway.app';
         window.API_BASE = API_BASE;
 
+        // Starsze maile prowadzą tu z `verify_email`. Potwierdza backend i odsyła z wynikiem
+        // (`email_verified`). Musi stać PO API_BASE — w 01-core.js tej stałej jeszcze nie ma.
+        const _tokenMaila = new URLSearchParams(window.location.search).get('verify_email');
+        if (_tokenMaila && /^[a-f0-9]{32,128}$/i.test(_tokenMaila)) {
+            window.location.replace(`${API_BASE}/api/email/verify?token=${encodeURIComponent(_tokenMaila)}`);
+        }
+
         // Stempel buildu â€” dowĂłd na urzÄ…dzeniu, ĹĽe dziaĹ‚a Ĺ›wieĹĽy kod (trzymaÄ‡
         // w zgodzie z CACHE_VERSION w sw.js; bump przy kaĹĽdym deployu frontendu)
-        const VELM_BUILD = 'v118';
+        const VELM_BUILD = 'v119';
         console.log('velm build', VELM_BUILD, navigator.userAgent);
 
         async function hardReloadApp() {
