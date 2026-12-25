@@ -20,13 +20,25 @@
             return parseInt(h) + parseInt(m) / 60;
         }
 
+        // Godziny snu (ułamek z bazy) → „7h 20m". Check-in wybiera minuty co 10,
+        // a kolumna sleep_hours ma jedno miejsce po przecinku, więc 7h 20m wracało
+        // jako 7,3 i pokazywało się „7h 18m". Zaokrąglenie do 5 minut odtwarza
+        // dokładnie to, co człowiek wpisał.
+        function formatSleepHours(godziny) {
+            const min = Math.round(Number(godziny) * 60 / 5) * 5;
+            return Math.floor(min / 60) + 'h ' + (min % 60) + 'm';
+        }
+
         function updateSleepRing() {
             const arc    = document.getElementById('sleep-ring-arc');
             const pctEl  = document.getElementById('sleep-ring-pct');
             const timeEl = document.getElementById('sleep-ring-time');
             if (!arc || !pctEl || !timeEl) return;
 
-            const sleepText  = document.getElementById('sleep-today')?.textContent || '7h 24m';
+            // Bez danych pierścień zostaje pusty z „—". Stało tu „7h 24m" na sztywno,
+            // więc każdy bez wpisu widział wymyślony sen i procent od niego.
+            const sleepText  = document.getElementById('sleep-today')?.textContent || '';
+            if (!sleepText) return;
             const sleepH     = parseSleepHours(sleepText);
             const recommended = getRecommendedSleep(userAge);
             const pct        = Math.round((sleepH / recommended) * 100);
@@ -145,9 +157,7 @@
                 // CZAS SNU, mając prawdziwy w tym samym wierszu bazy.
                 const godziny = Number(latest.value);
                 if (!Number.isFinite(godziny) || godziny <= 0) return;
-                const h = Math.floor(godziny);
-                const m = Math.round((godziny - h) * 60);
-                const timeStr = h + 'h ' + m + 'm';
+                const timeStr = formatSleepHours(godziny);
                 const el = document.getElementById('sleep-today');
                 if (el) { el.textContent = timeStr; updateSleepRing(); }
             } catch(e) { /* zostaje domyślne */ }

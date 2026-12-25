@@ -1,7 +1,7 @@
         const _profileIdEl = document.getElementById('profile-user-id');
         if (_profileIdEl) _profileIdEl.textContent = currentUserId ?? '—';
 
-        // Init sleep ring with stored/default data
+        // Pierścień snu — pusty, dopóki loadSleepFromAPI() nie wstawi prawdziwych godzin
         setTimeout(updateSleepRing, 300);
 
         // --- Inertia & Slosh Engine ---
@@ -253,10 +253,10 @@
 
             const lastIdx = data.length - 1;
             const formatValue = (val) => isSleep
-                ? `${Math.floor(val)}h ${Math.round((val % 1) * 60)}m`
+                ? formatSleepHours(val)
                 : `${Math.round(val)} BPM`;
             const shortVal = (val) => isSleep
-                ? `${Math.floor(val)}h ${String(Math.round((val%1)*60)).padStart(2,'0')}m`
+                ? formatSleepHours(val)
                 : `${Math.round(val)}`;
 
             // Status color per data point
@@ -282,13 +282,17 @@
             const maxV = Math.max(...data);
             const minV = Math.min(...data);
             const vSpan = Math.max(maxV - minV, 0.5);
+            // Dół osi liczony z rozpiętości, nie z minV: przy jednym wpisie (albo
+            // równych) vSpan jest sztucznie poszerzony i punkt lądował przy złej
+            // podpisce — 7h 40m leżało na linii 7:12.
+            const axisMin = maxV - vSpan;
 
             // Jeden punkt danych dzieliłby przez zero i cały wykres wychodził NaN —
             // realne od kiedy sen filtrujemy po godzinach (pierwszy check-in usera).
             const xs = data.length === 1
                 ? [pL + cW / 2]
                 : data.map((_, i) => pL + (i / (data.length - 1)) * cW);
-            const ys = data.map(v => pT + cH - ((v - minV) / vSpan) * cH);
+            const ys = data.map(v => pT + cH - ((v - axisMin) / vSpan) * cH);
 
             // Straight line + area (like calendar)
             const linePath = data.map((_, i) => `${i===0?'M':'L'}${xs[i].toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
@@ -307,8 +311,8 @@
             const yAxisLbls = [0, 0.35, 0.7, 1].map(f => {
                 const yPos = pT + f * cH;
                 const val  = maxV - f * vSpan;
-                const mins = Math.round((val % 1) * 60);
-                const lbl  = isSleep ? (mins > 0 ? `${Math.floor(val)}:${String(mins).padStart(2,'0')}` : `${Math.floor(val)}h`) : `${Math.round(val)}`;
+                const min5 = Math.round(val * 12) * 5;   // co 5 min, jak formatSleepHours()
+                const lbl  = isSleep ? (min5 % 60 > 0 ? `${Math.floor(min5 / 60)}:${String(min5 % 60).padStart(2,'0')}` : `${min5 / 60}h`) : `${Math.round(val)}`;
                 return `<text x="${(pL-4).toFixed(1)}" y="${(yPos+3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="#8A8A8A" font-family="Inter,sans-serif">${lbl}</text>`;
             }).join('');
 
@@ -438,9 +442,7 @@
 
             const formatValue = (v) => {
                 if (isSleep) {
-                    const hrs = Math.floor(v);
-                    const mins = Math.round((v - hrs) * 60);
-                    return `${hrs}h ${mins}m`;
+                    return formatSleepHours(v);
                 }
                 return `${v} BPM`;   // gałąź `isSleep` obsłużona wyżej
             };
