@@ -4366,7 +4366,13 @@
             "ci.ready.no": "Das schaffe ich allein"
           }
         };
-        let _appLang = (function(){ try { return localStorage.getItem('velm_lang') || 'pl'; } catch(e) { return 'pl'; } })();
+        // Bez zapisanego wyboru decyduje język telefonu, tak samo jak w kreatorze. Zawsze polski
+        // ekran logowania dostawał każdy, kto otworzył link z maila na nowym urządzeniu.
+        let _appLang = (function(){
+            try { const l = localStorage.getItem('velm_lang'); if (l) return l; } catch(e) {}
+            const tel = String(navigator.language || 'en').slice(0, 2).toLowerCase();
+            return ['pl', 'en', 'fr', 'es', 'de'].includes(tel) ? tel : 'en';
+        })();
         function t(key) {
             const L = I18N[_appLang] || I18N.pl;
             return (L && L[key] != null) ? L[key] : (I18N.pl[key] != null ? I18N.pl[key] : key);

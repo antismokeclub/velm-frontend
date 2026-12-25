@@ -2761,7 +2761,7 @@ function showAuthScreen() {
 
 // Multi-language auth strings — keyed off S.data.language (set by language picker)
 const AUTH_T = {
-  pl: { title:'Zacznij trenować', subtitle:'Utwórz konto lub zaloguj się do istniejącego.', create:'Utwórz konto', haveAccount:'Mam już konto',
+  pl: { tag:'Twój AI sztab treningowy', title:'Zacznij trenować', subtitle:'Utwórz konto lub zaloguj się do istniejącego.', create:'Utwórz konto', haveAccount:'Mam już konto',
         regTitle:'Utwórz konto', regSubtitle:'Podaj email i hasło — użyjesz ich do logowania.',
         namePh:'Imię i nazwisko', errName:'Wpisz swoje imię', emailPh:'Twój email', pwdPh:'Hasło (min. 8 znaków)', pwd2Ph:'Powtórz hasło', next:'Dalej →',
         loginTitle:'Zaloguj się', loginSubtitle:'Wpisz dane konta, którym się rejestrowałeś', loginPwdPh:'Hasło', loginBtn:'Zaloguj', back:'← Wróć',
@@ -2772,7 +2772,7 @@ const AUTH_T = {
         pmTitle:'Utwórz hasło', pmSub:'Będziesz go używać przy następnym logowaniu', pmBtn:'Utwórz konto i wygeneruj plan', pmLoading:'Generuję plan…',
         errDup:'Konto z tym emailem już istnieje. Zaloguj się, by kontynuować.', errTimeout:'Połączenie trwało zbyt długo. Sprawdź internet i spróbuj ponownie.',
         errOffline:'Brak połączenia z serwerem ({err}). Sprawdź internet i spróbuj ponownie.', errUnknown:'nieznany błąd', errDob:"Podaj pełną datę urodzenia", errMlody:"velm jest dla osób od 16 lat", errWiele:"Za dużo prób. Odczekaj chwilę i spróbuj ponownie.", errServerCode:'Błąd serwera ({code})' },
-  en: { title:'Start training', subtitle:'Create an account or sign in to an existing one.', create:'Create account', haveAccount:'I have an account',
+  en: { tag:'Your AI coaching staff', title:'Start training', subtitle:'Create an account or sign in to an existing one.', create:'Create account', haveAccount:'I have an account',
         regTitle:'Create account', regSubtitle:'Enter email and password — you\'ll use them to sign in.',
         namePh:'Full name', errName:'Enter your name', emailPh:'Your email', pwdPh:'Password (min. 8 chars)', pwd2Ph:'Repeat password', next:'Next →',
         loginTitle:'Sign in', loginSubtitle:'Enter the account details you registered with', loginPwdPh:'Password', loginBtn:'Sign in', back:'← Back',
@@ -2783,7 +2783,7 @@ const AUTH_T = {
         pmTitle:'Create a password', pmSub:'You\'ll use it the next time you sign in', pmBtn:'Create account and build my plan', pmLoading:'Building your plan…',
         errDup:'An account with this email already exists. Sign in to continue.', errTimeout:'The connection took too long. Check your internet and try again.',
         errOffline:'Could not reach the server ({err}). Check your internet and try again.', errUnknown:'unknown error', errDob:"Enter your full date of birth", errMlody:"velm is for people aged 16 and over", errWiele:"Too many attempts. Wait a while and try again.", errServerCode:'Server error ({code})' },
-  fr: { title:'Commencer à courir', subtitle:'Crée un compte ou connecte-toi à un compte existant.', create:'Créer un compte', haveAccount:'J\'ai déjà un compte',
+  fr: { tag:'Ton staff de coachs IA', title:'Commencer à courir', subtitle:'Crée un compte ou connecte-toi à un compte existant.', create:'Créer un compte', haveAccount:'J\'ai déjà un compte',
         regTitle:'Créer un compte', regSubtitle:'Saisis ton email et ton mot de passe — tu les utiliseras pour te connecter.',
         namePh:'Nom et prénom', errName:'Saisis ton nom', emailPh:'Ton email', pwdPh:'Mot de passe (min. 8 car.)', pwd2Ph:'Répéter le mot de passe', next:'Suivant →',
         loginTitle:'Se connecter', loginSubtitle:'Saisis les identifiants de ton compte', loginPwdPh:'Mot de passe', loginBtn:'Se connecter', back:'← Retour',
@@ -2794,7 +2794,7 @@ const AUTH_T = {
         pmTitle:'Crée un mot de passe', pmSub:'Tu l\'utiliseras lors de ta prochaine connexion', pmBtn:'Créer le compte et générer mon plan', pmLoading:'Génération du plan…',
         errDup:'Un compte avec cet email existe déjà. Connecte-toi pour continuer.', errTimeout:'La connexion a pris trop de temps. Vérifie ton internet et réessaie.',
         errOffline:'Impossible de joindre le serveur ({err}). Vérifie ton internet et réessaie.', errUnknown:'erreur inconnue', errDob:"Indique ta date de naissance complète", errMlody:"velm est réservé aux personnes de 16 ans et plus", errWiele:"Trop de tentatives. Attends un peu et réessaie.", errServerCode:'Erreur du serveur ({code})' },
-  es: { title:'Empieza a entrenar', subtitle:'Crea una cuenta o inicia sesión en una existente.', create:'Crear cuenta', haveAccount:'Ya tengo cuenta',
+  es: { tag:'Tu equipo de entrenadores IA', title:'Empieza a entrenar', subtitle:'Crea una cuenta o inicia sesión en una existente.', create:'Crear cuenta', haveAccount:'Ya tengo cuenta',
         regTitle:'Crear cuenta', regSubtitle:'Introduce email y contraseña — los usarás para iniciar sesión.',
         namePh:'Nombre y apellido', errName:'Introduce tu nombre', emailPh:'Tu email', pwdPh:'Contraseña (mín. 8 caracteres)', pwd2Ph:'Repite la contraseña', next:'Siguiente →',
         loginTitle:'Iniciar sesión', loginSubtitle:'Introduce los datos con los que te registraste', loginPwdPh:'Contraseña', loginBtn:'Iniciar sesión', back:'← Atrás',
@@ -2805,7 +2805,7 @@ const AUTH_T = {
         pmTitle:'Crea una contraseña', pmSub:'La usarás la próxima vez que inicies sesión', pmBtn:'Crear cuenta y generar mi plan', pmLoading:'Generando tu plan…',
         errDup:'Ya existe una cuenta con este email. Inicia sesión para continuar.', errTimeout:'La conexión tardó demasiado. Comprueba tu internet e inténtalo de nuevo.',
         errOffline:'No se pudo conectar con el servidor ({err}). Comprueba tu internet e inténtalo de nuevo.', errUnknown:'error desconocido', errDob:"Indica tu fecha de nacimiento completa", errMlody:"velm es para mayores de 16 años", errWiele:"Demasiados intentos. Espera un poco y vuelve a intentarlo.", errServerCode:'Error del servidor ({code})' },
-  de: { title:'Mit dem Training beginnen', subtitle:'Erstelle ein Konto oder melde dich bei einem bestehenden an.', create:'Konto erstellen', haveAccount:'Ich habe bereits ein Konto',
+  de: { tag:'Dein KI-Trainerteam', title:'Mit dem Training beginnen', subtitle:'Erstelle ein Konto oder melde dich bei einem bestehenden an.', create:'Konto erstellen', haveAccount:'Ich habe bereits ein Konto',
         regTitle:'Konto erstellen', regSubtitle:'Gib E-Mail und Passwort ein — damit meldest du dich an.',
         namePh:'Vor- und Nachname', errName:'Gib deinen Namen ein', emailPh:'Deine E-Mail', pwdPh:'Passwort (mind. 8 Zeichen)', pwd2Ph:'Passwort wiederholen', next:'Weiter →',
         loginTitle:'Anmelden', loginSubtitle:'Gib deine Anmeldedaten ein', loginPwdPh:'Passwort', loginBtn:'Anmelden', back:'← Zurück',
@@ -2817,7 +2817,11 @@ const AUTH_T = {
         errDup:'Ein Konto mit dieser E-Mail existiert bereits. Melde dich an, um fortzufahren.', errTimeout:'Die Verbindung hat zu lange gedauert. Prüfe dein Internet und versuche es erneut.',
         errOffline:'Server nicht erreichbar ({err}). Prüfe dein Internet und versuche es erneut.', errUnknown:'unbekannter Fehler', errDob:"Gib dein vollständiges Geburtsdatum an", errMlody:"velm ist ab 16 Jahren", errWiele:"Zu viele Versuche. Warte kurz und versuche es erneut.", errServerCode:'Serverfehler ({code})' }
 };
-function _authT() { return AUTH_T[S.data.language] || AUTH_T.en; }
+function _authT() {
+  const at = AUTH_T[S.data.language] || AUTH_T.en, tag = document.querySelector('.auth-tag');
+  if (tag) tag.textContent = at.tag;      // podpis pod logo był na sztywno po polsku
+  return at;
+}
 
 // Backend odpowiada PO POLSKU — bez tego `data.error || t.errX` pokazywał
 // obcojęzycznemu userowi polski komunikat, bo tekst z API wygrywał
