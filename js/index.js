@@ -2757,6 +2757,7 @@ const AUTH_T = {
         namePh:'Imię i nazwisko', errName:'Wpisz swoje imię', emailPh:'Twój email', pwdPh:'Hasło (min. 8 znaków)', pwd2Ph:'Powtórz hasło', next:'Dalej →',
         loginTitle:'Zaloguj się', loginSubtitle:'Wpisz dane konta, którym się rejestrowałeś', loginPwdPh:'Hasło', loginBtn:'Zaloguj', back:'← Wróć',
         forgot:'Zapomniałeś hasła?', resetTitle:'Reset hasła', resetSubtitle:'Wyślemy link do resetu na podany adres email.', resetBtn:'Wyślij link', resetSent:'Jeśli konto istnieje, wysłaliśmy instrukcje na podany adres email.',
+        errName:"Imię nie może zawierać linków ani znaków < >", errProby:"Za dużo nieudanych prób. Spróbuj za 15 minut albo zresetuj hasło.",
         errEmail:'Wpisz prawidłowy adres email', errPwd:'Hasło musi mieć min. 8 znaków', errMatch:'Hasła nie są zgodne',
         errPwdEmpty:'Wpisz hasło', loginLoading:'Logowanie…', errBadCreds:'Nieprawidłowy email lub hasło',
         errNoServer:'Serwer nie odpowiada — sprawdź połączenie', errConn:'Błąd połączenia: ', errServer:'Błąd serwera', errConnServer:'Błąd połączenia z serwerem',
@@ -2768,6 +2769,7 @@ const AUTH_T = {
         namePh:'Full name', errName:'Enter your name', emailPh:'Your email', pwdPh:'Password (min. 8 chars)', pwd2Ph:'Repeat password', next:'Next →',
         loginTitle:'Sign in', loginSubtitle:'Enter the account details you registered with', loginPwdPh:'Password', loginBtn:'Sign in', back:'← Back',
         forgot:'Forgot password?', resetTitle:'Reset password', resetSubtitle:'We\'ll send a reset link to your email.', resetBtn:'Send link', resetSent:'If an account exists, we\'ve sent reset instructions to your email.',
+        errName:"Your name can't contain links or the characters < >", errProby:"Too many failed attempts. Try again in 15 minutes or reset your password.",
         errEmail:'Enter a valid email address', errPwd:'Password must be at least 8 characters', errMatch:'Passwords don\'t match',
         errPwdEmpty:'Enter your password', loginLoading:'Signing in…', errBadCreds:'Incorrect email or password',
         errNoServer:'The server is not responding — check your connection', errConn:'Connection error: ', errServer:'Server error', errConnServer:'Could not reach the server',
@@ -2779,6 +2781,7 @@ const AUTH_T = {
         namePh:'Nom et prénom', errName:'Saisis ton nom', emailPh:'Ton email', pwdPh:'Mot de passe (min. 8 car.)', pwd2Ph:'Répéter le mot de passe', next:'Suivant →',
         loginTitle:'Se connecter', loginSubtitle:'Saisis les identifiants de ton compte', loginPwdPh:'Mot de passe', loginBtn:'Se connecter', back:'← Retour',
         forgot:'Mot de passe oublié ?', resetTitle:'Réinitialiser le mot de passe', resetSubtitle:'On envoie un lien de réinitialisation à ton adresse email.', resetBtn:'Envoyer le lien', resetSent:'Si un compte existe, on a envoyé les instructions à cette adresse email.',
+        errName:"Le prénom ne peut pas contenir de liens ni les caractères < >", errProby:"Trop de tentatives échouées. Réessaie dans 15 minutes ou réinitialise ton mot de passe.",
         errEmail:'Saisis une adresse email valide', errPwd:'Le mot de passe doit comporter au moins 8 caractères', errMatch:'Les mots de passe ne correspondent pas',
         errPwdEmpty:'Saisis ton mot de passe', loginLoading:'Connexion…', errBadCreds:'Email ou mot de passe incorrect',
         errNoServer:'Le serveur ne répond pas — vérifie ta connexion', errConn:'Erreur de connexion : ', errServer:'Erreur du serveur', errConnServer:'Impossible de joindre le serveur',
@@ -2790,6 +2793,7 @@ const AUTH_T = {
         namePh:'Nombre y apellido', errName:'Introduce tu nombre', emailPh:'Tu email', pwdPh:'Contraseña (mín. 8 caracteres)', pwd2Ph:'Repite la contraseña', next:'Siguiente →',
         loginTitle:'Iniciar sesión', loginSubtitle:'Introduce los datos con los que te registraste', loginPwdPh:'Contraseña', loginBtn:'Iniciar sesión', back:'← Atrás',
         forgot:'¿Olvidaste tu contraseña?', resetTitle:'Restablecer contraseña', resetSubtitle:'Te enviaremos un enlace de restablecimiento a tu email.', resetBtn:'Enviar enlace', resetSent:'Si la cuenta existe, hemos enviado las instrucciones a ese email.',
+        errName:"El nombre no puede contener enlaces ni los caracteres < >", errProby:"Demasiados intentos fallidos. Prueba en 15 minutos o restablece tu contraseña.",
         errEmail:'Introduce un email válido', errPwd:'La contraseña debe tener al menos 8 caracteres', errMatch:'Las contraseñas no coinciden',
         errPwdEmpty:'Introduce tu contraseña', loginLoading:'Iniciando sesión…', errBadCreds:'Email o contraseña incorrectos',
         errNoServer:'El servidor no responde — comprueba tu conexión', errConn:'Error de conexión: ', errServer:'Error del servidor', errConnServer:'No se pudo conectar con el servidor',
@@ -2801,6 +2805,7 @@ const AUTH_T = {
         namePh:'Vor- und Nachname', errName:'Gib deinen Namen ein', emailPh:'Deine E-Mail', pwdPh:'Passwort (mind. 8 Zeichen)', pwd2Ph:'Passwort wiederholen', next:'Weiter →',
         loginTitle:'Anmelden', loginSubtitle:'Gib deine Anmeldedaten ein', loginPwdPh:'Passwort', loginBtn:'Anmelden', back:'← Zurück',
         forgot:'Passwort vergessen?', resetTitle:'Passwort zurücksetzen', resetSubtitle:'Wir senden dir einen Link zum Zurücksetzen an deine E-Mail.', resetBtn:'Link senden', resetSent:'Falls ein Konto existiert, haben wir die Anleitung an diese E-Mail geschickt.',
+        errName:"Der Name darf keine Links und keine Zeichen < > enthalten", errProby:"Zu viele Fehlversuche. Versuch es in 15 Minuten oder setze dein Passwort zurück.",
         errEmail:'Gib eine gültige E-Mail-Adresse ein', errPwd:'Das Passwort muss mindestens 8 Zeichen lang sein', errMatch:'Passwörter stimmen nicht überein',
         errPwdEmpty:'Gib dein Passwort ein', loginLoading:'Anmeldung…', errBadCreds:'E-Mail oder Passwort ist falsch',
         errNoServer:'Der Server antwortet nicht — prüfe deine Verbindung', errConn:'Verbindungsfehler: ', errServer:'Serverfehler', errConnServer:'Server nicht erreichbar',
@@ -2820,7 +2825,9 @@ const API_CODE_KEY = {
   bad_email:       'errEmail',
   bad_credentials: 'errBadCreds',
   email_taken:     'errDup',
-  server_error:    'errServer'
+  server_error:    'errServer',
+  bad_name:        'errName',
+  too_many_attempts: 'errProby'
 };
 function _apiErr(data, fallbackKey) {
   const tr = _authT();
