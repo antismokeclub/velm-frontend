@@ -12,6 +12,28 @@
             setTimeout(() => el.remove(), 4000);
         }
 
+        // Komunikat, którego nie wolno przegapić (toast znika po 4 sekundach).
+        function velmKomunikat(tekst) {
+            const tlo = document.createElement('div');
+            tlo.className = 'velm-kom';
+            tlo.setAttribute('role', 'alertdialog');
+            const karta = document.createElement('div');
+            karta.className = 'velm-kom-karta';
+            for (const akapit of String(tekst).split(/\n{2,}/)) {
+                const p = document.createElement('p');
+                p.textContent = akapit;
+                karta.appendChild(p);
+            }
+            const ok = document.createElement('button');
+            ok.className = 's-btn-primary';
+            ok.textContent = t('com.understood');
+            ok.onclick = () => tlo.remove();
+            karta.appendChild(ok);
+            tlo.appendChild(karta);
+            document.body.appendChild(tlo);
+            ok.focus();
+        }
+
         // ── STRAVA ───────────────────────────────────────────────
         async function loadStravaStatus() {
             const userId = localStorage.getItem('velm_user_id');

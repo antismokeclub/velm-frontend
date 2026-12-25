@@ -666,18 +666,15 @@
             // błąd sieci szedł w pustą funkcję, a 401 w ogóle nie jest odrzuceniem
             // (fetch rozwiązuje się z res.ok === false), więc wygasły token oznaczał
             // cichą utratę danych. apiFetch odświeża token i RZUCA, gdy się nie uda.
-            await apiFetch('/api/workout', {
+            const zapis = await apiFetch('/api/workout', {
                 method: 'POST',
                 body: { userId, workout: workoutPayload }
             });
-            // Analityka wołamy DOPIERO gdy trening jest w bazie. Odwrotna kolejność
-            // (jak było) przy nieudanym zapisie zostawiała wiadomość w czacie bez
-            // treningu, a powtórzony check-in dokładał jej duplikat. Błąd samej
-            // wiadomości nie może już cofać zapisanego treningu — ale nie chowamy go.
-            apiFetch('/api/chat', {
-                method: 'POST',
-                body: { userId, message: msg, agent: 'analityk' }
-            }).catch(err => console.error('checkin: wiadomość do analityka nie poszła —', err?.message || err));
+            // „Zemdlałem na końcu" wpisane w przyczynach: serwer oddaje gotową odpowiedź.
+            if (zapis?.alarm) setTimeout(() => velmKomunikat(zapis.alarm), 700);
+            // Bez wiadomości do Analityka. Zakładała rozmowę „CHECK-IN POTRENINGOWY: typ=easy…",
+            // zjadała darmową wiadomość, a u Premium płaciliśmy za drugą analizę tego samego
+            // treningu. Analizę i kontuzję z przyczyn robi serwer przy zapisie.
         }
 
         function updateProgress() {
