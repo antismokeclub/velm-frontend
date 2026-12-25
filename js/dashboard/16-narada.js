@@ -393,6 +393,7 @@
                 // akurat wygasł przy starcie apki — bez tego user mógł nigdy
                 // nie dostać wymuszonej narady, bo nic tego nie ponawiało.
                 const data = await apiFetch(`/api/plan/${currentUserId}`);
+                if (data?.strefy) window._strefyHR = data.strefy;
                 // Dormant (30 dni ciszy) ma pierwszeństwo — okno powrotne zamiast zwykłej narady.
                 if (data?.dormant?.needed) { showReturnCheckin(data.dormant); return true; }
                 renderCoachOutreach(data?.outreach);   // zaczepka przy absencji (niezależna od narady)

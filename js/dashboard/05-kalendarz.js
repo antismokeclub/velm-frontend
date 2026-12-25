@@ -780,6 +780,7 @@
                 if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
                 const _rawPlan = data?.plan?.plan ?? data?.plan ?? null;
                 calendarPlan = (_rawPlan && Array.isArray(_rawPlan.dni)) ? _rawPlan : null;
+                if (data?.strefy) window._strefyHR = data.strefy;
                 if (calendarPlan?.dni?.length) {
                     // OKNO TYGODNIA = OKNO PLANU, nie tydzień kalendarzowy.
                     // Plan jest kroczący: zaczyna się w dniu narady i trwa 7 dni.

@@ -125,7 +125,12 @@
             const zData = HR_ZONE_MAP[day.typ];
             if (zData) {
                 if (tileZone) tileZone.textContent = zData.zone;
-                if (tileBpm)  tileBpm.textContent  = `${Math.round(zData.lo * maxHR)}–${Math.round(zData.hi * maxHR)}`;
+                // Strefy z backendu, te same, które podaje trener. Własny wzór (220 − wiek)
+                // pokazywał 113–132, gdy w czacie było 132–145 dla tego samego biegu.
+                const zs = window._strefyHR?.zones, nr = zData.zone.match(/\d/g) || [];
+                const od = zs?.['Z' + nr[0]], do_ = zs?.['Z' + nr[nr.length - 1]];
+                if (tileBpm) tileBpm.textContent = od && do_ ? `${od[0]}–${do_[1]}`
+                    : `${Math.round(zData.lo * maxHR)}–${Math.round(zData.hi * maxHR)}`;
             }
 
             updatePostCheckinBanner();
@@ -144,6 +149,7 @@
                     // na każdej odpowiedzi nie-JSON (np. stronie błędu Railway przy
                     // zimnym starcie), a catch pokazywał „Brak połączenia z serwerem".
                     const data = await apiFetch(`/api/plan/${currentUserId}`);
+                    if (data?.strefy) window._strefyHR = data.strefy;
                     // Obiekt błędu (bez .dni) nie może trafić do WSPÓLNEGO calendarPlan —
                     // Dom ma własny fallback więc pokazywał coś (mylące „działa"),
                     // ale Kalendarz dziedziczył „plan" bez dni i renderował pustą siatkę.
@@ -283,7 +289,9 @@
             try {
                 const res = await authFetch(`${API_BASE}/api/streak/${currentUserId}`, { headers: authHeaders() });
                 const data = await res.json();
-                const streak = data.streak || 0;
+                // API oddaje { current, longest }. Cały obiekt w miejscu liczby dawał
+                // „[object Object] dni” i porównanie, które nigdy nie było prawdą.
+                const streak = Number(data.streak?.current ?? data.streak) || 0;
                 // Seria zapamiętana globalnie — ekran powitalny Trenera pokazuje
                 // ją bez własnego zapytania. Wcześniej liczba żyła tylko w tym
                 // jednym elemencie na Domu.
