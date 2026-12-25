@@ -43,44 +43,44 @@ const MIXED_STATUS={
 };
 // Etykiety wierszy w podsumowaniu profilu (bReady).
 const READY_LABELS={
-  pl:{goal:'Cel',dist:'Dystans',pb:'Obecny rekord',target:'Cel czasowy',raceDate:'Data startu',
+  pl:{goal:'Cel',none:'Jeszcze nie mam',goalDate:'Termin celu',dayWk:'dzień',dist:'Dystans',pb:'Obecny rekord',target:'Cel czasowy',raceDate:'Data startu',
       longest:'Najdłuższy bieg',form:'Forma treningu',vol:'Tygodniowa objętość',perWeek:'/ tydzień',
       intervals:'Interwały',run:'bieg',walk:'marsz',comeback:'Powrót',cbInjury:'Po kontuzji',
       cbIllness:'Po chorobie',cbBreak:'Po dłuższej przerwie',run15:'15 min biegu bez przerwy',yes:'Tak, dam radę',
       notYet:'Jeszcze nie',level:'Poziom',adv:'Zaawansowany',beg:'Początkujący',
-      days:'Dni treningowe',daysWk:'dni',mileage:'Obecny kilometraż',age:'Wiek',
+      days:'Dni treningowe',daysWk:'dni',age:'Wiek',
       years:'lat',weight:'Waga',height:'Wzrost',half:'Półmaraton',marathon:'Maraton',
       twalkrun:'Marsz-bieg',teasy:'Spokojne bieganie',tmixed:'Mieszany tydzień'},
-  en:{goal:'Goal',dist:'Distance',pb:'Current PB',target:'Target time',raceDate:'Race date',
+  en:{goal:'Goal',none:'None yet',goalDate:'Goal date',dayWk:'day',dist:'Distance',pb:'Current PB',target:'Target time',raceDate:'Race date',
       longest:'Longest run',form:'Training form',vol:'Weekly volume',perWeek:'/ week',
       intervals:'Intervals',run:'run',walk:'walk',comeback:'Comeback',cbInjury:'After injury',
       cbIllness:'After illness',cbBreak:'After a break',run15:'15 min non-stop run',yes:'Yes',
       notYet:'Not yet',level:'Level',adv:'Advanced',beg:'Beginner',
-      days:'Training days',daysWk:'days',mileage:'Current mileage',age:'Age',
+      days:'Training days',daysWk:'days',age:'Age',
       years:'y/o',weight:'Weight',height:'Height',half:'Half Marathon',marathon:'Marathon',
       twalkrun:'Walk-run',teasy:'Easy running',tmixed:'Mixed week'},
-  fr:{goal:'Objectif',dist:'Distance',pb:'Record actuel',target:'Temps visé',raceDate:'Date de course',
+  fr:{goal:'Objectif',none:'Pas encore',goalDate:'Date de l\'objectif',dayWk:'jour',dist:'Distance',pb:'Record actuel',target:'Temps visé',raceDate:'Date de course',
       longest:'Plus longue sortie',form:"Type d'entraînement",vol:'Volume hebdomadaire',perWeek:'/ semaine',
       intervals:'Fractionné',run:'course',walk:'marche',comeback:'Retour',cbInjury:'Après blessure',
       cbIllness:'Après maladie',cbBreak:'Après une longue pause',run15:'15 min de course sans arrêt',yes:'Oui, je peux',
       notYet:'Pas encore',level:'Niveau',adv:'Expérimenté',beg:'Débutant',
-      days:"Jours d'entraînement",daysWk:'jours',mileage:'Volume actuel',age:'Âge',
+      days:"Jours d'entraînement",daysWk:'jours',age:'Âge',
       years:'ans',weight:'Poids',height:'Taille',half:'Semi-marathon',marathon:'Marathon',
       twalkrun:'Marche-course',teasy:'Course facile',tmixed:'Semaine mixte'},
-  es:{goal:'Objetivo',dist:'Distancia',pb:'Marca actual',target:'Tiempo objetivo',raceDate:'Fecha de carrera',
+  es:{goal:'Objetivo',none:'Todavía no',goalDate:'Fecha del objetivo',dayWk:'día',dist:'Distancia',pb:'Marca actual',target:'Tiempo objetivo',raceDate:'Fecha de carrera',
       longest:'Tirada más larga',form:'Tipo de entrenamiento',vol:'Volumen semanal',perWeek:'/ semana',
       intervals:'Series',run:'carrera',walk:'caminata',comeback:'Regreso',cbInjury:'Tras lesión',
       cbIllness:'Tras enfermedad',cbBreak:'Tras un parón largo',run15:'15 min corriendo sin parar',yes:'Sí, puedo',
       notYet:'Todavía no',level:'Nivel',adv:'Experimentado',beg:'Principiante',
-      days:'Días de entrenamiento',daysWk:'días',mileage:'Volumen actual',age:'Edad',
+      days:'Días de entrenamiento',daysWk:'días',age:'Edad',
       years:'años',weight:'Peso',height:'Altura',half:'Media maratón',marathon:'Maratón',
       twalkrun:'Caminar-correr',teasy:'Carrera suave',tmixed:'Semana mixta'},
-  de:{goal:'Ziel',dist:'Distanz',pb:'Aktuelle Bestzeit',target:'Zielzeit',raceDate:'Wettkampftag',
+  de:{goal:'Ziel',none:'Noch keine',goalDate:'Zieldatum',dayWk:'Tag',dist:'Distanz',pb:'Aktuelle Bestzeit',target:'Zielzeit',raceDate:'Wettkampftag',
       longest:'Längster Lauf',form:'Trainingsform',vol:'Wochenumfang',perWeek:'/ Woche',
       intervals:'Intervalle',run:'Laufen',walk:'Gehen',comeback:'Comeback',cbInjury:'Nach Verletzung',
       cbIllness:'Nach Krankheit',cbBreak:'Nach längerer Pause',run15:'15 Min ohne Pause laufen',yes:'Ja, schaffe ich',
       notYet:'Noch nicht',level:'Niveau',adv:'Erfahren',beg:'Anfänger',
-      days:'Trainingstage',daysWk:'Tage',mileage:'Aktueller Umfang',age:'Alter',
+      days:'Trainingstage',daysWk:'Tage',age:'Alter',
       years:'Jahre',weight:'Gewicht',height:'Größe',half:'Halbmarathon',marathon:'Marathon',
       twalkrun:'Geh-Lauf',teasy:'Ruhiges Laufen',tmixed:'Gemischte Woche'}
 };
@@ -112,7 +112,6 @@ const D={
   comeback_reason:null,comeback_injury_area:null,comeback_injury_type:null,comeback_injury_notes:'',
   comeback_doctor:null,comeback_recovery:null,comeback_severity:null,comeback_last_train:null,
   comeback_train_type:null,comeback_week_plan:{},
-  current_weekly_mileage:null,workouts_per_week:null,easy_pace_min:null,easy_pace_sec:null,is_structured:null,
   endurance_dist:null,customDist:10,dist_longest_run:null,dist_has_race:null,dist_goal_date:null,dist_cal_month:null,dist_cal_year:null,
   time_distance:null,time_custom_dist:null,time_pb_hours:null,time_pb_mins:null,time_pb_secs:null,
   time_target_hours:null,time_target_mins:null,time_target_secs:null,distance_time_none:null,time_has_race:null,time_goal_date:null,time_cal_month:null,time_cal_year:null
@@ -1007,6 +1006,13 @@ async function done() {
       if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
       if (age >= 8 && age <= 120) ladunek.age = age;
     }
+    // Waga i wzrost lecą zawsze w kg i cm: tak liczy serwer i tak pokazuje je profil.
+    // Cale (69) nie mieściły się w dozwolonych 120-230 i konto z milami nie powstawało.
+    if (S.data.unit === 'mi') {
+      if (ladunek.weight) ladunek.weight = Math.round(ladunek.weight * KG_W_LB);
+      if (ladunek.height) ladunek.height = Math.round(ladunek.height * 2.54);
+      delete ladunek.height_ft; delete ladunek.height_in;
+    }
 
     // Finał: koperta + narada grają RÓWNOLEGLE z prawdziwym generowaniem
     velmFinale.start();
@@ -1103,13 +1109,16 @@ function render(scrollTop=false){
   const isCta = typeof step.cta==='function'?step.cta(S.data):step.cta;
   ctaf.style.display=isCta?'block':'none';
   const ctab=document.getElementById('ctab');
-  if(ctab){ctab.textContent=step.id==='ready'?c('qgenerate'):c('cont');ctab.disabled=cant(step.id);}
+  if(ctab)ctab.textContent=step.id==='ready'?c('qgenerate'):c('cont');
 
   // Save scroll position before re-render
   const appEl=document.getElementById('app');
   const prevScroll=scrollTop?0:appEl.scrollTop;
 
   appEl.innerHTML=`<div class="screen">${bld(step.id)}</div>`;
+  // Dopiero teraz: krok wpisuje w dane wartości, które pokazuje. Liczone wcześniej blokowało
+  // „Dalej" przy czasie widocznym na ekranie.
+  if(ctab)ctab.disabled=cant(step.id);
 
   if(scrollTop){
     appEl.scrollTop=0;
@@ -1129,6 +1138,10 @@ function cant(id){
   if(id==='training_history')return S.data.sport_history.length===0||(S.data.sport_history.includes('other')&&!S.data.sport_other.trim());
   if(id==='body_units')return !S.data.weight||!S.data.height;
   if(id==='availability')return S.data.selectedDays.length!==S.data.daysPerWeek;
+  // „Mam zawody" bez daty zostawiało plan bez startu i bez taperu.
+  if(id==='time_race_date')return !!S.data.time_has_race&&!S.data.time_race_target;
+  if(id==='distance_race_date')return !!S.data.distance_has_race&&!S.data.distance_race_target;
+  if(id==='time_pb')return !S.data.time_pb_none&&!((S.data.time_pb_hours||0)*3600+(S.data.time_pb_mins||0)*60+(S.data.time_pb_secs||0));
   if(id==='comeback_injury_details')return !S.data.comeback_injury_area?.trim()||!S.data.comeback_injury_type?.trim();
   if(id==='time_target'){
     const t=(S.data.time_target_hours||0)*3600+(S.data.time_target_mins||0)*60+(S.data.time_target_secs||0);
@@ -1386,11 +1399,25 @@ function bLang(){
 function selLang(code){S.data.language=code;try{localStorage.setItem('velm_lang',code);}catch(x){}setTimeout(next,170);}
 
 // ── UNITS ──
+const KM_W_MILI=1.609344, KG_W_LB=0.45359237;
+// Przełączenie jednostek PRZELICZA to, co już jest w danych. Wcześniej 75 kg zostawało
+// jako „75 lb", a 175 cm robiło się 103 calami i serwer odrzucał rejestrację.
 function pickUnit(u){
-  S.data.unit=u;
-  if(!S.data.current_weekly_mileage)S.data.current_weekly_mileage=u==='mi'?35:60;
-  if(!S.data.easy_pace_min)S.data.easy_pace_min=u==='mi'?9:6;
-  if(!S.data.easy_pace_sec)S.data.easy_pace_sec=0;
+  const d=S.data, bylo=d.unit||'km';
+  d.unit=u;
+  if(u!==bylo){
+    const mi=u==='mi', k=mi?1/KM_W_MILI:KM_W_MILI;
+    if(d.weight)d.weight=Math.round(mi?d.weight/KG_W_LB:d.weight*KG_W_LB);
+    if(d.height)d.height=Math.round(mi?d.height/2.54:d.height*2.54);
+    if(mi&&d.height){d.height_ft=Math.floor(d.height/12);d.height_in=d.height%12;}
+    for(const pole of ['health','time','distance']){
+      if(d[pole+'_weekly_km'])d[pole+'_weekly_km']=Math.max(5,Math.round(d[pole+'_weekly_km']*k/5)*5);
+      if(d[pole+'_easy_pace_min']){
+        const s=Math.round((d[pole+'_easy_pace_min']*60+(d[pole+'_easy_pace_sec']||0))/k/5)*5;
+        d[pole+'_easy_pace_min']=Math.floor(s/60);d[pole+'_easy_pace_sec']=s%60;
+      }
+    }
+  }
   // Re-render body_units with new unit (pickers change)
   render(false);
 }
@@ -1419,8 +1446,8 @@ function bBodyUnits(){
 
   const pickers = isImp
     ? `<div class="pk-row">
-        ${picker(S.data.height_ft||5, 3, 8, 1, 'height_ft', 'ft')}
-        ${picker(S.data.height_in||7, 0, 11, 1, 'height_in', 'in')}
+        ${picker(S.data.height_ft??5, 3, 8, 1, 'height_ft', 'ft')}
+        ${picker(S.data.height_in??9, 0, 11, 1, 'height_in', 'in')}
         <div class="pk-col-wrap" style="flex:1.8">${picker(S.data.weight||160, 66, 440, 1, 'weight', 'lb').replace('<div class="pk-col-wrap">','')}</div>
       </div>`
     : `<div class="pk-row">
@@ -1530,7 +1557,7 @@ function bGoal(){
   const ids=S.data.goal_category==='advanced'?['time','distance','health','comeback']:['start','walkrun','health','comeback'];
   const cards=ids.map((id,i)=>{
     const g=cg(id);
-    const selMark=S.data.goalId===id?`<div class="gc-sel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Selected</div>`:`<div class="gc-hint">Tap to select</div>`;
+    const selMark=S.data.goalId===id?`<div class="gc-sel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> ${({en:'Selected',pl:'Wybrane',fr:'Choisi',es:'Elegido',de:'Ausgewählt'})[S.data.language]||'Selected'}</div>`:`<div class="gc-hint">Tap to select</div>`;
     return`<div class="gc ${S.data.goalId===id?'s':''}" onclick="pickGoal('${id}')">
       <div class="gico">${GI[id]||''}</div>
       <div class="gtit">${e(g.title)}</div>
@@ -1675,7 +1702,7 @@ function bEasySession(isComeback=false){
   const lang=S.data.language||'en';
   if(!S.data.easy_sessions_per_week) S.data.easy_sessions_per_week=3;
   if(!S.data.easy_session_duration)  S.data.easy_session_duration=40;
-  if(!S.data.easy_session_distance)  S.data.easy_session_distance=5;
+  if(!S.data.easy_session_distance)  S.data.easy_session_distance=S.data.unit==='mi'?3:5;
   const ses=S.data.easy_sessions_per_week, dur=S.data.easy_session_duration, dist=S.data.easy_session_distance;
   const u=S.data.unit==='mi'?'mi':'km';
   let h = {en:'How do your easy runs look?',pl:'Jak wyglądają Twoje spokojne biegi?',fr:'À quoi ressemblent tes sorties faciles ?',es:'¿Cómo son tus carreras tranquilas?',de:'Wie sehen deine lockeren Läufe aus?'}[lang]||'How do your easy runs look?';
@@ -1831,8 +1858,8 @@ function bMixedVolume(isComeback=false, prefix='health'){
   const u=S.data.unit==='mi'?'mi':'km';const pu=S.data.unit==='mi'?c('paceUnit_mi'):c('paceUnit_km');
   const lang=S.data.language||'en';
   if(!S.data[`${prefix}_sessions_per_week`])S.data[`${prefix}_sessions_per_week`]=3;
-  if(!S.data[`${prefix}_weekly_km`])S.data[`${prefix}_weekly_km`]=40;
-  if(!S.data[`${prefix}_easy_pace_min`])S.data[`${prefix}_easy_pace_min`]=6;
+  if(!S.data[`${prefix}_weekly_km`])S.data[`${prefix}_weekly_km`]=u==='mi'?25:40;
+  if(!S.data[`${prefix}_easy_pace_min`]){S.data[`${prefix}_easy_pace_min`]=u==='mi'?9:6;if(u==='mi')S.data[`${prefix}_easy_pace_sec`]=40;}   // 6:00 na MILĘ to tempo 3:44/km
   if(!S.data[`${prefix}_easy_pace_sec`])S.data[`${prefix}_easy_pace_sec`]=0;
   const ses=S.data[`${prefix}_sessions_per_week`], v=S.data[`${prefix}_weekly_km`],pm=S.data[`${prefix}_easy_pace_min`],ps=S.data[`${prefix}_easy_pace_sec`];
   const sesLbl={en:'Sessions / week',pl:'Sesje / tydzień',fr:'Séances / sem.',es:'Sesiones / sem.',de:'Einheiten / Woche'}[lang]||'Sessions / week';
@@ -1879,7 +1906,10 @@ function bMixedVolume(isComeback=false, prefix='health'){
 }
 
 function mixVolAdj(key,dir,mn,mx){
-  const v=Math.max(mn,Math.min(mx,(S.data[key]||mn)+dir));
+  const teraz=S.data[key]||0;
+  // Kilometry skaczą po piątkach: wcześniej z 5 schodziło na 1, a w górę szło 6, 11, 16.
+  const cel=key.endsWith('_weekly_km')?(dir>0?Math.floor(teraz/5)*5+5:Math.max(5,Math.ceil(teraz/5)*5-5)):(teraz||mn)+dir;
+  const v=Math.max(mn,Math.min(mx,cel));
   S.data[key]=v;
   let kpfx = 'health';
   if(key.startsWith('time_')) kpfx='time';
@@ -2024,13 +2054,25 @@ function pickTimeDist(id){
     }, 50);
   } else {
     S.data.time_distance=id;
-    const def={time_pb_hours:0,time_pb_mins:25,time_pb_secs:0,time_target_hours:0,time_target_mins:23,time_target_secs:0};
-    if(id==='10k'){def.time_pb_mins=52;def.time_target_mins=48;}
-    else if(id==='half'){def.time_pb_hours=1;def.time_pb_mins=55;def.time_target_hours=1;def.time_target_mins=50;}
-    else if(id==='marathon'){def.time_pb_hours=4;def.time_pb_mins=10;def.time_target_hours=3;def.time_target_mins=55;}
-    Object.assign(S.data,def);
     setTimeout(next,190);
   }
+}
+
+// Wartości startowe na kółkach czasu, dobrane do dystansu. Wpisywane RAZ na dystans, więc
+// „wstecz" i „dalej" nie kasują tego, co zawodnik ustawił (3:00:00 wracało jako 3:23:00),
+// a maraton nie startuje od 1:45:00, a własne 10 km od 25:00.
+function czasyStartowe(galaz){
+  const d=S.data, dyst=d[galaz+'_distance'], wlasny=d[galaz==='time'?'time_custom_dist':'distance_custom_dist']||10;
+  const klucz=[galaz,dyst,dyst==='other'?wlasny:'',d.unit].join('|');
+  if(S.czasyDla===klucz)return; S.czasyDla=klucz;
+  const km={'5k':5,'10k':10,half:21.1,marathon:42.2,ultra:50}[dyst]||wlasny*(d.unit==='mi'?KM_W_MILI:1);
+  const wpisz=(pole,min)=>{const m=Math.max(1,Math.round(min));d[`time_${pole}_hours`]=Math.floor(m/60);d[`time_${pole}_mins`]=m%60;d[`time_${pole}_secs`]=0;};
+  const [pb,cel]=galaz==='time'
+    ? ({'5k':[25,23],'10k':[52,48],half:[115,110],marathon:[250,235]}[dyst]||[52*Math.pow(km/10,1.06),49*Math.pow(km/10,1.06)])
+    : [0,{'10k':60,half:130,marathon:270,ultra:360}[dyst]||60*Math.pow(km/10,1.06)];
+  if(galaz==='time'){wpisz('pb',pb);d.time_pb_none=false;}
+  else d.distance_time_none=false;
+  wpisz('target',cel);
 }
 
 // Zwraca FRAGMENT wstawiany w zdanie ("...rekord na dystansie X?"), wiec musi
@@ -2134,6 +2176,7 @@ function stopAdj() {
 
 function timeAdj(pbt, component, dir, mn, mx) {
   if (pbt === 'pb') S.data.time_pb_none = false;
+  else S.data.distance_time_none = false;   // po cofnięciu z „nie wiem" wybrany czas ma się liczyć
   const key = `time_${pbt}_${component}`;
   const v = Math.max(mn, Math.min(mx, (S.data[key]||0)+dir));
   S.data[key] = v;
@@ -2154,14 +2197,12 @@ function timeAdj(pbt, component, dir, mn, mx) {
   if(errEl) errEl.style.display = (pbOk>0 && tgOk>pbOk && pbt==='target') ? 'block' : 'none';
 
   const ctab=document.getElementById('ctab');
-  if(ctab) ctab.disabled = cant(S.step === STEPS.findIndex(st=>st.id==='time_target') ? 'time_target' : '');
+  if(ctab) ctab.disabled = cant(STEPS[S.step].id);
 }
 
 function bTimePb(){
   const lang=S.data.language||'en';
-  if(!S.data.time_pb_hours)S.data.time_pb_hours=0;
-  if(S.data.time_pb_mins===undefined||S.data.time_pb_mins===null)S.data.time_pb_mins=25;
-  if(!S.data.time_pb_secs)S.data.time_pb_secs=0;
+  czasyStartowe('time');
   const dStr = formatTimeDistTitle();
   const h={en:`What is your best time for ${dStr}?`,pl:`Ile wynosi Twój rekord na dystansie ${dStr} (PB)?`,fr:`Quel est ton meilleur temps sur ${dStr} ?`,es:`¿Cuál es tu mejor tiempo en ${dStr}?`,de:`Was ist deine Bestzeit über ${dStr}?`}[lang]||'Your best time';
   const noLbl = ({pl:'Nie mam rekordu / Pierwszy start',en:'I do not have a record yet',fr:"Je n'ai pas encore de record",es:'Todavía no tengo marca',de:'Ich habe noch keine Bestzeit'})[lang]||'I do not have a record yet';
@@ -2180,9 +2221,7 @@ function noTimePb() {
 
 function bTimeTarget(){
   const lang=S.data.language||'en';
-  if(!S.data.time_target_hours)S.data.time_target_hours=0;
-  if(!S.data.time_target_mins)S.data.time_target_mins=23;
-  if(!S.data.time_target_secs)S.data.time_target_secs=0;
+  czasyStartowe('time');
   const dStr = formatTimeDistTitle();
   const h={en:`What time do you want to achieve for ${dStr}?`,pl:`W jaki czas celujesz na dystansie ${dStr}?`,fr:`Quel temps veux-tu atteindre sur ${dStr} ?`,es:`¿Qué tiempo quieres conseguir en ${dStr}?`,de:`Welche Zeit möchtest du über ${dStr} erreichen?`}[lang]||'Target time';
   const pbOk=S.data.time_pb_hours*3600+S.data.time_pb_mins*60+S.data.time_pb_secs;
@@ -2206,7 +2245,7 @@ function pickTimeRace(v){S.data.time_has_race=v;setTimeout(next, 190);}
 function bCalendar(dk,mk,yk,title,subtitle){
   const lang=S.data.language||'en';
   const months=c('months');const now=new Date();
-  if(!S.data[mk])S.data[mk]=now.getMonth();
+  if(S.data[mk]==null)S.data[mk]=now.getMonth();   // == null, bo styczeń to 0: „!0" przerzucało z grudnia na następny grudzień
   if(!S.data[yk])S.data[yk]=now.getFullYear();
   const cm=S.data[mk],cy=S.data[yk];
   const first=new Date(cy,cm,1).getDay();const days=new Date(cy,cm+1,0).getDate();
@@ -2233,22 +2272,25 @@ ${subtitle?`<p class="sh">${e(subtitle)}</p>`:''}
   <div class="cal-head">${(CAL_SHORT[lang]||CAL_SHORT.en).map(d=>`<div>${d}</div>`).join('')}</div>
   <div class="cal-grid">${cells}</div>
 </div>
-${sel?`<div class="sel-date">${c('seldate')}: ${sel}</div>`:''}`;
+<div class="sel-date" id="sel-date"${sel?'':' hidden'}>${c('seldate')}: <span>${sel?dataZapis(sel):''}</span></div>`;
 }
+function dataZapis(iso){try{return new Date(iso+'T12:00:00').toLocaleDateString(S.data.language||'en',{day:'numeric',month:'long',year:'numeric'});}catch(x){return iso;}}
 function pickDate(dk,mk,yk,iso, el){
   S.data[dk]=iso;
+  const sd=document.getElementById('sel-date');
+  if(sd){sd.hidden=false;const s=sd.querySelector('span');if(s)s.textContent=dataZapis(iso);}
   const cals = document.querySelectorAll('.cal-day');
   cals.forEach(c => c.classList.remove('sel'));
   if (el) el.classList.add('sel');
   const ctab=document.getElementById('ctab');
-  if(ctab) ctab.disabled = cant(S.step === STEPS.findIndex(st=>st.id==='time_race_date'||st.id==='dist_race_date') ? STEPS[S.step].id : '');
+  if(ctab) ctab.disabled = cant(STEPS[S.step].id);
 }
 function shiftCal(mk,yk,d){let m=S.data[mk]+d,y=S.data[yk];while(m<0){m+=12;y--;}while(m>11){m-=12;y++;}S.data[mk]=m;S.data[yk]=y;render(false);}
 // ── DISTANCE GOAL ──
 function bDistanceDist(){
   const lang=S.data.language||'en';
   const qh={en:'What distance do you want to achieve?',pl:'Jaki docelowy dystans chcesz osiągnąć?',fr:'Quelle distance veux-tu atteindre ?',es:'¿Qué distancia quieres lograr?',de:'Welche Distanz möchtest du erreichen?'}[lang]||'What distance do you want to achieve?';
-  const opts=[['10k',c('dist10k')||'10k'],['half',c('disthalf')||'Half Marathon'],['marathon',c('distmarathon')||'Marathon'],['ultra','Ultramaraton 50km'],['other',c('distother')||'Other']];
+  const opts=[['10k',c('dist10k')||'10k'],['half',c('disthalf')||'Half Marathon'],['marathon',c('distmarathon')||'Marathon'],['ultra',({en:'Ultramarathon 50 km',pl:'Ultramaraton 50 km',fr:'Ultra 50 km',es:'Ultramaratón 50 km',de:'Ultramarathon 50 km'}[lang]||'Ultra 50 km')],['other',c('distother')||'Other']];
   const cards=opts.map(([id,title])=>`<div class="cc ${S.data.distance_distance===id?'s':''}" onclick="pickDistanceDist('${id}')">
     <div class="ci">${I.gt}</div>
     <div class="cp"><div class="ct">${e(title)}</div></div>
@@ -2374,9 +2416,7 @@ function distAdj(pbt, component, dir, mn, mx) {
 // Wymuszanie liczby dawaloby wartosc zmyslona, gorsza niz jej brak.
 function bDistanceTime(){
   const lang=S.data.language||'en';
-  if(!S.data.time_target_hours)S.data.time_target_hours=1;
-  if(!S.data.time_target_mins)S.data.time_target_mins=45;
-  if(!S.data.time_target_secs)S.data.time_target_secs=0;
+  czasyStartowe('distance');
   // Etykieta dystansu: TIME_DIST_TITLE trzyma nazwy dla obu galezi (te same
   // dystanse), wiec czytamy ja kluczem z galezi dystansowej zamiast dublowac slownik.
   const T = TIME_DIST_TITLE[lang] || TIME_DIST_TITLE.en;
@@ -2644,40 +2684,46 @@ function bReady(){
   const wd=c('wdays');
   const selShort=(d.selectedDays||[]).map(n=>{const i=WDAYS.indexOf(n);return i>=0?(wd[i]||n.slice(0,2)):n;});
   const DIST={'5k':'5 km','10k':'10 km','half':L.half,'marathon':L.marathon,'ultra50':'Ultra 50 km','ultra':'Ultra 50 km'};
+  const dataTxt=iso=>{try{return new Date(iso+'T12:00:00').toLocaleDateString(lang,{day:'numeric',month:'long',year:'numeric'});}catch(x){return iso;}};
   const fmtT=(h,m,s)=>{const p=[];if(h)p.push(h);p.push(String(m??0).padStart(h?2:1,'0'));p.push(String(s??0).padStart(2,'0'));return p.join(':');};
   const rows=[];
   const add=(lb,vl,small)=>{if(vl!==null&&vl!==undefined&&vl!=='')rows.push({lb,vl:String(vl),small:small||''});};
 
+  // Tylko to, o co naprawdę pytaliśmy. Wcześniej czytało inne pola niż te, które zapisuje kreator,
+  // więc maratończyk widział „Dystans: 10 km", a każdy „60 km / tydzień" i „25 lat".
   add(L.goal, cg(d.goalId||'start').title||'');
+  const objetosc=pole=>{if(d[pole])add(L.vol,d[pole]+' '+u,L.perWeek);};
   if(d.goalId==='time'){
     add(L.dist, DIST[d.time_distance]||(d.time_custom_dist?d.time_custom_dist+' '+u:null));
-    if(d.time_pb_hours!=null||d.time_pb_mins!=null)add(L.pb,fmtT(d.time_pb_hours,d.time_pb_mins,d.time_pb_secs));
-    if(d.time_target_hours!=null||d.time_target_mins!=null)add(L.target,fmtT(d.time_target_hours,d.time_target_mins,d.time_target_secs));
-    if(d.time_has_race&&d.time_goal_date)add(L.raceDate,d.time_goal_date);
+    add(L.pb,d.time_pb_none?L.none:fmtT(d.time_pb_hours,d.time_pb_mins,d.time_pb_secs));
+    add(L.target,fmtT(d.time_target_hours,d.time_target_mins,d.time_target_secs));
+    if(d.time_race_target)add(d.time_has_race?L.raceDate:L.goalDate,dataTxt(d.time_race_target));
+    objetosc('time_weekly_km');
   }
   if(d.goalId==='distance'){
-    add(L.dist, DIST[d.endurance_dist]||(d.customDist?d.customDist+' '+u:null));
-    if(d.dist_longest_run!=null)add(L.longest,d.dist_longest_run+' '+u);
-    if(d.dist_has_race&&d.dist_goal_date)add(L.raceDate,d.dist_goal_date);
+    add(L.dist, DIST[d.distance_distance]||(d.distance_custom_dist?d.distance_custom_dist+' '+u:null));
+    if(!d.distance_pb_none&&(d.distance_pb_km||d.distance_pb_m))add(L.longest,(d.distance_pb_km||0)+(d.unit!=='mi'&&d.distance_pb_m?'.'+d.distance_pb_m/100:'')+' '+u);
+    if(!d.distance_time_none)add(L.target,fmtT(d.time_target_hours,d.time_target_mins,d.time_target_secs));
+    if(d.distance_race_target)add(d.distance_has_race?L.raceDate:L.goalDate,dataTxt(d.distance_race_target));
+    objetosc('distance_weekly_km');
   }
-  if(d.goalId==='health'){
-    add(L.form,{walkrun:L.twalkrun,easy:L.teasy,mixed:L.tmixed}[d.health_train_type]||null);
-    if(d.health_weekly_km)add(L.vol,d.health_weekly_km+' '+u,L.perWeek);
+  const typ=d.goalId==='health'?d.health_train_type:d.goalId==='comeback'?d.comeback_train_type:null;
+  if(d.goalId==='comeback')add(L.comeback,{injury:L.cbInjury,illness:L.cbIllness}[d.comeback_reason]||L.cbBreak);
+  if(typ){
+    add(L.form,{walkrun:L.twalkrun,easy:L.teasy,mixed:L.tmixed}[typ]);
+    if(typ==='mixed')objetosc('health_weekly_km');
+    if(typ==='easy'&&d.easy_sessions_per_week)add(L.vol,d.easy_sessions_per_week+' × '+d.easy_session_duration+' min',L.perWeek);
   }
-  if(d.goalId==='walkrun'){
+  if(d.goalId==='walkrun'||typ==='walkrun'){
     add(L.intervals,L.run+' '+d.walkrun_run_min+' min / '+L.walk+' '+d.walkrun_walk_min+' min × '+d.walkrun_series);
-  }
-  if(d.goalId==='comeback'){
-    add(L.comeback,{injury:L.cbInjury,illness:L.cbIllness}[d.comeback_reason]||L.cbBreak);
-    if(d.comeback_train_type)add(L.form,{walkrun:L.twalkrun,easy:L.teasy,mixed:L.tmixed}[d.comeback_train_type]||null);
   }
   if(d.goalId==='start'&&d.run_15min!=null)add(L.run15,d.run_15min?L.yes:L.notYet);
   add(L.level, d.goal_category==='advanced'?L.adv:L.beg);
-  if(d.daysPerWeek)add(L.days, d.daysPerWeek+' '+L.daysWk, selShort.join(', '));
-  if(d.current_weekly_mileage!=null)add(L.mileage,d.current_weekly_mileage+' '+u,L.perWeek);
-  if(d.age)add(L.age,d.age+' '+L.years);
+  if(d.daysPerWeek)add(L.days, d.daysPerWeek+' '+(d.daysPerWeek===1?L.dayWk:L.daysWk), selShort.join(', '));
+  const wiek=wiekZDob(d);
+  if(wiek)add(L.age,wiek+' '+L.years);
   if(d.weight)add(L.weight,d.weight+(d.unit==='mi'?' lb':' kg'));
-  if(d.height)add(L.height,d.height+(d.unit==='mi'?' in':' cm'));
+  if(d.height)add(L.height,d.unit==='mi'?Math.floor(d.height/12)+' ft '+d.height%12+' in':d.height+' cm');
 
   return`<h1 class="hl">${e(c('qready'))}</h1>
 <p class="sh">${e(c('qreadymsg'))}</p>
