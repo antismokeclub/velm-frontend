@@ -21,13 +21,9 @@
           reg.update().catch(() => {});
         }).catch(() => {});
       });
-
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!window.__velmSwReloaded) {
-          window.__velmSwReloaded = true;
-          window.location.reload();
-        }
-      });
+      // Bez przeładowania przy 'controllerchange' (tak samo jak w dashboard.html).
+      // Przy pierwszej wizycie worker przejmuje otwartą kartę kilka sekund po starcie,
+      // więc nowy zawodnik w środku kreatora wracał na pierwszy ekran.
     }
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">

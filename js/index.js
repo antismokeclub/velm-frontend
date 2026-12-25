@@ -991,14 +991,20 @@ async function done() {
     if (!S.data.email)    S.data.email    = 'user_' + Date.now() + '@velm.app';
     if (password)         S.data.password = password;
 
+    // Bęben trzyma nazwę miesiąca w języku kreatora („März"), a wysyłamy numer.
+    // Serwer rozumiał tylko polskie i angielskie, więc po niemiecku, francusku
+    // i hiszpańsku nie dało się założyć konta.
+    const _mies = (Array.isArray(c('months')) ? c('months').indexOf(S.data.dob_m) : -1) + 1 || parseInt(S.data.dob_m) || null;
+    const ladunek = { ...S.data, dob_m: _mies ?? S.data.dob_m };
+
     // Compute actual age from DOB (was hardcoded 25 in initial state)
-    if (S.data.dob_y && S.data.dob_m && S.data.dob_d) {
+    if (S.data.dob_y && _mies && S.data.dob_d) {
       const today = new Date();
-      const birth = new Date(S.data.dob_y, (S.data.dob_m - 1), S.data.dob_d);
+      const birth = new Date(S.data.dob_y, _mies - 1, S.data.dob_d);
       let age = today.getFullYear() - birth.getFullYear();
       const m = today.getMonth() - birth.getMonth();
       if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
-      if (age >= 8 && age <= 120) S.data.age = age;
+      if (age >= 8 && age <= 120) ladunek.age = age;
     }
 
     // Finał: koperta + narada grają RÓWNOLEGLE z prawdziwym generowaniem
@@ -1011,7 +1017,7 @@ async function done() {
       const response = await fetch(`${API_BASE}/api/onboarding`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(S.data),
+        body: JSON.stringify(ladunek),
         signal: ac.signal
       });
       clearTimeout(timeoutId);
@@ -1044,7 +1050,10 @@ async function done() {
         alert(_apiErr(data, 'errDup'));
       } else {
         // Server responded with an error — surface its real message instead of a generic one
-        const serverErr = new Error(data.error || _authT().errServerCode.replace('{code}', response.status));
+        // Tekst z API jest po polsku, więc innym językom pokazujemy go tylko przez kod.
+        const at = _authT(), klucz = API_CODE_KEY[data.code];
+        const serverErr = new Error((klucz && at[klucz]) || (S.data.language === 'pl' && data.error)
+          || at.errServerCode.replace('{code}', response.status));
         serverErr.isServerError = true;
         throw serverErr;
       }
@@ -2762,7 +2771,7 @@ const AUTH_T = {
         errNoServer:'Serwer nie odpowiada — sprawdź połączenie', errConn:'Błąd połączenia: ', errServer:'Błąd serwera', errConnServer:'Błąd połączenia z serwerem',
         pmTitle:'Utwórz hasło', pmSub:'Będziesz go używać przy następnym logowaniu', pmBtn:'Utwórz konto i wygeneruj plan', pmLoading:'Generuję plan…',
         errDup:'Konto z tym emailem już istnieje. Zaloguj się, by kontynuować.', errTimeout:'Połączenie trwało zbyt długo. Sprawdź internet i spróbuj ponownie.',
-        errOffline:'Brak połączenia z serwerem ({err}). Sprawdź internet i spróbuj ponownie.', errUnknown:'nieznany błąd', errServerCode:'Błąd serwera ({code})' },
+        errOffline:'Brak połączenia z serwerem ({err}). Sprawdź internet i spróbuj ponownie.', errUnknown:'nieznany błąd', errDob:"Podaj pełną datę urodzenia", errMlody:"velm jest dla osób od 16 lat", errWiele:"Za dużo prób. Odczekaj chwilę i spróbuj ponownie.", errServerCode:'Błąd serwera ({code})' },
   en: { title:'Start training', subtitle:'Create an account or sign in to an existing one.', create:'Create account', haveAccount:'I have an account',
         regTitle:'Create account', regSubtitle:'Enter email and password — you\'ll use them to sign in.',
         namePh:'Full name', errName:'Enter your name', emailPh:'Your email', pwdPh:'Password (min. 8 chars)', pwd2Ph:'Repeat password', next:'Next →',
@@ -2773,7 +2782,7 @@ const AUTH_T = {
         errNoServer:'The server is not responding — check your connection', errConn:'Connection error: ', errServer:'Server error', errConnServer:'Could not reach the server',
         pmTitle:'Create a password', pmSub:'You\'ll use it the next time you sign in', pmBtn:'Create account and build my plan', pmLoading:'Building your plan…',
         errDup:'An account with this email already exists. Sign in to continue.', errTimeout:'The connection took too long. Check your internet and try again.',
-        errOffline:'Could not reach the server ({err}). Check your internet and try again.', errUnknown:'unknown error', errServerCode:'Server error ({code})' },
+        errOffline:'Could not reach the server ({err}). Check your internet and try again.', errUnknown:'unknown error', errDob:"Enter your full date of birth", errMlody:"velm is for people aged 16 and over", errWiele:"Too many attempts. Wait a while and try again.", errServerCode:'Server error ({code})' },
   fr: { title:'Commencer à courir', subtitle:'Crée un compte ou connecte-toi à un compte existant.', create:'Créer un compte', haveAccount:'J\'ai déjà un compte',
         regTitle:'Créer un compte', regSubtitle:'Saisis ton email et ton mot de passe — tu les utiliseras pour te connecter.',
         namePh:'Nom et prénom', errName:'Saisis ton nom', emailPh:'Ton email', pwdPh:'Mot de passe (min. 8 car.)', pwd2Ph:'Répéter le mot de passe', next:'Suivant →',
@@ -2784,7 +2793,7 @@ const AUTH_T = {
         errNoServer:'Le serveur ne répond pas — vérifie ta connexion', errConn:'Erreur de connexion : ', errServer:'Erreur du serveur', errConnServer:'Impossible de joindre le serveur',
         pmTitle:'Crée un mot de passe', pmSub:'Tu l\'utiliseras lors de ta prochaine connexion', pmBtn:'Créer le compte et générer mon plan', pmLoading:'Génération du plan…',
         errDup:'Un compte avec cet email existe déjà. Connecte-toi pour continuer.', errTimeout:'La connexion a pris trop de temps. Vérifie ton internet et réessaie.',
-        errOffline:'Impossible de joindre le serveur ({err}). Vérifie ton internet et réessaie.', errUnknown:'erreur inconnue', errServerCode:'Erreur du serveur ({code})' },
+        errOffline:'Impossible de joindre le serveur ({err}). Vérifie ton internet et réessaie.', errUnknown:'erreur inconnue', errDob:"Indique ta date de naissance complète", errMlody:"velm est réservé aux personnes de 16 ans et plus", errWiele:"Trop de tentatives. Attends un peu et réessaie.", errServerCode:'Erreur du serveur ({code})' },
   es: { title:'Empieza a entrenar', subtitle:'Crea una cuenta o inicia sesión en una existente.', create:'Crear cuenta', haveAccount:'Ya tengo cuenta',
         regTitle:'Crear cuenta', regSubtitle:'Introduce email y contraseña — los usarás para iniciar sesión.',
         namePh:'Nombre y apellido', errName:'Introduce tu nombre', emailPh:'Tu email', pwdPh:'Contraseña (mín. 8 caracteres)', pwd2Ph:'Repite la contraseña', next:'Siguiente →',
@@ -2795,7 +2804,7 @@ const AUTH_T = {
         errNoServer:'El servidor no responde — comprueba tu conexión', errConn:'Error de conexión: ', errServer:'Error del servidor', errConnServer:'No se pudo conectar con el servidor',
         pmTitle:'Crea una contraseña', pmSub:'La usarás la próxima vez que inicies sesión', pmBtn:'Crear cuenta y generar mi plan', pmLoading:'Generando tu plan…',
         errDup:'Ya existe una cuenta con este email. Inicia sesión para continuar.', errTimeout:'La conexión tardó demasiado. Comprueba tu internet e inténtalo de nuevo.',
-        errOffline:'No se pudo conectar con el servidor ({err}). Comprueba tu internet e inténtalo de nuevo.', errUnknown:'error desconocido', errServerCode:'Error del servidor ({code})' },
+        errOffline:'No se pudo conectar con el servidor ({err}). Comprueba tu internet e inténtalo de nuevo.', errUnknown:'error desconocido', errDob:"Indica tu fecha de nacimiento completa", errMlody:"velm es para mayores de 16 años", errWiele:"Demasiados intentos. Espera un poco y vuelve a intentarlo.", errServerCode:'Error del servidor ({code})' },
   de: { title:'Mit dem Training beginnen', subtitle:'Erstelle ein Konto oder melde dich bei einem bestehenden an.', create:'Konto erstellen', haveAccount:'Ich habe bereits ein Konto',
         regTitle:'Konto erstellen', regSubtitle:'Gib E-Mail und Passwort ein — damit meldest du dich an.',
         namePh:'Vor- und Nachname', errName:'Gib deinen Namen ein', emailPh:'Deine E-Mail', pwdPh:'Passwort (mind. 8 Zeichen)', pwd2Ph:'Passwort wiederholen', next:'Weiter →',
@@ -2806,7 +2815,7 @@ const AUTH_T = {
         errNoServer:'Der Server antwortet nicht — prüfe deine Verbindung', errConn:'Verbindungsfehler: ', errServer:'Serverfehler', errConnServer:'Server nicht erreichbar',
         pmTitle:'Erstelle ein Passwort', pmSub:'Damit meldest du dich beim nächsten Mal an', pmBtn:'Konto erstellen und Plan generieren', pmLoading:'Dein Plan wird erstellt…',
         errDup:'Ein Konto mit dieser E-Mail existiert bereits. Melde dich an, um fortzufahren.', errTimeout:'Die Verbindung hat zu lange gedauert. Prüfe dein Internet und versuche es erneut.',
-        errOffline:'Server nicht erreichbar ({err}). Prüfe dein Internet und versuche es erneut.', errUnknown:'unbekannter Fehler', errServerCode:'Serverfehler ({code})' }
+        errOffline:'Server nicht erreichbar ({err}). Prüfe dein Internet und versuche es erneut.', errUnknown:'unbekannter Fehler', errDob:"Gib dein vollständiges Geburtsdatum an", errMlody:"velm ist ab 16 Jahren", errWiele:"Zu viele Versuche. Warte kurz und versuche es erneut.", errServerCode:'Serverfehler ({code})' }
 };
 function _authT() { return AUTH_T[S.data.language] || AUTH_T.en; }
 
@@ -2820,13 +2829,20 @@ const API_CODE_KEY = {
   bad_email:       'errEmail',
   bad_credentials: 'errBadCreds',
   email_taken:     'errDup',
-  server_error:    'errServer'
+  server_error:    'errServer',
+  password_too_short: 'errPwd',
+  bad_name:        'errName',
+  dob_required:    'errDob',
+  too_young:       'errMlody',
+  too_many_signups: 'errWiele',
+  too_many_requests: 'errWiele',
+  ai_unavailable:  'errServer'
 };
 function _apiErr(data, fallbackKey) {
   const tr = _authT();
   const k = data && data.code && API_CODE_KEY[data.code];
   if (k && tr[k]) return tr[k];
-  return (data && data.error) || tr[fallbackKey];
+  return (S.data.language === 'pl' && data && data.error) || tr[fallbackKey];
 }
 
 function _renderAuthChoice() {
