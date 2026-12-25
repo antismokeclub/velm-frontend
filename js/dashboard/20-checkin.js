@@ -670,8 +670,10 @@
                 method: 'POST',
                 body: { userId, workout: workoutPayload }
             });
-            // „Zemdlałem na końcu" wpisane w przyczynach: serwer oddaje gotową odpowiedź.
-            if (zapis?.alarm) setTimeout(() => velmKomunikat(zapis.alarm), 700);
+            // Ból albo „zemdlałem na końcu" w przyczynach zmienia plan. Serwer oddaje zdanie,
+            // co zniknęło, więc zawodnik nie odkrywa tego sam następnego dnia.
+            if (zapis?.planChanged) _planZmienionyWCzacie();
+            if (zapis?.komunikat) setTimeout(() => velmKomunikat(zapis.komunikat), 700);
             // Bez wiadomości do Analityka. Zakładała rozmowę „CHECK-IN POTRENINGOWY: typ=easy…",
             // zjadała darmową wiadomość, a u Premium płaciliśmy za drugą analizę tego samego
             // treningu. Analizę i kontuzję z przyczyn robi serwer przy zapisie.

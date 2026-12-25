@@ -13,6 +13,10 @@
             : 'https://velm-backend-production.up.railway.app';
         window.API_BASE = API_BASE;
 
+        // Maile sprzed v119 prowadzą tu z `verify_email`. Potwierdza backend i odsyła z wynikiem.
+        const _staryLink = new URLSearchParams(window.location.search).get('verify_email');
+        if (/^[a-f0-9]{32,128}$/i.test(_staryLink || '')) window.location.replace(`${API_BASE}/api/email/verify?token=${_staryLink}`);
+
         // Stempel buildu â€” dowĂłd na urzÄ…dzeniu, ĹĽe dziaĹ‚a Ĺ›wieĹĽy kod (trzymaÄ‡
         // w zgodzie z CACHE_VERSION w sw.js; bump przy kaĹĽdym deployu frontendu)
         const VELM_BUILD = 'v119';

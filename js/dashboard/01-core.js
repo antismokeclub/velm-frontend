@@ -18,7 +18,7 @@
         // a pod nim czeka zwykły ekran logowania.
         // To samo dotyczy powrotu z linku „potwierdź email" (?email_verified=…).
         const _zMaila = new URLSearchParams(window.location.search);
-        const _linkZMaila = _zMaila.has('reset_token') || _zMaila.has('email_verified');
+        const _linkZMaila = ['reset_token', 'email_verified', 'verify_email'].some(p => _zMaila.has(p));
         if (!localStorage.getItem('velm_token')) {
             // Clear user_id too to prevent redirect loop with index.html
             localStorage.removeItem('velm_user_id');

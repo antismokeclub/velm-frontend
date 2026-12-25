@@ -348,8 +348,10 @@
                             <button class="conv-confirm-no" type="button">${t('com.cancel')}</button>
                         </div>
                     </div>`;
-                item.querySelector('.conv-title').textContent = c.title || 'Rozmowa';
-                item.querySelector('.conv-confirm-label').textContent = c.title || 'Rozmowa';
+                // „Nowa rozmowa" zapisuje serwer, zawsze po polsku.
+                const tytul = !c.title || c.title === 'Nowa rozmowa' ? t('chat.conv.new') : c.title;
+                item.querySelector('.conv-title').textContent = tytul;
+                item.querySelector('.conv-confirm-label').textContent = tytul;
                 item.addEventListener('click', (e) => {
                     if (e.target.closest('.conv-delete') || e.target.closest('.conv-confirm-overlay')) return;
                     selectConversation(c.id, c.title);

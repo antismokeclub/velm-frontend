@@ -242,7 +242,10 @@
         function _realWorkoutsToDni(workouts) {
             const map = {};
             for (const w of workouts) {
-                if (w.date) map[w.date] = w;
+                if (!w.date) continue;
+                // Dwa biegi jednego dnia: kilometry się dodają, tempo i typ bierzemy z dłuższego.
+                const p = map[w.date], km = (p?.distance_km || 0) + (w.distance_km || 0);
+                map[w.date] = { ...(p && (p.distance_km || 0) >= (w.distance_km || 0) ? p : w), distance_km: km };
             }
             const mon = getMonday(new Date());
             return Array.from({length: 7}, (_, i) => {
