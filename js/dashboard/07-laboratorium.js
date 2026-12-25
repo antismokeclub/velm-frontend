@@ -69,7 +69,7 @@
                     '<div style="height:10px;border-radius:6px;overflow:hidden;display:flex;">' + segs + '</div>' +
                 '</div>' +
                 '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:9.5px;font-weight:700;color:#B0A89E;letter-spacing:0.03em;text-transform:uppercase;">' +
-                    '<span>Niskie</span><span>Optymalne</span><span>Wysokie</span>' +
+                    '<span>' + t('lab.load.low.short') + '</span><span>' + t('lab.load.optimal') + '</span><span>' + t('lab.load.high.short') + '</span>' +
                 '</div>' +
                 (detail ? '<div style="font-size:11.5px;color:#6B6B6B;margin-top:12px;padding-top:12px;border-top:1px solid #F0EDE8;line-height:1.4;">' + detail + '</div>' : '') +
                 '</div>';
@@ -370,7 +370,7 @@
             const header = '<div style="margin-top:20px;">' +
                 '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;">' +
                     '<div style="font-family:Outfit,sans-serif;font-size:18px;font-weight:800;color:#1A1A1A;letter-spacing:-0.01em;">' + t('lab.forma.title') + '</div>' +
-                    '<div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;">Analityk</div>' +
+                    '<div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;">' + t('agent.analityk.name') + '</div>' +
                 '</div>' +
                 '<div style="font-size:12px;color:#6B6B6B;margin-bottom:10px;line-height:1.4;">' + t('lab.forma.sub') + '</div>';
 

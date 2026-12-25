@@ -5,11 +5,11 @@
         // Nazwy dni biora sie z jezyka UI — jako FUNKCJE, bo stala policzona przy
         // ladowaniu pliku zamrozilaby polski, gdy user zmieni jezyk w trakcie sesji.
         function _nrdAgents() { return [
-            { key: 'analityk',  initial: 'A', name: 'Analityk' },
-            { key: 'fizjo',     initial: 'F', name: 'Fizjo' },
-            { key: 'psycholog', initial: 'P', name: 'Psycholog' },
-            { key: 'szef',      initial: 'T', name: t('nrd.agent.szef.short') }
-        ]; }
+            { key: 'analityk',  name: t('agent.analityk.name') },
+            { key: 'fizjo',     name: t('agent.fizjo.name') },
+            { key: 'psycholog', name: t('agent.psycholog.name') },
+            { key: 'szef',      name: t('nrd.agent.szef.short') }
+        ].map(a => ({ ...a, initial: a.name.charAt(0) })); }
         function _nrdAgentLabel(k) { return { analityk: t('agent.analityk.name'), fizjo: t('agent.fizjo.name'), psycholog: t('agent.psycholog.name'), szef: t('nrd.agent.szef') }[k]; }
         const NRD_AGENT_COLOR = { analityk: '#5B8DB8', fizjo: '#6B8F71', psycholog: '#C9924E', szef: '#1A1A1A' };
         function _nrdPools() { return {
@@ -96,10 +96,7 @@
                     '<div class="nrd-legend" aria-hidden="true">' +
                         '<div class="nrd-dl sp"></div>' +
                         '<div class="nrd-fields">' +
-                            '<span><i style="background:#5B8DB8"></i>Analityk</span>' +
-                            '<span><i style="background:#6B8F71"></i>Fizjo</span>' +
-                            '<span><i style="background:#C9924E"></i>Psycholog</span>' +
-                            '<span><i style="background:#1A1A1A"></i>Szef</span>' +
+                            _nrdAgents().map(a => '<span><i style="background:' + NRD_AGENT_COLOR[a.key] + '"></i>' + a.name + '</span>').join('') +
                         '</div>' +
                         '<div class="nrd-status sp">' + t('nrd.rowready') + '</div>' +
                         '<div class="nrd-dcheck sp"></div>' +

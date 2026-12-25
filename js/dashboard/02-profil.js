@@ -145,12 +145,14 @@
             if (sessionStorage.getItem('velm_email_verify_dismissed') === '1') return;
             const banner = document.createElement('div');
             banner.id = 'email-verify-banner';
-            banner.style.cssText = 'position:fixed;top:0;left:0;right:0;background:#FFF7ED;border-bottom:1px solid #FED7AA;color:#9A3412;padding:10px 16px;font-size:13px;font-weight:500;z-index:9998;display:flex;align-items:center;gap:12px;font-family:Inter,sans-serif;';
+// Karta na górze Domu, nie pasek przyklejony do ekranu: zasłaniał nagłówek i logo
+            // na każdej zakładce każdemu, kto właśnie założył konto.
+            banner.style.cssText = 'background:#FFF7ED;border:1px solid #FED7AA;border-radius:16px;color:#9A3412;padding:12px 14px;margin-bottom:18px;font-size:13px;font-weight:500;display:flex;align-items:center;gap:10px;font-family:Inter,sans-serif;';
             banner.innerHTML = `
                 <span style="flex:1;line-height:1.4;">${t('verify.banner.a')} <strong style="font-weight:600;">${(email || '').replace(/[<>"']/g, '')}</strong> ${t('verify.banner.b')}</span>
                 <button id="email-verify-resend-btn" style="background:#1A1A1A;color:#fff;border:none;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;">${t('verify.resend')}</button>
                 <button id="email-verify-dismiss-btn" style="background:none;border:none;color:#9A3412;font-size:18px;cursor:pointer;padding:0 4px;line-height:1;" aria-label="${t('com.close')}">&times;</button>`;
-            document.body.appendChild(banner);
+            (document.getElementById('view-home') || document.body).prepend(banner);
             document.getElementById('email-verify-resend-btn').onclick = async () => {
                 const btn = document.getElementById('email-verify-resend-btn');
                 btn.disabled = true; btn.textContent = '…';
