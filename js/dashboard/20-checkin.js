@@ -349,7 +349,7 @@
                 if (!dbg && innerEl) {
                     dbg = document.createElement('div');
                     dbg.id = 'ci-debug-info';
-                    dbg.style.cssText = 'font-size:9px;line-height:1.4;color:#8A8A8A;word-break:break-all;margin:0 0 10px;';
+                    dbg.style.cssText = 'font-size:9px;line-height:1.4;color:#6B6B6B;word-break:break-all;margin:0 0 10px;';
                     innerEl.insertBefore(dbg, innerEl.firstChild);
                 }
                 if (dbg) {
@@ -571,27 +571,20 @@
             _sendCheckinData();
         }
 
-        function sendMorningCheckinToAI() {
+        async function sendMorningCheckin() {
             const userId = localStorage.getItem('velm_user_id');
-            if (!userId) return;
+            if (!userId) throw new Error(t('ci.nouser'));
             const sleepIdx = [...document.querySelectorAll('#checkin-overlay .sleep-card')].findIndex(c => c.classList.contains('selected'));
-            const sleep    = sleepIdx >= 0 ? sleepIdx + 1 : '?';
-            const energy   = document.getElementById('energySlider')?.value ?? '?';
             const readinessEl = document.querySelector('#step-morning-4 .readiness-btn.selected');
-            const readiness   = readinessEl?.textContent?.trim() ?? '?';
-            const hoursStr = (sleepH > 0 || sleepM > 0) ? `${sleepH}h${sleepM > 0 ? ' ' + sleepM + 'min' : ''}` : '?';
-            const recoveryStr = muscleRecovery || '?';
-            const msg = `CHECK-IN PORANNY: sen=${sleep}/5, godziny_snu=${hoursStr}, energia=${energy}/10, regeneracja_miesni=${recoveryStr}, gotowosc=${readiness}`;
-            authFetch(`${API_BASE}/api/chat`, {
-                method:'POST', headers: authHeaders(),
-                body: JSON.stringify({ userId, message: msg, agent: 'analityk' })
-            }).catch(() => {});
+            // Tylko do /api/checkin. Szło to też jako wiadomość do Analityka: każdy poranek
+            // zakładał nową rozmowę „CHECK-IN PORANNY: sen=4/5…" i zjadał jedną z pięciu darmowych
+            // wiadomości, a odpowiedzi nikt nie pokazywał. Sztab i tak czyta te dane z bazy.
 
             // Zapisz strukturalnie do health_metrics
             const sleepVal = sleepIdx >= 0 ? sleepIdx + 1 : null;
             const energyVal = parseInt(document.getElementById('energySlider')?.value) || null;
             const readinessVal = readinessEl?.textContent?.trim() ?? null;
-            authFetch(`${API_BASE}/api/checkin`, {
+            const res = await authFetch(`${API_BASE}/api/checkin`, {
                 method: 'POST', headers: authHeaders(),
                 body: JSON.stringify({
                     userId,
@@ -608,7 +601,11 @@
                         sleep_hours: sleepHours || null, muscle_recovery: muscleRecovery || null
                     }
                 })
-            }).catch(() => {});
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            // Dom pokazuje gotowość, sen i serię z bazy. Bez tego zostawały stare liczby
+            // do następnego otwarcia apki.
+            loadReadinessDelta(); loadSleepFromAPI(); loadStreak();
         }
 
         async function sendPostCheckinToAI() {
@@ -1002,7 +999,15 @@
             const today = todayStr();
             if (currentMode === 'morning') {
                 localStorage.setItem('velm_checkin_morning_done', today);
-                sendMorningCheckinToAI(); // saves to /api/chat + /api/checkin internally
+                // Nieudany zapis cofa flagę, tak samo jak przy treningu. Wcześniej błąd
+                // był połykany i poranek przepadał bez śladu.
+                Promise.resolve(sendMorningCheckin()).catch(err => {
+                    localStorage.removeItem('velm_checkin_morning_done');
+                    _checkinSending = false;
+                    console.error('checkin: zapis poranka nieudany —', err?.message || err);
+                    showVelmToast(t('checkin.save.failed.morning'), true);
+                    try { updatePostCheckinBanner(); } catch (e) {}
+                });
             } else {
                 const userId = localStorage.getItem('velm_user_id');
                 // Flagę stawiamy OPTYMISTYCZNIE (żeby UI od razu zareagował), ale gdy
@@ -1020,7 +1025,7 @@
                     const dur = durH * 60 + durM + durS / 60;
                     authFetch(`${API_BASE}/api/checkin`, {
                         method:'POST', headers: authHeaders(),
-                        body: JSON.stringify({ userId, type:'post', data:{ duration:dur, rpe:rpeVal, completion:selectedCompletion }})
+                        body: JSON.stringify({ userId, type:'post', data:{ date: today, duration:dur, rpe:rpeVal, completion:selectedCompletion }})
                     }).catch(e => console.error('checkin save:', e));
                 }
             }

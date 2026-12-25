@@ -393,6 +393,7 @@
                 // akurat wygasł przy starcie apki — bez tego user mógł nigdy
                 // nie dostać wymuszonej narady, bo nic tego nie ponawiało.
                 const data = await apiFetch(`/api/plan/${currentUserId}`);
+                zapiszStrefy(data);
                 // Dormant (30 dni ciszy) ma pierwszeństwo — okno powrotne zamiast zwykłej narady.
                 if (data?.dormant?.needed) { showReturnCheckin(data.dormant); return true; }
                 renderCoachOutreach(data?.outreach);   // zaczepka przy absencji (niezależna od narady)
@@ -556,7 +557,7 @@
                     return;
                 }
                 showVelmToast(e?.data?.code === 'ai_unavailable' ? t('nrd.fail.call')
-                    : (e?.message || t('nrd.generr')), true);
+                    : (apiCode(e?.data) || e?.message || t('nrd.generr')), true);
             }
         }
 

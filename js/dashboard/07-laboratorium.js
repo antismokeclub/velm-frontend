@@ -12,9 +12,9 @@
 
         function _labRingCard(label, score, sub, subColor, id) {
             return '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:16px 14px 18px;text-align:center;">' +
-                '<div style="font-size:11px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.08em;">' + label + '</div>' +
+                '<div style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.08em;">' + label + '</div>' +
                 _labRing(score, subColor, id) +
-                (sub ? '<div style="font-size:12px;font-weight:600;color:' + (subColor || '#8A8A8A') + ';margin-top:6px;">' + sub + '</div>' : '') +
+                (sub ? '<div style="font-size:12px;font-weight:600;color:' + (subColor || '#6B6B6B') + ';margin-top:6px;">' + sub + '</div>' : '') +
                 '</div>';
         }
 
@@ -44,7 +44,7 @@
         // ACWR do absurdalnych wartości (np. 4.0) i pokazać fałszywe "przeciążenie".
         function _labLoadGauge(load) {
             const STATUS_PL  = { low: t('lab.load.low'), optimal: t('lab.load.optimal'), elevated: t('lab.load.elevated'), high: t('lab.load.high') };
-            const STATUS_COL = { low: '#8A8A8A', optimal: '#6B8F71', elevated: '#C4A35A', high: '#C07264' };
+            const STATUS_COL = { low: '#6B6B6B', optimal: '#6B8F71', elevated: '#C4A35A', high: '#C07264' };
             const MAX = 2.0;
             const zones = [
                 { w: 0.8, color: '#D8D2C4' },  // 0.0–0.8 niskie
@@ -60,10 +60,10 @@
                 : '';
             return '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:18px 16px;margin-top:12px;">' +
                 '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;">' +
-                    '<div style="font-size:11px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.08em;">' + t('lab.load.title') + '</div>' +
+                    '<div style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.08em;">' + t('lab.load.title') + '</div>' +
                     '<div id="lab-load-val" style="font-family:Outfit,sans-serif;font-size:20px;font-weight:800;color:#1A1A1A;font-variant-numeric:tabular-nums;">' + (has ? '0.00' : '—') + '</div>' +
                 '</div>' +
-                '<div style="font-size:12px;font-weight:600;color:' + (has ? STATUS_COL[load.status] || '#8A8A8A' : '#8A8A8A') + ';margin-bottom:16px;">' + (has ? (STATUS_PL[load.status] || '') : t('lab.load.nodata')) + '</div>' +
+                '<div style="font-size:12px;font-weight:600;color:' + (has ? STATUS_COL[load.status] || '#6B6B6B' : '#6B6B6B') + ';margin-bottom:16px;">' + (has ? (STATUS_PL[load.status] || '') : t('lab.load.nodata')) + '</div>' +
                 '<div style="position:relative;">' +
                     (has ? '<div id="lab-load-marker" style="position:absolute;left:0%;top:-7px;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #1A1A1A;opacity:0;"></div>' : '') +
                     '<div style="height:10px;border-radius:6px;overflow:hidden;display:flex;">' + segs + '</div>' +
@@ -71,7 +71,7 @@
                 '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:9.5px;font-weight:700;color:#B0A89E;letter-spacing:0.03em;text-transform:uppercase;">' +
                     '<span>Niskie</span><span>Optymalne</span><span>Wysokie</span>' +
                 '</div>' +
-                (detail ? '<div style="font-size:11.5px;color:#8A8A8A;margin-top:12px;padding-top:12px;border-top:1px solid #F0EDE8;line-height:1.4;">' + detail + '</div>' : '') +
+                (detail ? '<div style="font-size:11.5px;color:#6B6B6B;margin-top:12px;padding-top:12px;border-top:1px solid #F0EDE8;line-height:1.4;">' + detail + '</div>' : '') +
                 '</div>';
         }
 
@@ -139,7 +139,7 @@
             const yLabels = gridFracs.map(f => {
                 const y = pT + f * cH;
                 const v = invert ? (yHi - f * span) : (yLo + f * span);
-                return `<text x="${(pL - 6).toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#8A8A8A" font-family="Inter,sans-serif">${fmt(v)}</text>`;
+                return `<text x="${(pL - 6).toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#6B6B6B" font-family="Inter,sans-serif">${fmt(v)}</text>`;
             }).join('');
 
             let segments = [], cur = [];
@@ -318,7 +318,7 @@
 
         function _labFormaTile(label, val, col, sub) {
             return '<div style="background:#F8F5EE;border-radius:14px;padding:12px 8px;text-align:center;">' +
-                '<div style="font-size:9.5px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">' + label + '</div>' +
+                '<div style="font-size:9.5px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">' + label + '</div>' +
                 '<div style="font-family:Outfit,sans-serif;font-size:16px;font-weight:800;color:' + col + ';font-variant-numeric:tabular-nums;">' + val + '</div>' +
                 (sub ? '<div style="font-size:9px;color:#B0A89E;margin-top:3px;line-height:1.3;">' + sub + '</div>' : '') +
                 '</div>';
@@ -339,7 +339,7 @@
             const KIER = {
                 poprawa:     { col: '#6B8F71', txt: t('lab.eff.better'),  ikona: '▼' },
                 pogorszenie: { col: '#C07264', txt: t('lab.eff.worse'),   ikona: '▲' },
-                stabilnie:   { col: '#8A8A8A', txt: t('lab.eff.stable'),  ikona: '—' }
+                stabilnie:   { col: '#6B6B6B', txt: t('lab.eff.stable'),  ikona: '—' }
             };
             const k = KIER[eff.kierunek] || KIER.stabilnie;
             // Delta ujemna = mniej uderzeń na kilometr = lepiej. Pokazujemy wartość
@@ -351,8 +351,8 @@
             return '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:16px 18px;margin-top:12px;">' +
                 '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
                     '<div style="min-width:0;">' +
-                        '<div style="font-size:11px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.08em;">' + t('lab.eff.title') + '</div>' +
-                        '<div style="font-size:12.5px;color:#8A8A8A;margin-top:3px;line-height:1.45;">' + t('lab.eff.sub') + '</div>' +
+                        '<div style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.08em;">' + t('lab.eff.title') + '</div>' +
+                        '<div style="font-size:12.5px;color:#6B6B6B;margin-top:3px;line-height:1.45;">' + t('lab.eff.sub') + '</div>' +
                     '</div>' +
                     '<div style="text-align:right;flex-shrink:0;">' +
                         '<div style="font-family:Outfit,sans-serif;font-size:26px;font-weight:800;color:#1A1A1A;line-height:1;letter-spacing:-0.02em;">' + eff.beatsPerKm + '</div>' +
@@ -370,15 +370,15 @@
             const header = '<div style="margin-top:20px;">' +
                 '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;">' +
                     '<div style="font-family:Outfit,sans-serif;font-size:18px;font-weight:800;color:#1A1A1A;letter-spacing:-0.01em;">' + t('lab.forma.title') + '</div>' +
-                    '<div style="font-size:10px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.1em;">Analityk</div>' +
+                    '<div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;">Analityk</div>' +
                 '</div>' +
-                '<div style="font-size:12px;color:#8A8A8A;margin-bottom:10px;line-height:1.4;">' + t('lab.forma.sub') + '</div>';
+                '<div style="font-size:12px;color:#6B6B6B;margin-bottom:10px;line-height:1.4;">' + t('lab.forma.sub') + '</div>';
 
             if (!hasPace) {
                 return header +
                     '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:28px 20px;text-align:center;">' +
                         '<div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-bottom:4px;">' + t('lab.forma.nodata.title') + '</div>' +
-                        '<div style="font-size:13px;color:#8A8A8A;line-height:1.5;">' + t('lab.forma.nodata.desc') + '</div>' +
+                        '<div style="font-size:13px;color:#6B6B6B;line-height:1.5;">' + t('lab.forma.nodata.desc') + '</div>' +
                     '</div></div>';
             }
 
@@ -389,14 +389,14 @@
             const dl = tr.paceDeltaSec;
             const hasHr = tr.avgHr != null && tr.hrDelta != null;
             const loadStatusPl = { low: t('lab.load.low.short'), optimal: t('lab.load.optimal'), elevated: t('lab.load.elevated'), high: t('lab.load.high.short') };
-            const loadCol = { low: '#8A8A8A', optimal: '#6B8F71', elevated: '#C4A35A', high: '#C07264' };
+            const loadCol = { low: '#6B6B6B', optimal: '#6B8F71', elevated: '#C4A35A', high: '#C07264' };
             const sleepT = d.sleep && d.sleep.trend != null ? d.sleep.trend : null;
 
             const tiles =
                 _labFormaTile(t('home.pace'), (dl < 0 ? '▲' : dl > 0 ? '▼' : '=') + ' ' + Math.abs(dl) + 's', dl <= 0 ? '#6B8F71' : '#C07264', t('lab.sub.vs2w')) +
                 _labFormaTile(t('cal.hr'), hasHr ? (tr.hrDelta < 0 ? '▼' : tr.hrDelta > 0 ? '▲' : '=') + ' ' + Math.abs(tr.hrDelta) : '—',
                     hasHr ? (tr.hrDelta <= 0 ? '#6B8F71' : '#C07264') : '#C8C2B8', hasHr ? t('lab.sub.sameeffort') : t('lab.sub.nowatch')) +
-                _labFormaTile(t('lab.load.title'), d.load ? (loadStatusPl[d.load.status] || '—') : '—', d.load ? (loadCol[d.load.status] || '#8A8A8A') : '#C8C2B8', t('lab.sub.thisweek')) +
+                _labFormaTile(t('lab.load.title'), d.load ? (loadStatusPl[d.load.status] || '—') : '—', d.load ? (loadCol[d.load.status] || '#6B6B6B') : '#C8C2B8', t('lab.sub.thisweek')) +
                 _labFormaTile(t('metric.sleep'), sleepT != null ? (sleepT > 0 ? '▲ +' + sleepT : sleepT < 0 ? '▼ ' + sleepT : '= 0') : '—',
                     sleepT != null ? (sleepT >= 0 ? '#6B8F71' : '#C07264') : '#C8C2B8', t('lab.sub.vslastweek'));
 
@@ -422,7 +422,7 @@
                         '<span id="lab-forma-num" style="font-family:Outfit,sans-serif;font-size:38px;font-weight:800;color:' + col + ';font-variant-numeric:tabular-nums;line-height:1;">0</span>' +
                         _labPill(verdict, col) + deltaPill +
                     '</div>' +
-                    '<div style="font-size:12px;color:#8A8A8A;margin:8px 0 4px;">' + t('lab.chart.hint') + '</div>' +
+                    '<div style="font-size:12px;color:#6B6B6B;margin:8px 0 4px;">' + t('lab.chart.hint') + '</div>' +
                     (chart ? chart.html : '') +
                     '<div style="display:flex;justify-content:space-between;font-size:11px;color:#B0A89E;margin-top:4px;"><span>' + t('lab.chart.from') + '</span><span>' + t('lab.chart.today') + '</span></div>';
             } else {
@@ -474,15 +474,15 @@
             const header = '<div style="margin-top:20px;">' +
                 '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;">' +
                     '<div style="font-family:Outfit,sans-serif;font-size:18px;font-weight:800;color:#1A1A1A;letter-spacing:-0.01em;">' + t('lab.race.title') + '</div>' +
-                    '<div style="font-size:10px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.1em;">' + (rp.goalLabel || '') + '</div>' +
+                    '<div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;">' + (rp.goalLabel || '') + '</div>' +
                 '</div>' +
-                '<div style="font-size:12px;color:#8A8A8A;margin-bottom:10px;line-height:1.4;">' + t('lab.race.sub') + '</div>';
+                '<div style="font-size:12px;color:#6B6B6B;margin-bottom:10px;line-height:1.4;">' + t('lab.race.sub') + '</div>';
 
             if (!rp.current) {
                 return header +
                     '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:28px 20px;text-align:center;">' +
                         '<div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-bottom:4px;">' + t('lab.race.nodata.title') + '</div>' +
-                        '<div style="font-size:13px;color:#8A8A8A;line-height:1.5;">' + t('lab.race.nodata.desc') + '</div>' +
+                        '<div style="font-size:13px;color:#6B6B6B;line-height:1.5;">' + t('lab.race.nodata.desc') + '</div>' +
                     '</div></div>';
             }
 
@@ -503,7 +503,7 @@
 
             let bodyHtml =
                 '<div id="lab-race-num" style="font-family:Outfit,sans-serif;font-size:38px;font-weight:800;color:#1A1A1A;font-variant-numeric:tabular-nums;line-height:1;">' + _labFmtRaceTime(0) + '</div>' +
-                '<div style="margin-top:10px;">' + _labPill(t('lab.race.basedon') + ' ' + _labBasedOnText(rp.current.basedOn), '#8A8A8A') + '</div>';
+                '<div style="margin-top:10px;">' + _labPill(t('lab.race.basedon') + ' ' + _labBasedOnText(rp.current.basedOn), '#6B6B6B') + '</div>';
 
             if (validCount >= 3) {
                 const goalSec = rp.goalTimeSec;
@@ -514,7 +514,7 @@
                     dotColorFor: goalSec != null ? (v => v <= goalSec ? '#6B8F71' : (v <= goalSec * 1.05 ? '#C4A35A' : '#C07264')) : undefined
                 });
                 if (chart) {
-                    bodyHtml += '<div style="font-size:12px;color:#8A8A8A;margin:10px 0 2px;">' + t('lab.chart.hint') + '</div>' +
+                    bodyHtml += '<div style="font-size:12px;color:#6B6B6B;margin:10px 0 2px;">' + t('lab.chart.hint') + '</div>' +
                         chart.html +
                         '<div style="display:flex;justify-content:space-between;font-size:11px;color:#B0A89E;margin-top:4px;"><span>' + t('lab.chart.from') + '</span><span>' + t('lab.chart.today') + '</span></div>';
                 }
@@ -635,7 +635,7 @@
                 if (gen !== _labLoadGen) return;
                 el.innerHTML = '<div style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:20px;text-align:center;">' +
                     '<div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-bottom:4px;">' + t('lab.err.title') + '</div>' +
-                    '<div style="font-size:13px;color:#8A8A8A;margin-bottom:12px;">' + t('lab.err.desc') + '</div>' +
+                    '<div style="font-size:13px;color:#6B6B6B;margin-bottom:12px;">' + t('lab.err.desc') + '</div>' +
                     '<button onclick="loadLab()" style="padding:10px 20px;min-height:44px;background:transparent;border:1px solid #1A1A1A;border-radius:12px;font-size:14px;font-weight:600;color:#1A1A1A;cursor:pointer;font-family:Inter,sans-serif;touch-action:manipulation;">' + t('lab.err.retry') + '</button></div>';
                 console.error('loadLab błąd:', e.message);
             }

@@ -11,7 +11,8 @@
                     if (!r.ok) throw new Error('http');
                     const d = await r.json();
                     if (!d.success || !d.plan) throw new Error('no plan');
-                    statsData = d.plan;
+                    zapiszStrefy(d);
+                    statsData = d.plan.plan ?? d.plan;   // wiersz z bazy trzyma plan w polu `plan`
                 }
                 await renderStats();
                 setTimeout(updateStatsToggle, 60);
@@ -20,7 +21,7 @@
                     <div style="text-align:center;padding:80px 20px;">
                         <div style="margin-bottom:14px;color:#C4BFB4;">${velmIkona('statystyki', 30)}</div>
                         <div style="font-size:16px;font-weight:700;color:#111;margin-bottom:8px;">${t('chart.nodata')}</div>
-                        <div style="font-size:13px;color:#8A8A8A;line-height:1.6;">${t('stats.nodata.desc')}</div>
+                        <div style="font-size:13px;color:#6B6B6B;line-height:1.6;">${t('stats.nodata.desc')}</div>
                     </div>`;
             }
         }
@@ -95,7 +96,7 @@
                 const v = Math.round((niceMax / yCount) * i);
                 const y = (bottom - (v / niceMax) * cH).toFixed(1);
                 grid += `<line class="s-grid" x1="${pL}" y1="${y}" x2="${(pL+cW).toFixed(1)}" y2="${y}" stroke="${i === 0 ? '#D8D2C4' : '#EEEBE3'}" stroke-width="1" opacity="0"/>`;
-                yAxis += `<text class="s-grid" x="${pL-8}" y="${y}" text-anchor="end" dominant-baseline="middle" font-size="10" fill="${i === 0 ? '#8A8A8A' : '#8A8A8A'}" font-family="Inter,sans-serif" opacity="0">${v}</text>`;
+                yAxis += `<text class="s-grid" x="${pL-8}" y="${y}" text-anchor="end" dominant-baseline="middle" font-size="10" fill="${i === 0 ? '#6B6B6B' : '#6B6B6B'}" font-family="Inter,sans-serif" opacity="0">${v}</text>`;
             }
 
             let rects = '', labels = '', xAxis = '';
@@ -121,7 +122,7 @@
                 labels += `<text class="s-lbl" data-i="${i}" x="${cx.toFixed(1)}" y="${lblY}" text-anchor="middle" font-size="10" font-weight="700" fill="${lClr}" font-family="Inter,sans-serif" opacity="0">${kmStr}</text>`;
 
                 // X axis — highlight today
-                const xFill = d.isToday ? '#111' : '#8A8A8A';
+                const xFill = d.isToday ? '#111' : '#6B6B6B';
                 const xWeight = d.isToday ? 'font-weight:700' : '';
                 xAxis += `<text x="${cx.toFixed(1)}" y="${(bottom+22).toFixed(1)}" text-anchor="middle" font-size="11" fill="${xFill}" font-family="Inter,sans-serif" style="${xWeight}">${d.abbr}</text>`;
                 if (d.isToday) xAxis += `<circle cx="${cx.toFixed(1)}" cy="${(bottom+28).toFixed(1)}" r="2" fill="var(--primary-color)"/>`;
@@ -136,7 +137,7 @@
             const cW = W - pL - pR, cH = H - pT - pB;
             const n = days.length;
             const validP = days.map(d => d.pace).filter(Boolean);
-            if (validP.length < 2) return { html: `<div style="text-align:center;padding:40px 0;color:#8A8A8A;font-size:13px;">${t('stats.nopace')}</div>`, avg: null };
+            if (validP.length < 2) return { html: `<div style="text-align:center;padding:40px 0;color:#6B6B6B;font-size:13px;">${t('stats.nopace')}</div>`, avg: null };
 
             const minP = Math.min(...validP), maxP = Math.max(...validP);
             const pad  = Math.max(20, Math.round((maxP - minP) * 0.3));
@@ -153,7 +154,7 @@
             for (let s = pMin; s <= pMax + 1; s += step) {
                 const y = pY(s);
                 if (y < pT - 4 || y > pT + cH + 4) continue;
-                yTxt  += `<text class="s-grid" x="${pL - 6}" y="${y.toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="9.5" fill="#8A8A8A" font-family="Inter,sans-serif" opacity="0">${_p2t(s)}</text>`;
+                yTxt  += `<text class="s-grid" x="${pL - 6}" y="${y.toFixed(1)}" text-anchor="end" dominant-baseline="middle" font-size="9.5" fill="#6B6B6B" font-family="Inter,sans-serif" opacity="0">${_p2t(s)}</text>`;
                 yGrid += `<line class="s-grid" x1="${pL}" y1="${y.toFixed(1)}" x2="${(pL + cW).toFixed(1)}" y2="${y.toFixed(1)}" stroke="${s === pMin ? '#D8D2C4' : '#EEEBE3'}" stroke-width="${s === pMin ? '1' : '0.8'}" ${s === pMin ? '' : 'stroke-dasharray="4 3"'} opacity="0"/>`;
             }
 
@@ -184,7 +185,7 @@
             const xLbls = days.map((d, i) => {
                 const x = xAt(i).toFixed(1);
                 const isTod = d.isToday;
-                let s = `<text x="${x}" y="${rowY1}" text-anchor="middle" font-size="9" fill="${isTod ? '#111' : '#8A8A8A'}" font-family="Inter,sans-serif" font-weight="${isTod ? '700' : '400'}">${d.abbr}</text>`;
+                let s = `<text x="${x}" y="${rowY1}" text-anchor="middle" font-size="9" fill="${isTod ? '#111' : '#6B6B6B'}" font-family="Inter,sans-serif" font-weight="${isTod ? '700' : '400'}">${d.abbr}</text>`;
                 if (isTod) s += `<circle cx="${x}" cy="${(rowY1 + 5)}" r="1.8" fill="var(--primary-color)"/>`;
                 return s;
             }).join('');
@@ -192,7 +193,7 @@
             const typeLabels = days.map((d, i) => {
                 const x = xAt(i).toFixed(1);
                 const col = d.typ && TYPE_COLORS[d.typ] ? TYPE_COLORS[d.typ] : '#C8C2B8';
-                const lbl = d.typ && d.typ !== 'rest' ? (TYPE_LABEL(d.typ) || d.typ).slice(0, 5) : '·';
+                const lbl = d.typ && d.typ !== 'rest' ? t('wshort.' + d.typ) : '·';
                 return `<text x="${x}" y="${rowY2}" text-anchor="middle" font-size="7.5" fill="${col}" font-family="Inter,sans-serif" font-weight="700" style="animation:fadeIn 0.3s ease ${680 + i * 50}ms both;">${lbl}</text>`;
             }).join('');
 
@@ -282,7 +283,7 @@
                     <div style="text-align:center;padding:80px 20px;">
                         <div style="margin-bottom:14px;color:#C4BFB4;">${velmIkona('statystyki', 30)}</div>
                         <div style="font-size:16px;font-weight:700;color:#111;margin-bottom:8px;">${t('stats.nodata2.title')}</div>
-                        <div style="font-size:13px;color:#8A8A8A;line-height:1.6;">${t('stats.nodata.desc')}</div>
+                        <div style="font-size:13px;color:#6B6B6B;line-height:1.6;">${t('stats.nodata.desc')}</div>
                     </div>`;
                 return;
             }
@@ -340,7 +341,7 @@
                         ` : `
                         <div class="sc-header">
                             <span class="sc-title">${t('home.pace')}</span>
-                            ${avgSec ? `<span class="sc-value" style="color:#111;">${t('stats.avg')} ${_p2t(avgSec)} <span style="font-size:12px;font-weight:400;color:#8A8A8A;">min/km</span></span>` : `<span style="font-size:12px;color:#8A8A8A;">—</span>`}
+                            ${avgSec ? `<span class="sc-value" style="color:#111;">${t('stats.avg')} ${_p2t(avgSec)} <span style="font-size:12px;font-weight:400;color:#6B6B6B;">min/km</span></span>` : `<span style="font-size:12px;color:#6B6B6B;">—</span>`}
                         </div>
                         <div class="sc-desc">${t('stats.pace.desc')}</div>
                         ${paceSVG}
@@ -502,7 +503,7 @@
                 newHTML = `
                     <div class="sc-header">
                         <span class="sc-title">${t('home.pace')}</span>
-                        ${avgSec ? `<span class="sc-value" style="color:#111;">${t('stats.avg')} ${_p2t(avgSec)} <span style="font-size:12px;font-weight:400;color:#8A8A8A;">min/km</span></span>` : `<span style="font-size:12px;color:#8A8A8A;">—</span>`}
+                        ${avgSec ? `<span class="sc-value" style="color:#111;">${t('stats.avg')} ${_p2t(avgSec)} <span style="font-size:12px;font-weight:400;color:#6B6B6B;">min/km</span></span>` : `<span style="font-size:12px;color:#6B6B6B;">—</span>`}
                     </div>
                     <div class="sc-desc">${t('stats.pace.desc')}</div>
                     ${paceSVG}

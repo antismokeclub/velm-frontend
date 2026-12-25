@@ -146,7 +146,7 @@
                         <button onclick="nextCal()" style="background:none;border:none;font-size:24px;color:var(--primary-color);cursor:pointer;padding:4px 8px;line-height:1;">›</button>
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px;">
-                        ${_dayNamesShort().map(d=>`<div style="text-align:center;font-size:10px;font-weight:600;letter-spacing:0.06em;color:#8A8A8A;text-transform:uppercase;padding-bottom:4px;">${d}</div>`).join('')}
+                        ${_dayNamesShort().map(d=>`<div style="text-align:center;font-size:10px;font-weight:600;letter-spacing:0.06em;color:#6B6B6B;text-transform:uppercase;padding-bottom:4px;">${d}</div>`).join('')}
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;">${cells}</div>
                 </div>`;
@@ -234,12 +234,12 @@
             const statsRow = (totalKmStr || avgPaceStr) ? `
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
                     ${totalKmStr ? `<div class="week-stat-anim cal-metric-btn" data-metric="km" onclick="switchCalMetric('km')" style="cursor:pointer;transition:border-color 0.2s,background 0.2s;background:${calMetric==='km'?'rgba(17,17,17,0.04)':'#FFFFFF'};border:${calMetric==='km'?'2px solid var(--primary-color)':'1px solid #EBEBEB'};border-radius:14px;padding:14px 16px;animation-delay:310ms;">
-                        <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8A8A8A;margin-bottom:5px;">${t('cal.weekkm')}</div>
-                        <div style="font-size:28px;font-weight:800;color:#111;line-height:1;">${totalKmStr}<span style="font-size:13px;font-weight:500;color:#8A8A8A;margin-left:3px;">km</span></div>
+                        <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B6B6B;margin-bottom:5px;">${t('cal.weekkm')}</div>
+                        <div style="font-size:28px;font-weight:800;color:#111;line-height:1;">${totalKmStr}<span style="font-size:13px;font-weight:500;color:#6B6B6B;margin-left:3px;">km</span></div>
                     </div>` : ''}
                     ${avgPaceStr ? `<div class="week-stat-anim cal-metric-btn" data-metric="pace" onclick="switchCalMetric('pace')" style="cursor:pointer;transition:border-color 0.2s,background 0.2s;background:${calMetric==='pace'?'rgba(17,17,17,0.04)':'#FFFFFF'};border:${calMetric==='pace'?'2px solid var(--primary-color)':'1px solid #EBEBEB'};border-radius:14px;padding:14px 16px;animation-delay:370ms;">
-                        <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8A8A8A;margin-bottom:5px;">${t('cal.avgpace')}</div>
-                        <div style="font-size:28px;font-weight:800;color:#111;line-height:1;">${avgPaceStr}<span style="font-size:13px;font-weight:500;color:#8A8A8A;margin-left:3px;">/km</span></div>
+                        <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B6B6B;margin-bottom:5px;">${t('cal.avgpace')}</div>
+                        <div style="font-size:28px;font-weight:800;color:#111;line-height:1;">${avgPaceStr}<span style="font-size:13px;font-weight:500;color:#6B6B6B;margin-left:3px;">/km</span></div>
                     </div>` : ''}
                 </div>` : '';
 
@@ -304,14 +304,14 @@
                     const yPos = pT + f * cH;
                     const kmVal = maxKm * (1 - f);
                     const lbl = kmVal < 0.05 ? '0' : (kmVal % 1 < 0.05 ? kmVal.toFixed(0) : kmVal.toFixed(1));
-                    return `<text x="${(pL-5).toFixed(1)}" y="${(yPos+3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="#8A8A8A" font-family="Inter,sans-serif">${lbl}</text>`;
+                    return `<text x="${(pL-5).toFixed(1)}" y="${(yPos+3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="#6B6B6B" font-family="Inter,sans-serif">${lbl}</text>`;
                 }).join('');
 
                 // Y axis labels — pace (left), 4 ticks
                 const yPL = hasPace ? [0, 0.4, 0.75, 1].map(f => {
                     const yPos = pT + f * cH;
                     const paceVal = minP + f * pSpan;
-                    return `<text x="${(pL-5).toFixed(1)}" y="${(yPos+3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="#8A8A8A" font-family="Inter,sans-serif">${secToPace(Math.round(paceVal))}</text>`;
+                    return `<text x="${(pL-5).toFixed(1)}" y="${(yPos+3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="#6B6B6B" font-family="Inter,sans-serif">${secToPace(Math.round(paceVal))}</text>`;
                 }).join('') : '';
 
                 // Dashed reference lines from Y-axis to each km data point
@@ -332,7 +332,7 @@
                 const rowY3 = pT + cH + 35;  // pace (amber)
 
                 const dayAbbr   = dayLbl;   // te same etykiety co w kafelkach dni — liczone z dat
-                const xLabels   = cd.map((_,i) => `<text x="${xs[i].toFixed(1)}" y="${rowY1}" text-anchor="middle" font-size="8" fill="#8A8A8A" font-family="Inter,sans-serif">${dayAbbr[i]}</text>`).join('');
+                const xLabels   = cd.map((_,i) => `<text x="${xs[i].toFixed(1)}" y="${rowY1}" text-anchor="middle" font-size="8" fill="#6B6B6B" font-family="Inter,sans-serif">${dayAbbr[i]}</text>`).join('');
                 const typeLabels = cd.map((d,i) => {
                     const col = d.hasData && d.short !== 'Rest' ? d.color : '#C8C2B8';
                     const lbl = d.hasData ? d.short : '·';
@@ -371,7 +371,7 @@
                 return `
                 <div class="week-stat-anim" style="margin-top:10px;background:#FFFFFF;border:1px solid rgba(235,235,235,0.5);border-radius:14px;padding:14px 14px 12px;box-shadow:0 2px 12px rgba(0,0,0,0.03);animation-delay:440ms;">
                     <div style="margin-bottom:10px;">
-                        <span style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8A8A8A;">${t('cal.weekspread')}</span>
+                        <span style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B6B6B;">${t('cal.weekspread')}</span>
                     </div>
                     <svg viewBox="0 0 ${W} ${H}" width="100%" style="overflow:visible;display:block;">
                         <defs>
@@ -415,7 +415,7 @@
             // Cel tygodnia — pod wykresem
             const celBlock = celShort ? `
                 <div class="week-stat-anim" style="margin-top:10px;padding:14px 16px;background:#FFFFFF;border:1px solid rgba(235,235,235,0.5);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.03);animation-delay:500ms;">
-                    <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8A8A8A;margin-bottom:5px;">${t('cal.weekgoal')}</div>
+                    <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B6B6B;margin-bottom:5px;">${t('cal.weekgoal')}</div>
                     <div style="font-size:13px;color:#111;line-height:1.55;">${sanitizeHTML(celShort)}</div>
                 </div>` : '';
 
@@ -437,55 +437,22 @@
         // ── DAY VIEW ──────────────────────────────────────────────────
         // ── DAY VIEW HELPERS ─────────────────────────────────────────────────────
 
-        // Converts zone notation → BPM range string
-        function _hrRange(strefy) {
-            if (!strefy) return null;
-            const maxHR = userMaxHR;
-            const zonePct = { '1':[.50,.60], '2':[.60,.70], '3':[.70,.80], '4':[.80,.90], '5':[.90,1.00] };
-
-            const s = String(strefy).trim();
-
-            // "Z2-Z3" or "2-3" range of zones
-            const zoneRange = s.match(/[Zz]?(\d)[–\-][Zz]?(\d)/);
-            if (zoneRange) {
-                const lo = zonePct[zoneRange[1]], hi = zonePct[zoneRange[2]];
-                if (lo && hi) return `${Math.round(lo[0]*maxHR)}–${Math.round(hi[1]*maxHR)} bpm`;
-            }
-
-            // "65-75%" or "65–75%"
-            const pctRange = s.match(/(\d+)\s*[–\-]\s*(\d+)\s*%/);
-            if (pctRange) return `${Math.round(parseInt(pctRange[1])*maxHR/100)}–${Math.round(parseInt(pctRange[2])*maxHR/100)} bpm`;
-
-            // Single zone: "Z3" or "3" or "strefa 3"
-            const singleZ = s.match(/(?:[Zz]|[Ss]trefa\s*)(\d)/);
-            if (singleZ) {
-                const r = zonePct[singleZ[1]];
-                if (r) return `${Math.round(r[0]*maxHR)}–${Math.round(r[1]*maxHR)} bpm`;
-            }
-
-            // Single percentage: "75%"
-            const singlePct = s.match(/^(\d+)\s*%$/);
-            if (singlePct) return `~${Math.round(parseInt(singlePct[1])*maxHR/100)} bpm`;
-
-            return s; // fallback — show as-is
-        }
-
         const T = 'background:var(--bg-color,#F5F3F0);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;';
 
         function _tile(label, value, delay = 0, sub = '') {
             return `<div style="${T}animation:calFadeIn 0.3s ease ${delay}ms both;">
-                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#8A8A8A;margin-bottom:6px;font-family:'Inter',sans-serif;">${label}</div>
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#6B6B6B;margin-bottom:6px;font-family:'Inter',sans-serif;">${label}</div>
                 <div style="font-size:20px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1;">${value || '<span style="color:#C8C2B8;">—</span>'}</div>
-                ${sub ? `<div style="font-size:11px;color:#8A8A8A;margin-top:4px;font-weight:600;font-family:'Inter',sans-serif;">${sub}</div>` : '<div></div>'}
+                ${sub ? `<div style="font-size:11px;color:#6B6B6B;margin-top:4px;font-weight:600;font-family:'Inter',sans-serif;">${sub}</div>` : '<div></div>'}
             </div>`;
         }
 
         function _intensityTile(day, delay = 0) {
-            const iData = INTENSITY_MAP[day.typ] || { label: '—', pct: 0 };
-            const val   = day.intensywnosc || iData.label;
+            const iData = INTENSITY_MAP[day.typ] || { pct: 0 };
+            const val   = intensywnoscTxt(day);
             const pct   = iData.pct;
             return `<div style="${T}animation:calFadeIn 0.3s ease ${delay}ms both;">
-                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#8A8A8A;margin-bottom:6px;font-family:'Inter',sans-serif;">${t('home.intensity')}</div>
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#6B6B6B;margin-bottom:6px;font-family:'Inter',sans-serif;">${t('home.intensity')}</div>
                 <div style="font-size:20px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1;">${val}</div>
                 <div style="margin-top:8px;height:3px;background:rgba(0,0,0,0.08);border-radius:2px;overflow:hidden;">
                     <div style="height:100%;border-radius:2px;background:var(--primary-color);width:${pct}%;"></div>
@@ -494,15 +461,13 @@
         }
 
         function _hrZoneTile(day, delay = 0) {
-            const zData = HR_ZONE_MAP[day.typ];
-            const maxHR = userMaxHR;
-            const rawZone = day.strefy ? _hrRange(day.strefy) : null;
-            const zone  = rawZone || (zData ? zData.zone : '—');
-            const bpm   = zData ? `${Math.round(zData.lo * maxHR)}–${Math.round(zData.hi * maxHR)} BPM` : '';
+            const strefa = strefaDnia(day);
+            const zone = strefa?.nazwa || '—';
+            const bpm  = strefa?.bpm ? strefa.bpm + ' BPM' : '';
             return `<div style="${T}animation:calFadeIn 0.3s ease ${delay}ms both;">
-                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#8A8A8A;margin-bottom:6px;font-family:'Inter',sans-serif;">${t('home.hrzone')}</div>
+                <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#6B6B6B;margin-bottom:6px;font-family:'Inter',sans-serif;">${t('home.hrzone')}</div>
                 <div style="font-size:20px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1;">${zone}</div>
-                ${bpm ? `<div style="font-size:11px;color:#8A8A8A;margin-top:4px;font-weight:600;font-family:'Inter',sans-serif;">${bpm}</div>` : '<div></div>'}
+                ${bpm ? `<div style="font-size:11px;color:#6B6B6B;margin-top:4px;font-weight:600;font-family:'Inter',sans-serif;">${bpm}</div>` : '<div></div>'}
             </div>`;
         }
 
@@ -531,9 +496,7 @@
         function _segBlock(seg, day, delay = 0) {
             if (!seg) return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${_tile(t('home.dist'), null, delay)}${_tile(t('home.pace'), null, delay+40)}</div>`;
             const time = _calcTime(seg.dystans_km, seg.tempo);
-            const zData = HR_ZONE_MAP[day.typ];
-            const maxHR = userMaxHR;
-            const bpm = zData ? `${Math.round(zData.lo*maxHR)}–${Math.round(zData.hi*maxHR)}` : null;
+            const bpm = strefaDnia(day)?.bpm || null;
             const tiles = [
                 _tile(t('home.dist'), seg.dystans_km ? `${seg.dystans_km} km` : null, delay),
                 _tile(t('home.pace'), seg.tempo || null, delay+40),
@@ -551,7 +514,7 @@
             const ctxJson = JSON.stringify({ source: 'calendar_day', date: dateStr, trainingRef: ref });
             return `<div style="margin-bottom:12px;animation:calFadeIn 0.3s ease 360ms both;">
                 <button onclick='enterCoachWithContext(${ctxJson.replace(/'/g,"\\'")})'  style="width:100%;padding:13px;background:var(--primary-color);border:none;border-radius:14px;color:white;font-weight:700;font-size:14px;font-family:'Inter',sans-serif;cursor:pointer;letter-spacing:0.01em;">${t('home.askcoach')}</button>
-                <div style="margin-top:8px;padding:12px 14px;background:var(--bg-color,#F5F3F0);border-radius:12px;font-size:12px;color:#8A8A8A;line-height:1.65;font-family:'Inter',sans-serif;">${t('cal.ask.note')}</div>
+                <div style="margin-top:8px;padding:12px 14px;background:var(--bg-color,#F5F3F0);border-radius:12px;font-size:12px;color:#6B6B6B;line-height:1.65;font-family:'Inter',sans-serif;">${t('cal.ask.note')}</div>
             </div>`;
         }
 
@@ -563,14 +526,14 @@
                     <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.12em;color:#111;font-family:'Inter',sans-serif;">${t('cal.desc')}</div>
                 </div>
                 ${day.opis ? `<div style="font-size:14px;color:#333;line-height:1.75;font-weight:400;font-family:'Inter',sans-serif;">${sanitizeHTML(day.opis)}</div>` : ''}
-                ${day.uwagi ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid #EBEBEB;font-size:13px;color:#8A8A8A;font-style:italic;line-height:1.6;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(day.uwagi)}</div>` : ''}
+                ${day.uwagi ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid #EBEBEB;font-size:13px;color:#6B6B6B;font-style:italic;line-height:1.6;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(day.uwagi)}</div>` : ''}
             </div>`;
         }
 
         function buildDayHTML(day) {
             if (!day) return `<div style="text-align:center;padding:48px 0;">
                 <div style="font-size:16px;font-weight:600;color:#111;margin-bottom:8px;">${t('cal.noday.title')}</div>
-                <div style="font-size:14px;color:#8A8A8A;line-height:1.6;">${t('cal.noday.desc')}</div>
+                <div style="font-size:14px;color:#6B6B6B;line-height:1.6;">${t('cal.noday.desc')}</div>
             </div>`;
 
             const color = TYPE_COLORS[day.typ] || '#ccc';
@@ -578,17 +541,17 @@
             const s     = day.struktura || null;
 
             const optionalBadge = day.optional === true
-                ? `<div style="display:inline-flex;align-items:center;gap:5px;background:#F5F5F5;border:1px solid #E0E0E0;border-radius:20px;padding:4px 12px;margin-bottom:10px;font-size:11px;font-weight:700;color:#8A8A8A;letter-spacing:0.08em;font-family:'Inter',sans-serif;text-transform:uppercase;">
+                ? `<div style="display:inline-flex;align-items:center;gap:5px;background:#F5F5F5;border:1px solid #E0E0E0;border-radius:20px;padding:4px 12px;margin-bottom:10px;font-size:11px;font-weight:700;color:#6B6B6B;letter-spacing:0.08em;font-family:'Inter',sans-serif;text-transform:uppercase;">
                     <span style="font-size:10px;">◦</span> ${t('cal.optional')}
                    </div>
                    <div style="font-size:12px;color:#ABABAB;margin-bottom:8px;font-family:'Inter',sans-serif;">${t('cal.optional.desc')}</div>`
                 : '';
             const header = `<div style="margin-bottom:22px;">
-                <div style="font-size:11px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.14em;margin-bottom:10px;font-family:'Inter',sans-serif;text-align:center;">${t('cal.yourworkout')}</div>
+                <div style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.14em;margin-bottom:10px;font-family:'Inter',sans-serif;text-align:center;">${t('cal.yourworkout')}</div>
                 <div style="background:var(--surface-color,#fff);border-radius:18px;border:1px solid rgba(235,235,235,0.5);padding:20px 20px 18px;text-align:center;box-shadow:0 2px 16px rgba(0,0,0,0.05);">
                     ${optionalBadge}
                     <div style="font-size:30px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;letter-spacing:-0.02em;line-height:1.1;">${label}</div>
-                    ${day.dystans_km && day.typ !== 'rest' ? `<div style="font-size:14px;color:#8A8A8A;font-weight:600;margin-top:6px;font-family:'Inter',sans-serif;">${day.dystans_km} km</div>` : ''}
+                    ${day.dystans_km && day.typ !== 'rest' ? `<div style="font-size:14px;color:#6B6B6B;font-weight:600;margin-top:6px;font-family:'Inter',sans-serif;">${day.dystans_km} km</div>` : ''}
                 </div>
             </div>`;
 
@@ -596,8 +559,8 @@
             if (day.typ === 'rest') {
                 return `${header}<div style="text-align:center;padding:16px 0;">
                     <div style="margin-bottom:14px;color:#C4BFB4;">${velmIkona('odpoczynek', 34)}</div>
-                    <div style="font-size:15px;color:#8A8A8A;line-height:1.7;font-family:'Inter',sans-serif;">${t('cal.rest.a')}<br>${t('cal.rest.b')}</div>
-                    ${day.uwagi ? `<div style="margin-top:18px;padding:14px 16px;background:var(--surface-color,#fff);border-radius:12px;border:1px solid rgba(235,235,235,0.5);font-size:13px;color:#8A8A8A;font-style:italic;text-align:left;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(day.uwagi)}</div>` : ''}
+                    <div style="font-size:15px;color:#6B6B6B;line-height:1.7;font-family:'Inter',sans-serif;">${t('cal.rest.a')}<br>${t('cal.rest.b')}</div>
+                    ${day.uwagi ? `<div style="margin-top:18px;padding:14px 16px;background:var(--surface-color,#fff);border-radius:12px;border:1px solid rgba(235,235,235,0.5);font-size:13px;color:#6B6B6B;font-style:italic;text-align:left;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(day.uwagi)}</div>` : ''}
                 </div>`;
             }
 
@@ -622,7 +585,7 @@
                 const intBlock = rep
                     ? `<div style="text-align:center;padding:6px 0 14px;">
                         <span style="font-size:36px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;">${rep.ile}</span>
-                        <span style="font-size:22px;font-weight:600;color:#8A8A8A;font-family:'Outfit',sans-serif;"> × </span>
+                        <span style="font-size:22px;font-weight:600;color:#6B6B6B;font-family:'Outfit',sans-serif;"> × </span>
                         <span style="font-size:30px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;">${rep.dystans_m}m</span>
                       </div>
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -648,7 +611,7 @@
                 const odcBlock = odc
                     ? `<div style="text-align:center;padding:6px 0 14px;">
                         <span style="font-size:36px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;">${odc.dystans_km} km</span>
-                        <div style="font-size:14px;font-weight:600;color:#8A8A8A;margin-top:4px;font-family:'Inter',sans-serif;">${t('cal.atpace')} ${odc.tempo}</div>
+                        <div style="font-size:14px;font-weight:600;color:#6B6B6B;margin-top:4px;font-family:'Inter',sans-serif;">${t('cal.atpace')} ${odc.tempo}</div>
                       </div>
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                           ${_tile(t('home.dist'), odc.dystans_km ? `${odc.dystans_km} km` : null, 0)}
@@ -676,7 +639,7 @@
                         b += `<div style="background:#C4A35A;border-radius:8px;padding:5px 10px;font-size:10px;font-weight:700;color:#fff;font-family:'Inter',sans-serif;">${t('cal.wr.run')} ${s.bieg_min}m</div>`;
                         b += `<div style="background:#94a3b8;border-radius:8px;padding:5px 10px;font-size:10px;font-weight:700;color:#fff;font-family:'Inter',sans-serif;">${t('cal.wr.walk')} ${s.marsz_min}m</div>`;
                     }
-                    if (s.powtorzeenia > 10) b += `<span style="color:#8A8A8A;font-size:11px;font-weight:600;align-self:center;"> ×${s.powtorzeenia}</span>`;
+                    if (s.powtorzeenia > 10) b += `<span style="color:#6B6B6B;font-size:11px;font-weight:600;align-self:center;"> ×${s.powtorzeenia}</span>`;
                     return b;
                 })() : '';
                 return `${header}
@@ -685,9 +648,9 @@
                     ${_tile(t('cal.totaltime'), totalMin ? `~${totalMin}` : null, 40, 'min')}
                 </div>
                 ${s ? _section('#C4A35A', t('cal.session'), `
-                    <div style="font-size:10px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;font-family:'Inter',sans-serif;">${t('cal.warmup')} ${s.rozgrzewka_min} min</div>
+                    <div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;font-family:'Inter',sans-serif;">${t('cal.warmup')} ${s.rozgrzewka_min} min</div>
                     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;">${blocksHTML}</div>
-                    <div style="font-size:10px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;font-family:'Inter',sans-serif;">${t('cal.cooldown')} ${s.schlodzenie_min} min</div>
+                    <div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;font-family:'Inter',sans-serif;">${t('cal.cooldown')} ${s.schlodzenie_min} min</div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                         ${_tile(t('cal.repeats'), s.powtorzeenia, 80)}
                         ${_tile(t('home.pace'), day.tempo_min_km || null, 120, 'min/km')}
@@ -764,7 +727,7 @@
                 </div>`;
 
             if (!currentUserId) {
-                calContent.innerHTML = `<div style="text-align:center;padding:48px 16px;font-size:14px;color:#8A8A8A;">${t('cal.onboarding')}</div>`;
+                calContent.innerHTML = `<div style="text-align:center;padding:48px 16px;font-size:14px;color:#6B6B6B;">${t('cal.onboarding')}</div>`;
                 return;
             }
             try {
@@ -778,6 +741,7 @@
                 // fallback na pierwszy dzień z planu), ale nie w Kalendarzu (brak
                 // fallbacku — i słusznie, komórka nie może pokazywać cudzego dnia).
                 if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
+                zapiszStrefy(data);
                 const _rawPlan = data?.plan?.plan ?? data?.plan ?? null;
                 calendarPlan = (_rawPlan && Array.isArray(_rawPlan.dni)) ? _rawPlan : null;
                 if (calendarPlan?.dni?.length) {
@@ -795,11 +759,11 @@
                     renderCalendar();
                     updateCalToggle(calView);
                 } else {
-                    calContent.innerHTML = `<div style="text-align:center;padding:48px 16px;font-size:14px;color:#8A8A8A;">${t('cal.noplan')}</div>`;
+                    calContent.innerHTML = `<div style="text-align:center;padding:48px 16px;font-size:14px;color:#6B6B6B;">${t('cal.noplan')}</div>`;
                 }
             } catch (e) {
                 console.error('Calendar load error:', e);
-                calContent.innerHTML = `<div style="text-align:center;padding:48px 16px;font-size:14px;color:#8A8A8A;">${t('err.noserver')}</div>`;
+                calContent.innerHTML = `<div style="text-align:center;padding:48px 16px;font-size:14px;color:#6B6B6B;">${t('err.noserver')}</div>`;
             }
         }
 

@@ -4,7 +4,7 @@
             r.style.setProperty('--primary-color', '#1A1A1A');
             r.style.setProperty('--accent-color',  '#1A1A1A');
             r.style.setProperty('--surface-alt',   '#F0EDE8');
-            r.style.setProperty('--text-secondary', '#8A8A8A');
+            r.style.setProperty('--text-secondary', '#6B6B6B');
             document.body.setAttribute('data-theme', 'cal');
             // Kolory treningowe — stałe, niezależne od tematu
             TYPE_COLORS.easy     = '#6B8F71';  // sage — regeneracja
@@ -19,21 +19,19 @@
         applyTheme('cal');
 
         const INTENSITY_MAP = {
-            easy:     { label: 'Niska',         pct: 22 },
-            walkrun:  { label: 'Niska',         pct: 22 },
-            cross:    { label: 'Umiarkowana',   pct: 50 },
-            long:     { label: 'Umiarkowana',   pct: 55 },
-            tempo:    { label: 'Wysoka',        pct: 78 },
-            interval: { label: 'Maks',          pct: 100 },
+            easy:     { poziom: 'niska',   pct: 22 },
+            walkrun:  { poziom: 'niska',   pct: 22 },
+            cross:    { poziom: 'srednia', pct: 50 },
+            long:     { poziom: 'srednia', pct: 55 },
+            tempo:    { poziom: 'wysoka',  pct: 78 },
+            interval: { poziom: 'maks',    pct: 100 },
         };
-        const HR_ZONE_MAP = {
-            easy:     { zone: 'Zone 2',    lo: 0.60, hi: 0.70 },
-            walkrun:  { zone: 'Zone 1–2',  lo: 0.55, hi: 0.65 },
-            long:     { zone: 'Zone 2–3',  lo: 0.65, hi: 0.75 },
-            cross:    { zone: 'Zone 2',    lo: 0.60, hi: 0.70 },
-            tempo:    { zone: 'Zone 3–4',  lo: 0.75, hi: 0.87 },
-            interval: { zone: 'Zone 4–5',  lo: 0.85, hi: 0.95 },
-        };
+        // Backend zapisuje poziom po polsku („niska"), a etykiety typów też były tu
+        // wpisane po polsku, więc Anglik widział „Niska". Oba idą teraz przez t().
+        function intensywnoscTxt(day) {
+            const p = String(day?.intensywnosc || INTENSITY_MAP[day?.typ]?.poziom || '').toLowerCase();
+            return ['niska', 'srednia', 'wysoka', 'maks'].includes(p) ? t('intens.' + p) : '—';
+        }
 
         function _fillTodayCard(dni) {
             const nameEl   = document.getElementById('home-main-workout-name');
@@ -116,17 +114,14 @@
             if (tilePace) tilePace.textContent = paceRaw ? paceRaw.split('/')[0].split('-')[0].trim() : '—';
 
             // Intensywność
-            const intData = INTENSITY_MAP[day.typ] || { label: '—', pct: 0 };
-            if (tileInt)  tileInt.textContent = intData.label;
+            const intData = INTENSITY_MAP[day.typ] || { pct: 0 };
+            if (tileInt)  tileInt.textContent = intensywnoscTxt(day);
             if (tileIntF) setTimeout(() => tileIntF.style.width = intData.pct + '%', 80);
 
             // Strefa tętna
-            const maxHR = parseInt(localStorage.getItem('velm_maxHR') || '190');
-            const zData = HR_ZONE_MAP[day.typ];
-            if (zData) {
-                if (tileZone) tileZone.textContent = zData.zone;
-                if (tileBpm)  tileBpm.textContent  = `${Math.round(zData.lo * maxHR)}–${Math.round(zData.hi * maxHR)}`;
-            }
+            const strefa = strefaDnia(day);
+            if (tileZone) tileZone.textContent = strefa?.nazwa || '—';
+            if (tileBpm)  tileBpm.textContent  = strefa?.bpm || '—';
 
             updatePostCheckinBanner();
         }
@@ -144,6 +139,7 @@
                     // na każdej odpowiedzi nie-JSON (np. stronie błędu Railway przy
                     // zimnym starcie), a catch pokazywał „Brak połączenia z serwerem".
                     const data = await apiFetch(`/api/plan/${currentUserId}`);
+                    zapiszStrefy(data);
                     // Obiekt błędu (bez .dni) nie może trafić do WSPÓLNEGO calendarPlan —
                     // Dom ma własny fallback więc pokazywał coś (mylące „działa"),
                     // ale Kalendarz dziedziczył „plan" bez dni i renderował pustą siatkę.
@@ -200,15 +196,15 @@
 
                     return `<div style="background:var(--surface-color);border:1px solid rgba(235,235,235,0.5);border-left:3px solid var(--primary-color);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.03);padding:12px 14px;animation:fadeInUp 0.25s ease both;">
                         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-                            <span style="font-size:11px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.08em;">${t('today.planchange')}</span>
+                            <span style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.08em;">${t('today.planchange')}</span>
                             <span style="font-size:11px;color:#C8C2B8;">${new Date(c.created_at).toLocaleDateString(_appLang,{day:'numeric',month:'short'})}</span>
                         </div>
                         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:14px;">
                             <span style="font-weight:600;color:#111;">${dzienTxt(c.original_day)}</span>
-                            <span style="color:#8A8A8A;">${fromEmoji} ${sanitizeHTML(fromLabel)}</span>
-                            ${hasChange || innyTrening ? `<span style="color:#C8C2B8;">→</span>${hasChange ? `<span style="font-weight:600;color:#111;">${dzienTxt(c.new_day)}</span>` : ''}${hasChange && c.new_typ === c.original_typ ? '' : `<span style="color:#8A8A8A;">${toEmoji} ${sanitizeHTML(toLabel)}</span>`}` : `<span style="color:#C8C2B8;font-size:12px;">${t('today.skipped')}</span>`}
+                            <span style="color:#6B6B6B;">${fromEmoji} ${sanitizeHTML(fromLabel)}</span>
+                            ${hasChange || innyTrening ? `<span style="color:#C8C2B8;">→</span>${hasChange ? `<span style="font-weight:600;color:#111;">${dzienTxt(c.new_day)}</span>` : ''}${hasChange && c.new_typ === c.original_typ ? '' : `<span style="color:#6B6B6B;">${toEmoji} ${sanitizeHTML(toLabel)}</span>`}` : `<span style="color:#C8C2B8;font-size:12px;">${t('today.skipped')}</span>`}
                         </div>
-                        ${c.reason ? `<div style="font-size:12px;color:#8A8A8A;margin-top:4px;line-height:1.4;">${sanitizeHTML(c.reason)}</div>` : ''}
+                        ${c.reason ? `<div style="font-size:12px;color:#6B6B6B;margin-top:4px;line-height:1.4;">${sanitizeHTML(c.reason)}</div>` : ''}
                     </div>`;
                 }).join('');
             } catch(e) { console.error('loadPlanChanges:', e); }
@@ -247,11 +243,11 @@
                     card.innerHTML = `
                         <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#111111;margin-bottom:6px;">${t('race.title')}</div>
                         <div id="race-days-num" style="font-size:32px;font-weight:900;color:#111111;font-family:'Outfit',sans-serif;line-height:1;">0</div>
-                        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#8A8A8A;margin-bottom:10px;">${t('race.daysleft')}</div>
+                        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#6B6B6B;margin-bottom:10px;">${t('race.daysleft')}</div>
                         <div style="width:100%;background:#EBEBEB;border-radius:2px;height:4px;margin-bottom:6px;overflow:hidden;">
                             <div id="race-progress-bar" style="height:100%;border-radius:2px;background:var(--primary-color);width:0%;transition:width 0.8s cubic-bezier(0.4,0,0.2,1);"></div>
                         </div>
-                        <div style="font-size:11px;color:#8A8A8A;">${_fmt(raceDate)}</div>`;
+                        <div style="font-size:11px;color:#6B6B6B;">${_fmt(raceDate)}</div>`;
 
                     // animate number 0 → daysLeft
                     const numEl = document.getElementById('race-days-num');
@@ -275,7 +271,7 @@
             card.innerHTML = `
                 <div style="margin-bottom:8px;color:#C4BFB4;">${velmIkona('zawody', 24)}</div>
                 <div style="font-size:14px;font-weight:700;color:#111;margin-bottom:4px;">${t('race.none')}</div>
-                <div onclick="event.stopPropagation();switchView('settings')" style="font-size:11px;color:#8A8A8A;cursor:pointer;text-decoration:underline;">${t('race.add')}</div>`;
+                <div onclick="event.stopPropagation();switchView('settings')" style="font-size:11px;color:#6B6B6B;cursor:pointer;text-decoration:underline;">${t('race.add')}</div>`;
         }
 
         async function loadStreak() {
@@ -283,7 +279,9 @@
             try {
                 const res = await authFetch(`${API_BASE}/api/streak/${currentUserId}`, { headers: authHeaders() });
                 const data = await res.json();
-                const streak = data.streak || 0;
+                // API oddaje obiekt { current, longest }. Czytany jak liczba dawał „[object
+                // Object] dni" i karta nigdy się nie pokazywała.
+                const streak = Number(data.streak?.current) || 0;
                 // Seria zapamiętana globalnie — ekran powitalny Trenera pokazuje
                 // ją bez własnego zapytania. Wcześniej liczba żyła tylko w tym
                 // jednym elemencie na Domu.

@@ -6,7 +6,7 @@
             el.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);' +
                 'background:' + (isError ? '#C07264' : '#1A1A1A') + ';color:#fff;' +
                 'padding:12px 24px;border-radius:14px;font-size:14px;font-weight:600;' +
-                'z-index:9999;font-family:Inter,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,0.2);';
+                'z-index:100001;font-family:Inter,sans-serif;box-shadow:0 4px 20px rgba(0,0,0,0.2);';
             el.textContent = msg;
             document.body.appendChild(el);
             setTimeout(() => el.remove(), 4000);
@@ -28,6 +28,11 @@
                 const WIFI = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a10 10 0 0 1 14 0"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 20 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
                 const WIFIOFF = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
 
+                // Kafelek Stravy widzi tylko ten, kto już ją podłączył, żeby mógł odłączyć.
+                // Umowa API Stravy zabrania używania jej danych w modelach AI, a u nas idą
+                // do trenera, więc nowych połączeń nie proponujemy.
+                const kafelek = document.getElementById('strava-card');
+                if (kafelek) kafelek.style.display = data.connected ? '' : 'none';
                 if (data.connected) {
                     if (pill) pill.style.display = '';
                     if (btn) { btn.className = 'cx-btn on'; btn.onclick = stravaDisconnect; btn.innerHTML = WIFIOFF + t('conn.disconnect'); }
@@ -619,7 +624,7 @@
             const el = document.getElementById('fit-import-status');
             if (!el) return;
             const styles = {
-                loading: 'background:#F0EDE8;color:#8A8A8A;',
+                loading: 'background:#F0EDE8;color:#6B6B6B;',
                 success: 'background:#F0FDF4;color:#166534;',
                 error:   'background:#FEF2F2;color:#991B1B;',
                 warning: 'background:#FFFBEB;color:#92400E;'

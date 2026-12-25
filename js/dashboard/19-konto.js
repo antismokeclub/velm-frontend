@@ -15,7 +15,7 @@
 
         // Stempel buildu â€” dowĂłd na urzÄ…dzeniu, ĹĽe dziaĹ‚a Ĺ›wieĹĽy kod (trzymaÄ‡
         // w zgodzie z CACHE_VERSION w sw.js; bump przy kaĹĽdym deployu frontendu)
-        const VELM_BUILD = 'v118';
+        const VELM_BUILD = 'v119';
         console.log('velm build', VELM_BUILD, navigator.userAgent);
 
         async function hardReloadApp() {
@@ -110,7 +110,7 @@
                   <input id="pwd-reset-new2" type="password" placeholder="${t('acc.reset.rep.ph')}" autocomplete="new-password" style="width:100%;height:48px;border:1.5px solid #EBEBEB;border-radius:12px;padding:0 16px;font-size:15px;margin-bottom:14px;box-sizing:border-box;font-family:inherit;"/>
                   <div id="pwd-reset-err" style="color:#C07264;font-size:13px;min-height:16px;margin-bottom:10px;line-height:1.4;"></div>
                   <button id="pwd-reset-btn" style="width:100%;height:48px;background:#1A1A1A;color:#fff;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;">${t('acc.reset.save')}</button>
-                  <button id="pwd-reset-cancel" style="width:100%;height:40px;background:none;border:none;color:#8A8A8A;font-size:13px;margin-top:8px;cursor:pointer;font-family:inherit;">${t('com.cancel')}</button>
+                  <button id="pwd-reset-cancel" style="width:100%;height:40px;background:none;border:none;color:#6B6B6B;font-size:13px;margin-top:8px;cursor:pointer;font-family:inherit;">${t('com.cancel')}</button>
                 </div>`;
             document.body.appendChild(modal);
             const btn = document.getElementById('pwd-reset-btn');
@@ -239,21 +239,17 @@
             }
         }
 
+        // Jeden przycisk check-inu pod kartą treningu. Pokazuje to, co openCheckinSmart()
+        // naprawdę otworzy, a gdy nie ma nic do uzupełnienia, znika.
         function updatePostCheckinBanner() {
-            const banner = document.getElementById('post-checkin-banner');
-            if (!banner) return;
-            const hour     = new Date().getHours();
-            const postDone = localStorage.getItem('velm_checkin_post_done');
-            const today    = todayStr();
-            const hasWorkout = window._todayTyp && window._todayTyp !== 'rest';
-
-            if (hour >= 7 && postDone !== today && hasWorkout) {
-                const link = banner.querySelector('div[onclick]');
-                if (link) link.setAttribute('onclick', `openCheckin('post','${window._todayTyp}',${window._todayKm ?? 'null'})`);
-                banner.style.display = 'block';
-            } else {
-                banner.style.display = 'none';
-            }
+            const box = document.getElementById('home-checkin'), label = document.getElementById('home-checkin-label');
+            if (!box || !label) return;
+            const today = todayStr();
+            const rano = localStorage.getItem('velm_checkin_morning_done') !== today;
+            const trening = window._todayTyp && window._todayTyp !== 'rest' && new Date().getHours() >= 7
+                && localStorage.getItem('velm_checkin_post_done') !== today;
+            box.style.display = rano || trening ? 'block' : 'none';
+            label.textContent = t(rano ? 'home.fillin.morning' : 'home.fillin');
         }
 
         document.addEventListener('DOMContentLoaded', () => {

@@ -103,12 +103,12 @@
             modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:16px;';
             modal.innerHTML = '<div style="background:#FFFFFF;border-radius:20px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));width:100%;max-width:480px;">' +
                 '<div style="font-family:Outfit,sans-serif;font-size:22px;font-weight:800;color:#1A1A1A;letter-spacing:-0.02em;margin-bottom:6px;">velm Premium</div>' +
-                '<div style="font-size:14px;color:#8A8A8A;line-height:1.45;margin-bottom:20px;">' + (message ? _escHtml(message) : t('pw.default')) + '</div>' +
+                '<div style="font-size:14px;color:#6B6B6B;line-height:1.45;margin-bottom:20px;">' + (message ? _escHtml(message) : t('pw.default')) + '</div>' +
                 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">' +
                     '<button onclick="startCheckout(\'monthly\')" style="border:1px solid #EBEBEB;background:#FFFFFF;border-radius:12px;padding:16px 12px;cursor:pointer;text-align:left;min-height:44px;touch-action:manipulation;font-family:Inter,sans-serif;">' +
-                        '<div style="font-size:13px;color:#8A8A8A;font-weight:500;margin-bottom:4px;">' + t('pw.monthly') + '</div>' +
+                        '<div style="font-size:13px;color:#6B6B6B;font-weight:500;margin-bottom:4px;">' + t('pw.monthly') + '</div>' +
                         '<div style="font-family:Outfit,sans-serif;font-size:22px;font-weight:800;color:#1A1A1A;font-variant-numeric:tabular-nums;">$29</div>' +
-                        '<div style="font-size:13px;color:#8A8A8A;">' + t('pw.permonth') + '</div>' +
+                        '<div style="font-size:13px;color:#6B6B6B;">' + t('pw.permonth') + '</div>' +
                     '</button>' +
                     '<button onclick="startCheckout(\'yearly\')" style="border:1px solid #1A1A1A;background:#1A1A1A;border-radius:12px;padding:16px 12px;cursor:pointer;text-align:left;min-height:44px;touch-action:manipulation;font-family:Inter,sans-serif;">' +
                         '<div style="font-size:13px;color:rgba(255,255,255,0.7);font-weight:500;margin-bottom:4px;">' + t('pw.yearly') + '</div>' +
@@ -116,14 +116,14 @@
                         '<div style="font-size:13px;color:rgba(255,255,255,0.7);">' + t('pw.peryear') + '</div>' +
                     '</button>' +
                 '</div>' +
-                '<div style="font-size:13px;color:#8A8A8A;text-align:center;margin-bottom:16px;">' + t('pw.freetrial') + '</div>' +
+                '<div style="font-size:13px;color:#6B6B6B;text-align:center;margin-bottom:16px;">' + t('pw.freetrial') + '</div>' +
                 (surveyAvailable ?
                 '<div style="border:1px solid #EBEBEB;border-radius:12px;padding:16px;margin-bottom:12px;">' +
                     '<div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-bottom:4px;">' + t('pw.testing') + '</div>' +
-                    '<div style="font-size:13px;color:#8A8A8A;line-height:1.45;margin-bottom:12px;">' + t('pw.survey.desc') + '</div>' +
+                    '<div style="font-size:13px;color:#6B6B6B;line-height:1.45;margin-bottom:12px;">' + t('pw.survey.desc') + '</div>' +
                     '<button onclick="openTrialSurvey()" style="width:100%;padding:12px;min-height:44px;background:transparent;border:1px solid #1A1A1A;border-radius:12px;font-size:14px;font-weight:600;color:#1A1A1A;cursor:pointer;font-family:Inter,sans-serif;touch-action:manipulation;">' + t('pw.survey.cta') + '</button>' +
                 '</div>' : '') +
-                '<button onclick="document.getElementById(\'paywall-modal\').remove()" style="width:100%;padding:12px;min-height:44px;background:transparent;border:none;font-size:14px;font-weight:500;font-family:Inter,sans-serif;cursor:pointer;color:#8A8A8A;touch-action:manipulation;">' + t('pw.later') + '</button>' +
+                '<button onclick="document.getElementById(\'paywall-modal\').remove()" style="width:100%;padding:12px;min-height:44px;background:transparent;border:none;font-size:14px;font-weight:500;font-family:Inter,sans-serif;cursor:pointer;color:#6B6B6B;touch-action:manipulation;">' + t('pw.later') + '</button>' +
                 '</div>';
             modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
             document.body.appendChild(modal);
@@ -153,7 +153,7 @@
             modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:16px;';
             modal.innerHTML = '<div style="background:#FFFFFF;border-radius:20px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:85vh;overflow-y:auto;">' +
                 '<div style="font-family:Outfit,sans-serif;font-size:22px;font-weight:800;color:#1A1A1A;letter-spacing:-0.02em;margin-bottom:4px;">' + t('sv.title') + '</div>' +
-                '<div style="font-size:13px;color:#8A8A8A;margin-bottom:20px;">' + t('sv.sub') + '</div>' +
+                '<div style="font-size:13px;color:#6B6B6B;margin-bottom:20px;">' + t('sv.sub') + '</div>' +
                 q(t('sv.q.source'),
                     chip('source','instagram','Instagram') + chip('source','tiktok','TikTok') +
                     chip('source','google','Google') + chip('source','znajomi',t('sv.src.friends')) +
@@ -167,12 +167,12 @@
                     chip('willing','0',t('sv.pay.0')) + chip('willing','10-20',t('sv.pay.1')) +
                     chip('willing','20-35',t('sv.pay.2')) + chip('willing','35+',t('sv.pay.3'))) +
                 '<div style="margin-bottom:20px;">' +
-                    '<div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-bottom:8px;">' + t('sv.q.missing') + ' <span style="font-weight:400;color:#8A8A8A;">' + t('sv.optional') + '</span></div>' +
+                    '<div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-bottom:8px;">' + t('sv.q.missing') + ' <span style="font-weight:400;color:#6B6B6B;">' + t('sv.optional') + '</span></div>' +
                     '<textarea id="sv-missing" maxlength="500" rows="2" placeholder="' + t('sv.missing.ph') + '" ' +
                     'style="width:100%;padding:12px;border:1px solid #D9D9D9;border-radius:12px;font-size:14px;font-family:Inter,sans-serif;background:#FFFFFF;color:#1A1A1A;resize:none;box-sizing:border-box;"></textarea></div>' +
                 '<button id="sv-submit" onclick="submitTrialSurvey()" disabled ' +
                     'style="width:100%;padding:14px;min-height:48px;background:#1A1A1A;border:none;border-radius:12px;color:#FFFFFF;font-size:15px;font-weight:600;font-family:Inter,sans-serif;cursor:pointer;opacity:0.4;touch-action:manipulation;">' + t('sv.submit') + '</button>' +
-                '<button onclick="document.getElementById(\'survey-modal\').remove()" style="width:100%;padding:12px;min-height:44px;background:transparent;border:none;font-size:14px;font-weight:500;font-family:Inter,sans-serif;cursor:pointer;color:#8A8A8A;margin-top:4px;touch-action:manipulation;">' + t('com.back') + '</button>' +
+                '<button onclick="document.getElementById(\'survey-modal\').remove()" style="width:100%;padding:12px;min-height:44px;background:transparent;border:none;font-size:14px;font-weight:500;font-family:Inter,sans-serif;cursor:pointer;color:#6B6B6B;margin-top:4px;touch-action:manipulation;">' + t('com.back') + '</button>' +
                 '</div>';
             modal.addEventListener('click', e => { if (e.target === modal) modal.remove(); });
             document.body.appendChild(modal);

@@ -83,8 +83,8 @@
         <div id="app-header">
             <!-- Left: Greeting -->
             <div class="header-left">
-                <div style="font-size: 11px; color: #8A8A8A; font-weight: 500;">
-                    <span id="home-greeting">Dzień Dobry</span>,
+                <div style="font-size: 11px; color: #6B6B6B; font-weight: 500;">
+                    <span id="home-greeting">Dzień dobry</span>,
                 </div>
                 <div id="home-greeting-name" style="font-size: 13px; font-weight: 700; color: var(--text-color);">
                     Biegaczu
@@ -132,27 +132,27 @@
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
                         <!-- Dystans -->
                         <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
-                            <div style="font-size:11px;color:#8A8A8A;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.dist">Dystans</div>
+                            <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.dist">Dystans</div>
                             <div id="home-tile-dist" style="font-size:26px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1;">—</div>
-                            <div style="font-size:12px;color:#8A8A8A;margin-top:2px;font-weight:600;">km</div>
+                            <div style="font-size:12px;color:#6B6B6B;margin-top:2px;font-weight:600;">km</div>
                         </div>
                         <!-- Tempo -->
                         <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
-                            <div style="font-size:11px;color:#8A8A8A;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.pace">Tempo</div>
+                            <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.pace">Tempo</div>
                             <div id="home-tile-pace" style="font-size:26px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1;">—</div>
-                            <div style="font-size:12px;color:#8A8A8A;margin-top:2px;font-weight:600;">min/km</div>
+                            <div style="font-size:12px;color:#6B6B6B;margin-top:2px;font-weight:600;">min/km</div>
                         </div>
                         <!-- Intensywność -->
                         <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
-                            <div style="font-size:11px;color:#8A8A8A;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.intensity">Intensywność</div>
+                            <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.intensity">Intensywność</div>
                             <div id="home-tile-intensity" style="font-size:18px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1;">—</div>
                             <div id="home-tile-intensity-fill" style="display:none;"></div>
                         </div>
                         <!-- Strefa tętna -->
                         <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
-                            <div style="font-size:11px;color:#8A8A8A;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.hrzone">Strefa tętna</div>
+                            <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.hrzone">Strefa tętna</div>
                             <div id="home-tile-hrbpm" style="font-size:18px;font-weight:900;color:var(--accent-heart);font-family:'Outfit',sans-serif;line-height:1;">—</div>
-                            <div id="home-tile-hrzone" style="font-size:12px;color:#8A8A8A;font-weight:600;margin-top:3px;">—</div>
+                            <div id="home-tile-hrzone" style="font-size:12px;color:#6B6B6B;font-weight:600;margin-top:3px;">—</div>
                         </div>
                     </div>
                     <!-- hidden refs for JS compat -->
@@ -167,17 +167,16 @@
                     </button>
                 </div>
 
-                <!-- POST CHECK-IN BUTTON -->
-                <div id="post-checkin-btn" style="display:none;margin-bottom:12px;">
-                    <button onclick="openCheckin('post', window._todayTyp, window._todayKm)"
-                        style="width:100%;padding:14px;background:white;border:1.5px solid #1A1A1A;border-radius:14px;font-size:14px;font-weight:600;color:#1A1A1A;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Inter',sans-serif;">
-                        <span style="width:8px;height:8px;border-radius:50%;background:#6B8F71;display:inline-block;flex-shrink:0;"></span>
-                        <span data-i18n="home.fillin">Uzupełnij dzisiejszy trening</span>
+                <!-- CHECK-IN: jeden przycisk, tylko gdy jest co uzupełnić. Zastąpił pływający
+                     „+ Check-in", który zasłaniał kafelek snu, i baner na dole o tym samym. -->
+                <div id="home-checkin" style="display:none;margin-bottom:20px;">
+                    <button onclick="openCheckinSmart()" class="home-checkin-btn">
+                        <span class="home-checkin-dot"></span><span id="home-checkin-label"></span>
                     </button>
                 </div>
                 <!-- PLAN CHANGES -->
                 <div id="plan-changes-section" style="display:none;margin-bottom:16px;">
-                    <div style="font-size:11px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;" data-i18n="home.planchanges">Zmiany w planie</div>
+                    <div style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;" data-i18n="home.planchanges">Zmiany w planie</div>
                     <div id="plan-changes-list" style="display:flex;flex-direction:column;gap:8px;"></div>
                 </div>
 
@@ -203,7 +202,7 @@
                         <div id="readiness-percent" style="font-size: 28px; font-weight: 900; color: #111111; display: flex; align-items: baseline; line-height: 1;">
                             <span class="ticker" id="readiness-ticker" data-value="0">—</span><span class="rolling-unit" style="display:none;">%</span>
                         </div>
-                        <div id="readiness-delta" style="font-size: 11px; font-weight: 700; color: #8A8A8A; letter-spacing: 0.02em;">—</div>
+                        <div id="readiness-delta" style="font-size: 11px; font-weight: 700; color: #6B6B6B; letter-spacing: 0.02em;">—</div>
                     </div>
 
                     <div class="card" onclick="openMetricDetails('sleep')"
@@ -269,7 +268,7 @@
                                     d="M50 88.9L16.7 55.6C7.2 46.1 7.2 30.9 16.7 21.4s24.7-9.5 33.3 0l0 0c8.6-9.5 23.8-9.5 33.3 0s9.5 24.7 0 34.3L50 88.9z" />
                             </svg>
                         </div>
-                        <div style="font-size: 28px; font-weight: 900; color: var(--accent-heart); line-height: 1; margin-bottom: 8px;"><span id="home-resting-hr-value">—</span> <span style="font-size: 12px; font-weight: 500; color: #8A8A8A;" data-i18n="home.bpm">bpm</span></div>
+                        <div style="font-size: 28px; font-weight: 900; color: var(--accent-heart); line-height: 1; margin-bottom: 8px;"><span id="home-resting-hr-value">—</span> <span style="font-size: 12px; font-weight: 500; color: #6B6B6B;" data-i18n="home.bpm">bpm</span></div>
                     </div>
 
                     <!-- 4. Odliczanie do startu -->
@@ -287,21 +286,6 @@
                     </div>
                     <div style="width:48px;height:48px;border-radius:14px;background:#F6EAD2;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9924E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></svg>
-                    </div>
-                </div>
-
-                <!-- POST CHECK-IN BANNER -->
-                <div id="post-checkin-banner" style="display:none;margin-top:16px;margin-bottom:8px;">
-                    <div onclick="openCheckin('post',window._todayTyp,window._todayKm)"
-                        style="background:white;border:1px solid rgba(235,235,235,0.5);border-radius:20px;padding:16px 20px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 20px rgba(0,0,0,0.06);transition:transform 0.22s cubic-bezier(0.22,1,0.36,1);" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">
-                        <div>
-                            <div style="font-size:11px;font-weight:700;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.today">Dzisiejszy trening</div>
-                            <div style="font-size:16px;font-weight:700;color:#1A1A1A;" data-i18n="home.didtrain">Zrobiłeś trening? Uzupełnij →</div>
-                            <div style="font-size:13px;color:#8A8A8A;margin-top:2px;" data-i18n="home.staffwill">Twój sztab AI przeanalizuje wyniki</div>
-                        </div>
-                        <div style="width:44px;height:44px;border-radius:12px;background:#F5F3F0;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -439,7 +423,7 @@
             <div id="view-settings" class="view">
                 <div style="padding:8px 0 24px;">
                     <div style="font-family:'Outfit',sans-serif;font-weight:800;font-size:28px;color:#1A1A1A;margin-bottom:4px;letter-spacing:-0.01em;" data-i18n="settings.title">Ustawienia</div>
-                    <div style="font-size:13px;color:#8A8A8A;" id="settings-version">v1.0.0 Beta</div>
+                    <div style="font-size:13px;color:#6B6B6B;" id="settings-version">v1.0.0 Beta</div>
                 </div>
 
                 <div id="settings-menu">
@@ -455,7 +439,7 @@
                     </button>
                     <button class="s-menu-row" onclick="openSettingsPane('polaczenia')">
                         <span class="s-menu-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 10-7.07-7.07L11.5 4.5"/><path d="M14 11a5 5 0 00-7.07 0L4.1 13.83a5 5 0 107.07 7.07L12.5 19.5"/></svg></span>
-                        <span class="s-menu-label"><span class="s-menu-title" data-i18n="set.conn">Połączenia</span><span class="s-menu-sub" data-i18n="set.conn.sub">Zegarek, Strava, Garmin</span></span>
+                        <span class="s-menu-label"><span class="s-menu-title" data-i18n="set.conn">Połączenia</span><span class="s-menu-sub" data-i18n="set.conn.sub">Zegarek, Garmin, Polar</span></span>
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C4C4C4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
                     </button>
                     <button class="s-menu-row" onclick="openSettingsPane('subskrypcja')">
@@ -483,7 +467,7 @@
                         </div>
                     </div>
                     <div id="settings-name-display" style="font-family:'Outfit',sans-serif;font-weight:800;font-size:20px;color:#1A1A1A;margin-top:12px;">—</div>
-                    <div id="settings-email" style="font-size:13px;color:#8A8A8A;margin-top:2px;">—</div>
+                    <div id="settings-email" style="font-size:13px;color:#6B6B6B;margin-top:2px;">—</div>
                     <button onclick="showVelmToast(t('prof.photo.soon'), false)" class="sd-svc-link" style="margin-top:4px;" data-i18n="prof.photo">Zmień zdjęcie profilowe</button>
                 </div>
 
@@ -619,11 +603,11 @@
                     <div class="s-msg" id="settings-profile-msg-jezyk"></div>
                     <div class="home-anim sd-card" style="animation-delay:0.13s;margin-top:16px;">
                         <div class="s-divider" style="padding:0;border-top:none;">
-                            <span style="font-size:13px;color:#8A8A8A;" data-i18n="prof.accid">ID konta</span>
+                            <span style="font-size:13px;color:#6B6B6B;" data-i18n="prof.accid">ID konta</span>
                             <div style="display:flex;align-items:center;gap:8px;">
                                 <span id="settings-user-id" style="font-size:12px;color:#C4C4C4;font-family:'SF Mono','Courier New',monospace;">—</span>
                                 <button onclick="copyUserId()" aria-label="Kopiuj ID konta" data-i18n-aria="prof.copyid" style="background:none;border:1px solid #EBEBEB;border-radius:10px;min-width:44px;min-height:44px;cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:manipulation;">
-                                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8A8A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                                    <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#6B6B6B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
                                 </button>
                             </div>
                         </div>
@@ -693,7 +677,7 @@
                             </div>
                         </div>
                         <div id="cel-d-motiv" style="margin-top:18px;font-size:15px;font-weight:700;color:#4A6B52;font-family:'Outfit',sans-serif;">Trzymasz kurs.</div>
-                        <div style="margin-top:6px;font-size:13px;color:#8A8A8A;line-height:1.5;max-width:280px;margin:6px auto 0;" data-i18n="goal.quote">„Każdy krok, bez względu na to jak mały, przybliża Cię do celu."</div>
+                        <div style="margin-top:6px;font-size:13px;color:#6B6B6B;line-height:1.5;max-width:280px;margin:6px auto 0;" data-i18n="goal.quote">„Każdy krok, bez względu na to jak mały, przybliża Cię do celu."</div>
                     </div>
 
                     <div class="home-anim sd-card" style="animation-delay:0.09s;">
@@ -748,7 +732,7 @@
                     <span class="cx-active-pill"><span class="cx-active-dot" id="conn-active-dot"></span><span id="conn-active-count">0 aktywnych</span></span>
                 </div>
                 <p class="cx-sub-head home-anim" style="animation-delay:0.04s;" data-i18n="conn.intro">Połącz zegarek lub platformę, aby automatycznie synchronizować treningi z VELM.</p>
-                <div class="cx-card home-anim">
+                <div class="cx-card home-anim" id="strava-card" style="display:none;">
                     <div class="cx-logo" style="background:#FC4C02;"><svg width="58%" height="58%" viewBox="0 0 16 16" fill="#fff"><path d="M7.2 2.5l3.1 6.3H4zm0 3.8l1.2 2.5H5.9z"/><path opacity=".6" d="M6.9 8.8l2.5 4.5 2.4-4.5h-1.5l-.9 1.7-1-1.7z"/></svg></div>
                     <div class="cx-body">
                         <div class="cx-name-row"><span class="cx-name">Strava</span><span class="cx-pill" id="strava-pill" style="display:none;">&#10003; <span data-i18n="conn.connected">Połączono</span></span></div>
@@ -821,7 +805,7 @@
                         <div class="s-pane-title" data-i18n="set.sub">Subskrypcja</div>
                     </div>
                 <!-- SEKCJA 5 — SUBSKRYPCJA (wg Figmy — hero + korzyści) -->
-                <div class="home-anim" id="subscription-section" style="animation-delay:0.05s;font-size:13px;color:#8A8A8A;">…</div>
+                <div class="home-anim" id="subscription-section" style="animation-delay:0.05s;font-size:13px;color:#6B6B6B;">…</div>
 
                 </div>
 
@@ -927,7 +911,7 @@
                     <h1 id="details-title" style="margin: 0; font-size: 24px; flex: 1; text-align: center;">Szczegóły</h1>
                 </div>
                 <div id="details-content"
-                    style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; text-align: center; color: #8A8A8A;">
+                    style="display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; text-align: center; color: #6B6B6B;">
                     <!-- Pusto celowo: openMetricDetails() czyści ten kontener
                          i wstawia właściwą treść. Stał tu znak drogowy, nagłówek
                          „WIP" i „Work in Progress" po angielsku — migało to przy
@@ -986,14 +970,6 @@
                 <span data-i18n="nav.settings">Opcje</span>
             </div>
         </nav>
-
-        <!-- Check-in FAB — visible only on home view -->
-        <button id="home-ci-fab" onclick="openCheckinSmart()">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0">
-                <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            Check-in
-        </button>
     </div>
 
     <!-- Kod apki, pociety tematycznie. KOLEJNOSC JEST ZNACZACA i musi zostac

@@ -16,12 +16,14 @@
         // index.html razem z tokenem, więc okno nowego hasła nigdy się nie
         // pokazywało. Z tokenem zostajemy tutaj: 19-konto.js otwiera okno resetu,
         // a pod nim czeka zwykły ekran logowania.
-        const _linkResetuHasla = new URLSearchParams(window.location.search).has('reset_token');
+        // To samo dotyczy powrotu z linku „potwierdź email" (?email_verified=…).
+        const _zMaila = new URLSearchParams(window.location.search);
+        const _linkZMaila = _zMaila.has('reset_token') || _zMaila.has('email_verified');
         if (!localStorage.getItem('velm_token')) {
             // Clear user_id too to prevent redirect loop with index.html
             localStorage.removeItem('velm_user_id');
             localStorage.removeItem('velm_user_name');
-            if (!_linkResetuHasla) window.location.href = 'index.html';
+            if (!_linkZMaila) window.location.href = 'index.html';
         }
 
         // --- XSS Sanitization ---

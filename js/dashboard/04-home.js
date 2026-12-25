@@ -313,7 +313,7 @@
                 const val  = maxV - f * vSpan;
                 const min5 = Math.round(val * 12) * 5;   // co 5 min, jak formatSleepHours()
                 const lbl  = isSleep ? (min5 % 60 > 0 ? `${Math.floor(min5 / 60)}:${String(min5 % 60).padStart(2,'0')}` : `${min5 / 60}h`) : `${Math.round(val)}`;
-                return `<text x="${(pL-4).toFixed(1)}" y="${(yPos+3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="#8A8A8A" font-family="Inter,sans-serif">${lbl}</text>`;
+                return `<text x="${(pL-4).toFixed(1)}" y="${(yPos+3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="#6B6B6B" font-family="Inter,sans-serif">${lbl}</text>`;
             }).join('');
 
             // Dashed ref lines — vertical: dot → baseline
@@ -327,7 +327,7 @@
             const rowY3 = pT + cH + 39;
 
             const xLabels = dayLabels.map((day, i) =>
-                `<text id="chart-day-${i}" x="${xs[i].toFixed(1)}" y="${rowY1}" text-anchor="middle" font-size="8" fill="${i===lastIdx?'#111111':'#8A8A8A'}" font-family="Inter,sans-serif" font-weight="${i===lastIdx?'800':'600'}">${day}</text>`
+                `<text id="chart-day-${i}" x="${xs[i].toFixed(1)}" y="${rowY1}" text-anchor="middle" font-size="8" fill="${i===lastIdx?'#111111':'#6B6B6B'}" font-family="Inter,sans-serif" font-weight="${i===lastIdx?'800':'600'}">${day}</text>`
             ).join('');
 
             const valLabels = data.map((v, i) =>
@@ -348,7 +348,7 @@
 
             const chartHTML = `
                 <div style="background:#FFFFFF;border:1px solid rgba(235,235,235,0.5);border-radius:14px;padding:14px 14px 10px;box-shadow:0 2px 12px rgba(0,0,0,0.03);">
-                    <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#8A8A8A;margin-bottom:10px;">${isSleep ? t('home.sleeptime') : t('metric.hr.full')}</div>
+                    <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B6B6B;margin-bottom:10px;">${isSleep ? t('home.sleeptime') : t('metric.hr.full')}</div>
                     <svg viewBox="0 0 ${W} ${H}" width="100%" style="overflow:visible;display:block;">
                         <defs>
                             <linearGradient id="chart-grad" x1="0" y1="0" x2="0" y2="1">

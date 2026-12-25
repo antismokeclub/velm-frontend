@@ -1,8 +1,39 @@
         // --- State ---
         let currentUserId = localStorage.getItem('velm_user_id') || null;
         let selectedAgent = 'szef_sztabu';
-        let userMaxHR = parseInt(localStorage.getItem('velm_maxHR') || '190');
         let userAge = parseInt(localStorage.getItem('velm_age') || '30');
+
+        // ── STREFY TĘTNA ──────────────────────────────────────────────────────
+        // Liczy je backend i oddaje razem z planem, więc Dom, kalendarz i trener
+        // mówią to samo. Tutaj było 220 − wiek: Dom pokazywał 113–132 tam, gdzie
+        // trener w czacie podawał 132–145.
+        let _strefyTetna = null;
+        try { _strefyTetna = JSON.parse(localStorage.getItem('velm_strefy') || 'null'); } catch (e) { /* zostaje null */ }
+        function zapiszStrefy(odpowiedzPlanu) {
+            if (!odpowiedzPlanu || odpowiedzPlanu.strefyTetna === undefined) return;
+            _strefyTetna = odpowiedzPlanu.strefyTetna;
+            try { localStorage.setItem('velm_strefy', JSON.stringify(_strefyTetna)); } catch (e) { /* tryb prywatny */ }
+        }
+        const _STREFY_TYPU = { easy: [2, 2], walkrun: [1, 2], cross: [2, 2], long: [2, 3], tempo: [3, 4], interval: [4, 5] };
+        // Strefa dnia: { nazwa: 'Z2', bpm: '132–145' }. Najpierw to, co wpisał trener
+        // („80% Z2, 20% Z1"), dopiero potem domyślna dla typu treningu. Przy mocnej sesji
+        // liczy się najwyższa strefa (rozgrzewka zajmuje więcej czasu niż praca), przy
+        // spokojnej ta, w której biegnie się najdłużej.
+        function strefaDnia(day) {
+            if (!day || !day.typ || day.typ === 'rest') return null;
+            const tekst = String(day.strefy || '');
+            const zProcentem = [...tekst.matchAll(/(\d+)\s*%\s*Z([1-5])/gi)].map(m => ({ ile: +m[1], z: +m[2] }));
+            const zakres = tekst.match(/Z([1-5])\s*[–-]\s*Z?([1-5])/i);
+            const same = [...tekst.matchAll(/Z([1-5])/gi)].map(m => +m[1]);
+            const mocna = day.typ === 'tempo' || day.typ === 'interval';
+            let od, doo;
+            if (zProcentem.length) od = doo = mocna ? Math.max(...zProcentem.map(x => x.z)) : zProcentem.reduce((a, b) => (b.ile > a.ile ? b : a)).z;
+            else if (zakres) { od = +zakres[1]; doo = +zakres[2]; }
+            else if (same.length) od = doo = mocna ? Math.max(...same) : same[0];
+            else [od, doo] = _STREFY_TYPU[day.typ] || [2, 2];
+            const a = _strefyTetna?.['Z' + od], b = _strefyTetna?.['Z' + doo];
+            return { nazwa: od === doo ? 'Z' + od : 'Z' + od + '–' + doo, bpm: a && b ? a[0] + '–' + b[1] : null };
+        }
 
         // Data startu (albo celu) z profilu. Każdy ekran zapisuje ją pod inną nazwą,
         // a miejsca, które ją czytały, miały cztery różne kolejności. Tu jest ta sama
@@ -86,9 +117,7 @@
                 const dob_y = u?.onboarding_data?.dob_y ?? u?.dob_y;
                 if (dob_y) {
                     const age = new Date().getFullYear() - parseInt(dob_y);
-                    userMaxHR = age > 0 ? (220 - age) : 190;
                     userAge = age;
-                    localStorage.setItem('velm_maxHR', String(userMaxHR));
                     localStorage.setItem('velm_age', String(age));
                 }
                 const avatarEl = document.getElementById('user-avatar-initials');
@@ -209,7 +238,7 @@
                         deltaEl.style.color = '#C07264';
                     } else {
                         deltaEl.textContent = `0% ${t('home.vs.yesterday')}`;
-                        deltaEl.style.color = '#8A8A8A';
+                        deltaEl.style.color = '#6B6B6B';
                     }
                 }
             } catch(e) {}

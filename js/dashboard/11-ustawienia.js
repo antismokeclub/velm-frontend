@@ -228,7 +228,7 @@
                     body: JSON.stringify(updates)
                 });
                 const data = await res.json();
-                if (!data.success) throw new Error(data.error);
+                if (!data.success) throw new Error(apiErr(data));
                 showVelmToast(t('com.saved'), false);   // toast — działa z każdego podekranu profilu
                 _refreshProfilRows();                // odśwież podglądy w menu profilu (bez resetu widoku)
             } catch(e) {

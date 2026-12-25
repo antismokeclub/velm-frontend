@@ -1,8 +1,4 @@
         function switchView(viewName) {
-            // Toggle check-in FAB — only visible on home
-            const ciTab = document.getElementById('home-ci-fab');
-            if (ciTab) ciTab.classList.toggle('visible', viewName === 'home');
-
             // 1. Deactivate all views and nav items
             document.querySelectorAll('.view').forEach(el => {
                 el.classList.remove('active');
@@ -45,9 +41,12 @@
                     setTimeout(updateStatsToggle, 100);
                 }
 
+                // Każda zakładka zaczyna się od góry. Przewinięcie zostawało po poprzedniej,
+                // więc Kalendarz otwierał się z datą schowaną pod nagłówkiem.
+                const viewContent = document.getElementById('view-content');
+                if (viewContent) viewContent.scrollTop = 0;
+
                 if (viewName === 'home') {
-                    const viewContent = document.getElementById('view-content');
-                    if (viewContent) viewContent.scrollTop = 0;
                     loadTodayCard();
                     updateRaceCountdown();
                     loadPlanChanges();

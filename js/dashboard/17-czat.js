@@ -478,7 +478,7 @@
                 }
 
                 if (!response.ok) {
-                    addMessage('ai', data.error || `${t('err.server')} (${response.status})`);
+                    addMessage('ai', apiCode(data) || data.error || `${t('err.server')} (${response.status})`);
                     return;
                 }
 

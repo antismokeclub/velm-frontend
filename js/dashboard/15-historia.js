@@ -7,7 +7,7 @@
             if (!currentUserId) return;
             const container = document.getElementById('history-list');
             if (!container) return;
-            container.innerHTML = '<div style="text-align:center;padding:40px;color:#8A8A8A;">' + t('com.loading') + '</div>';
+            container.innerHTML = '<div style="text-align:center;padding:40px;color:#6B6B6B;">' + t('com.loading') + '</div>';
             try {
                 const res = await authFetch(`${API_BASE}/api/workouts/${currentUserId}?days=90`, { headers: authHeaders() });
                 const data = await res.json();
@@ -15,7 +15,7 @@
                 historyPage = 0;
                 renderHistoryPage();
             } catch(e) {
-                container.innerHTML = '<div style="text-align:center;padding:40px;color:#8A8A8A;">' + t('hist.loaderr') + '</div>';
+                container.innerHTML = '<div style="text-align:center;padding:40px;color:#6B6B6B;">' + t('hist.loaderr') + '</div>';
             }
         }
 
@@ -29,7 +29,7 @@
 
             if (historyWorkouts.length === 0) {
                 container.innerHTML = fitBtnHtml + `
-                    <div style="text-align:center;padding:60px 20px;color:#8A8A8A;">
+                    <div style="text-align:center;padding:60px 20px;color:#6B6B6B;">
                         <div style="margin-bottom:12px;color:#C4BFB4;">${velmIkona('historia', 30)}</div>
                         <div style="font-size:15px;font-weight:600;">${t('hist.empty.title')}</div>
                         <div style="font-size:13px;margin-top:8px;">${t('hist.empty.desc')}</div>
@@ -44,11 +44,11 @@
                 <div style="display:flex;gap:12px;margin-bottom:20px;">
                     <div style="flex:1;background:#fff;border:1.5px solid #EBEBEB;border-radius:16px;padding:16px;text-align:center;">
                         <div style="font-size:24px;font-weight:800;color:#1A1A1A;">${totalCount}</div>
-                        <div style="font-size:11px;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;">${t('hist.count')}</div>
+                        <div style="font-size:11px;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;">${t('hist.count')}</div>
                     </div>
                     <div style="flex:1;background:#fff;border:1.5px solid #EBEBEB;border-radius:16px;padding:16px;text-align:center;">
                         <div style="font-size:24px;font-weight:800;color:#1A1A1A;">${Math.round(totalKm)}</div>
-                        <div style="font-size:11px;color:#8A8A8A;text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;">${t('hist.km')}</div>
+                        <div style="font-size:11px;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;">${t('hist.km')}</div>
                     </div>
                 </div>
                 ${page.map(w => renderWorkoutCard(w)).join('')}
@@ -57,7 +57,7 @@
 
         function renderWorkoutCard(w) {
             const type = w.type || w.typ || 'easy';
-            const color = TYPE_COLORS[type] || '#8A8A8A';
+            const color = TYPE_COLORS[type] || '#6B6B6B';
             const label = TYPE_LABEL(type) || type;
             const date = w.date || (w.logged_at ? w.logged_at.split('T')[0] : '—');
             const dateFormatted = date !== '—'
@@ -66,8 +66,8 @@
 
             // Main stats (right column)
             let distHtml = w.distance_km ? '<div style="font-size:15px;font-weight:800;color:#1A1A1A;">' + w.distance_km + ' km</div>' : '';
-            let durHtml  = w.duration_min ? '<div style="font-size:12px;color:#8A8A8A;">' + w.duration_min + ' min</div>' : '';
-            let rpeHtml  = w.rpe ? '<div style="font-size:11px;color:#8A8A8A;">RPE ' + w.rpe + '/10</div>' : '';
+            let durHtml  = w.duration_min ? '<div style="font-size:12px;color:#6B6B6B;">' + w.duration_min + ' min</div>' : '';
+            let rpeHtml  = w.rpe ? '<div style="font-size:11px;color:#6B6B6B;">RPE ' + w.rpe + '/10</div>' : '';
 
             // Extra detail row (below title)
             const extras = [];
@@ -85,14 +85,14 @@
             }
             if (w.avg_hr) extras.push(w.avg_hr + ' bpm');
             const extraHtml = extras.length
-                ? '<div style="font-size:11px;color:#8A8A8A;margin-top:3px;">' + extras.join(' · ') + '</div>'
+                ? '<div style="font-size:11px;color:#6B6B6B;margin-top:3px;">' + extras.join(' · ') + '</div>'
                 : '';
 
             return '<div style="background:#fff;border:1.5px solid #EBEBEB;border-radius:16px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;">'
                 + '<div style="width:10px;height:10px;border-radius:50%;background:' + color + ';flex-shrink:0;margin-top:2px;"></div>'
                 + '<div style="flex:1;min-width:0;">'
                 + '<div style="font-size:14px;font-weight:700;color:#1A1A1A;">' + label + '</div>'
-                + '<div style="font-size:12px;color:#8A8A8A;margin-top:2px;">' + dateFormatted + '</div>'
+                + '<div style="font-size:12px;color:#6B6B6B;margin-top:2px;">' + dateFormatted + '</div>'
                 + extraHtml
                 + '</div>'
                 + '<div style="text-align:right;flex-shrink:0;">' + distHtml + durHtml + rpeHtml + '</div>'
@@ -107,7 +107,7 @@
             const rangeText = (start + 1) + '–' + Math.min(start + HISTORY_PAGE_SIZE, historyWorkouts.length) + ' ' + t('com.of') + ' ' + historyWorkouts.length;
             return '<div style="display:flex;justify-content:center;gap:12px;margin-top:8px;margin-bottom:20px;">'
                 + '<button onclick="historyPrev()" style="padding:10px 20px;border:1.5px solid #EBEBEB;border-radius:12px;background:white;font-size:13px;font-weight:600;cursor:pointer;color:' + newerColor + ';" ' + newerDisabled + '>\u2190 ' + t('hist.newer') + '</button>'
-                + '<span style="display:flex;align-items:center;font-size:12px;color:#8A8A8A;">' + rangeText + '</span>'
+                + '<span style="display:flex;align-items:center;font-size:12px;color:#6B6B6B;">' + rangeText + '</span>'
                 + '<button onclick="historyNext()" style="padding:10px 20px;border:1.5px solid #EBEBEB;border-radius:12px;background:white;font-size:13px;font-weight:600;cursor:pointer;color:' + olderColor + ';" ' + olderDisabled + '>' + t('hist.older') + ' \u2192</button>'
                 + '</div>';
         }

@@ -76,17 +76,46 @@
             if (id === 'comeback') return w + '<path d="M3 12a9 9 0 109-9"/><path d="M3 4v5h5"/></svg>';
             return w + '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>';
         }
+        // Ile kilometrów ma wybrany dystans. Bez tego nie wiadomo, czym jest „1:45".
+        function _wizKm(w) {
+            return ({ '5k': 5, '10k': 10, half: 21.0975, marathon: 42.195, ultra: 50 })[w.dist]
+                || (w.dist === 'other' ? parseFloat(String(w.customDist).replace(',', '.')) || null : null);
+        }
+        // Czas z pola tekstowego → { h, m, s } albo null, gdy nie da się go sensownie odczytać.
+        // „1:45" na półmaratonie to godzina czterdzieści pięć, a na piątce minuta czterdzieści
+        // pięć, czyli bzdura. Zapisywaliśmy je zawsze jako minuty i sekundy, więc cel po cichu
+        // znikał z planu. Reguły i granice tempa te same co w backendzie (_czasCelu).
+        function _wizCzas(tekst, km) {
+            const m = String(tekst || '').trim().match(/^(\d{1,3})(?:[:.,](\d{1,2}))?(?:[:.,](\d{1,2}))?$/);
+            if (!m) return null;
+            const a = +m[1], b = m[2] == null ? null : +m[2], c = m[3] == null ? null : +m[3];
+            if ((b != null && b > 59) || (c != null && c > 59)) return null;
+            const sek = c != null ? a * 3600 + b * 60 + c
+                : b == null ? a * 60
+                : (km >= 10 && a <= 6) ? a * 3600 + b * 60 : a * 60 + b;
+            if (!sek || (km && (sek / km < 150 || sek / km > 720))) return null;
+            return { h: Math.floor(sek / 3600), m: Math.floor(sek % 3600 / 60), s: sek % 60 };
+        }
+        function _wizCzasTxt(c) {
+            const d = n => String(n).padStart(2, '0');
+            return c.h ? c.h + ':' + d(c.m) + ':' + d(c.s) : c.m + ':' + d(c.s);
+        }
+        // Podpis pod polem: jak zrozumieliśmy wpis. Zawodnik widzi pomyłkę od razu, a nie w planie.
+        function _wizPodpisCzasu(tekst) {
+            const el = document.getElementById('wiz-czas');
+            if (!el) return;
+            const pusty = !String(tekst || '').trim(), c = pusty ? null : _wizCzas(tekst, _wizKm(_goalWiz));
+            el.textContent = pusty ? '' : c ? t('gw.time.read') + ' ' + _wizCzasTxt(c) : t('gw.time.bad');
+            el.style.color = pusty || c ? '#5C6B85' : '#C07264';
+        }
+
         // Rekord życiowy z pola tekstowego ("21:30" / "1:45:00") na pola onboardingu.
         // Puste albo "nie mam" -> zapisujemy flagę, nie zmyślamy zera.
         function _wizApplyPb(u, w, kind) {
             const pfx = kind === 'time' ? 'time_pb' : 'distance_pb';
-            if (w.pbNone || !(w.pb || '').trim()) { u[pfx + '_none'] = true; return; }
-            const p = String(w.pb).split(':').map(Number).filter(n => !isNaN(n));
-            if (!p.length) { u[pfx + '_none'] = true; return; }
-            u[pfx + '_none'] = false;
-            if (p.length === 2)      { u[pfx + '_hours'] = 0;    u[pfx + '_mins'] = p[0]; u[pfx + '_secs'] = p[1]; }
-            else if (p.length === 3) { u[pfx + '_hours'] = p[0]; u[pfx + '_mins'] = p[1]; u[pfx + '_secs'] = p[2]; }
-            else                     { u[pfx + '_none'] = true; }
+            const c = w.pbNone ? null : _wizCzas(w.pb, _wizKm(w));
+            u[pfx + '_none'] = !c;
+            if (c) { u[pfx + '_hours'] = c.h; u[pfx + '_mins'] = c.m; u[pfx + '_secs'] = c.s; }
         }
 
 function _wizSteps() {
@@ -116,7 +145,9 @@ function _wizSteps() {
         // Czy z danego kroku wolno iść dalej (odpowiednik cant() z onboardingu).
         function _wizCant(id) {
             const w = _goalWiz;
-            if (id === 'dist')     return !w.dist || (w.dist === 'other' && !(parseInt(w.customDist) > 0));
+            if (id === 'dist')     return !w.dist || (w.dist === 'other' && !(_wizKm(w) >= 1));
+            if (id === 'target')   return !!(w.timeGoal || '').trim() && !_wizCzas(w.timeGoal, _wizKm(w));
+            if (id === 'pb')       return !w.pbNone && !!(w.pb || '').trim() && !_wizCzas(w.pb, _wizKm(w));
             if (id === 'racedate') return !w.raceDate;
             if (id === 'injwhat')  return !(w.injArea || '').trim();
             return false;   // reszta to karty (auto-przejście) albo pola opcjonalne
@@ -211,12 +242,14 @@ function _wizSteps() {
                     break;
                 case 'target':
                     body = head(t('gw.q.target'), t('gw.q.target.sub')) +
-                        '<input type="text" class="ob-txt" placeholder="np. 45:00 lub 1:45:00" value="' + _goalWiz.timeGoal + '" oninput="_goalWiz.timeGoal=this.value">';
+                        '<input type="text" class="ob-txt" inputmode="text" placeholder="' + (_wizKm(_goalWiz) >= 15 ? '1:45:00' : '45:00') + '" value="' + sanitizeHTML(_goalWiz.timeGoal) + '" oninput="_goalWiz.timeGoal=this.value;_wizPodpisCzasu(this.value);_wizSyncCta()">' +
+                        '<div id="wiz-czas" class="ob-note" style="min-height:20px;margin-top:8px;"></div>';
                     break;
                 case 'pb':
                     body = head(t('gw.q.pb'), t('gw.q.pb.sub')) +
-                        '<input type="text" class="ob-txt" placeholder="np. 21:30 lub 1:45:00" value="' + (_goalWiz.pb || '') + '"' +
-                        ' oninput="_goalWiz.pb=this.value" ' + (_goalWiz.pbNone ? 'disabled' : '') + '>' +
+                        '<input type="text" class="ob-txt" placeholder="' + (_wizKm(_goalWiz) >= 15 ? '1:52:30' : '21:30') + '" value="' + sanitizeHTML(_goalWiz.pb || '') + '"' +
+                        ' oninput="_goalWiz.pb=this.value;_wizPodpisCzasu(this.value);_wizSyncCta()" ' + (_goalWiz.pbNone ? 'disabled' : '') + '>' +
+                        '<div id="wiz-czas" class="ob-note" style="min-height:20px;margin-top:8px;"></div>' +
                         '<div class="ob-list" style="margin-top:12px;">' +
                         _obCard(t('gw.pb.none'), '', !!_goalWiz.pbNone, '_goalWiz.pbNone=!_goalWiz.pbNone;renderGoalWiz()') +
                         '</div>';
@@ -237,10 +270,10 @@ function _wizSteps() {
                     body = head(t('gw.q.injwhat')) +
                         '<label class="ob-label">' + t('gw.inj.area') + '</label>' +
                         '<input type="text" class="ob-txt" style="margin-bottom:18px;" placeholder="' + t('gw.inj.area.ph') + '"' +
-                        ' value="' + (_goalWiz.injArea || '') + '" oninput="_goalWiz.injArea=this.value;_wizSyncCta()">' +
+                        ' value="' + sanitizeHTML(_goalWiz.injArea || '') + '" oninput="_goalWiz.injArea=this.value;_wizSyncCta()">' +
                         '<label class="ob-label">' + t('gw.inj.notes') + '</label>' +
                         '<input type="text" class="ob-txt" placeholder="' + t('gw.inj.notes.ph') + '"' +
-                        ' value="' + (_goalWiz.injNotes || '') + '" oninput="_goalWiz.injNotes=this.value">';
+                        ' value="' + sanitizeHTML(_goalWiz.injNotes || '') + '" oninput="_goalWiz.injNotes=this.value">';
                     break;
                 case 'injstate':
                     body = head(t('gw.q.injstate')) +
@@ -283,6 +316,8 @@ function _wizSteps() {
                         : '') +
                     '<div id="goal-wiz-msg" class="s-msg" style="color:#6B8F71;"></div>' +
                 '</div>';
+            if (step.id === 'target') _wizPodpisCzasu(_goalWiz.timeGoal);
+            if (step.id === 'pb' && !_goalWiz.pbNone) _wizPodpisCzasu(_goalWiz.pb);
         }
 
         // Odblokowanie CTA bez przerysowania ekranu — inaczej input traci focus przy pisaniu.
@@ -300,14 +335,22 @@ function _wizSteps() {
             if (T) L.push([t('gw.sum.goal'), T]);
             if (w.dist) L.push([t('home.dist'), (_gwDist().find(d => d[0] === w.dist) || [])[1] || w.dist]);
             if (w.raceDate) L.push([t('gw.sum.startdate'), w.raceDate]);
-            if (w.timeGoal) L.push([t('gw.type.time'), w.timeGoal]);
-            if (w.pb && !w.pbNone) L.push([t('gw.sum.pb'), w.pb]);
+            const cel = _wizCzas(w.timeGoal, _wizKm(w)), pb = w.pbNone ? null : _wizCzas(w.pb, _wizKm(w));
+            if (cel) L.push([t('gw.type.time'), _wizCzasTxt(cel)]);
+            if (pb) L.push([t('gw.sum.pb'), _wizCzasTxt(pb)]);
             if (w.injArea) L.push([t('gw.sum.injury'), w.injArea]);
             return L.map(([k, v]) =>
                 '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EDE8DC;">' +
                 '<span style="font-size:14px;color:#5C6B85;">' + k + '</span>' +
-                '<span style="font-size:14px;font-weight:600;color:#111;text-align:right;">' + v + '</span></div>'
+                '<span style="font-size:14px;font-weight:600;color:#111;text-align:right;">' + sanitizeHTML(v) + '</span></div>'
             ).join('') || '<div class="ob-note">' + t('gw.sum.empty') + '</div>';
+        }
+
+        // Pole pyta o kilometry, a backend czyta własny dystans w jednostce z profilu.
+        function _wizWlasnyDystans(w) {
+            const km = _wizKm(w);
+            if (!km) return null;
+            return ((window._settingsOnb || {}).unit === 'mi') ? Math.round(km / 1.609344 * 10) / 10 : Math.round(km * 10) / 10;
         }
 
         async function saveGoalWiz() {
@@ -317,16 +360,18 @@ function _wizSteps() {
             const u = { goalId: w.goalId };
             if (w.goalId === 'time') {
                 u.time_distance = w.dist;
-                if (w.dist === 'other') u.time_custom_dist = parseInt(w.customDist) || null;
+                if (w.dist === 'other') u.time_custom_dist = _wizWlasnyDystans(w);
                 u.time_race_date = w.raceDate; u.dist_goal_date = w.raceDate; u.time_race_target = w.raceDate;
                 u.distance_race_target = null;   // data z rejestracji, nieaktualna po zmianie celu
-                const p = (w.timeGoal || '').split(':').map(Number).filter(n => !isNaN(n));
-                if (p.length === 2) { u.time_target_hours = 0; u.time_target_mins = p[0]; u.time_target_secs = p[1]; }
-                else if (p.length === 3) { u.time_target_hours = p[0]; u.time_target_mins = p[1]; u.time_target_secs = p[2]; }
+                // Puste pole też zapisujemy: cel 45:00 z dziesiątki zostawał przy maratonie.
+                const c = _wizCzas(w.timeGoal, _wizKm(w));
+                u.time_target_hours = c ? c.h : null; u.time_target_mins = c ? c.m : null; u.time_target_secs = c ? c.s : null;
                 _wizApplyPb(u, w, 'time');
             } else if (w.goalId === 'distance') {
-                u.endurance_dist = w.dist;
-                if (w.dist === 'other') u.customDist = parseInt(w.customDist) || null;
+                // Rejestracja zapisuje dystans w `distance_distance`, ten ekran w `endurance_dist`.
+                // Bez obu część sztabu dalej planowała pod stary dystans.
+                u.endurance_dist = w.dist; u.distance_distance = w.dist;
+                if (w.dist === 'other') u.customDist = u.distance_custom_dist = _wizWlasnyDystans(w);
                 u.dist_has_race = w.hasRace;
                 // „Nie mam zawodów" czyści starą datę. Inaczej narada planowałaby
                 // pod start, którego zawodnik właśnie się wyrzekł.
