@@ -78,15 +78,29 @@
         }
         // Rekord życiowy z pola tekstowego ("21:30" / "1:45:00") na pola onboardingu.
         // Puste albo "nie mam" -> zapisujemy flagę, nie zmyślamy zera.
+        // „1:45" na półmaraton to godzina czterdzieści pięć, na kilometr minuta czterdzieści
+        // pięć. Dwie grupy zawsze czytaliśmy jako minuty i sekundy, więc cel 1:45 zapisywał
+        // się jako 105 sekund i po cichu znikał z planu. Rozstrzyga dystans: wygrywa ten
+        // odczyt, który daje tempo w granicach 2:20–12:00 min/km. Ta sama zasada co w czacie
+        // (_czasCelu w headtrainer.js). null = nie da się tego przeczytać sensownie.
+        function _wizCzas(tekst, w) {
+            const p = String(tekst || '').trim().split(':').map(x => (/^\d{1,3}$/.test(x.trim()) ? parseInt(x, 10) : NaN));
+            if (p.length < 2 || p.length > 3 || p.some(isNaN) || p.slice(1).some(x => x > 59)) return null;
+            const km = { '5k': 5, '10k': 10, half: 21.0975, marathon: 42.195, ultra: 50 }[w.dist] || parseInt(w.customDist) || null;
+            const pasuje = sek => !km || (sek / km >= 140 && sek / km <= 720);
+            const na = sek => ({ h: Math.floor(sek / 3600), m: Math.floor(sek % 3600 / 60), s: sek % 60 });
+            const kandydaci = p.length === 3 ? [p[0] * 3600 + p[1] * 60 + p[2]] : [p[0] * 60 + p[1], p[0] * 3600 + p[1] * 60];
+            const sek = kandydaci.find(pasuje);
+            return sek == null ? null : na(sek);
+        }
+        const _wizCzasTekst = c => (c.h ? c.h + ':' + String(c.m).padStart(2, '0') : c.m) + ':' + String(c.s).padStart(2, '0');
+
         function _wizApplyPb(u, w, kind) {
             const pfx = kind === 'time' ? 'time_pb' : 'distance_pb';
             if (w.pbNone || !(w.pb || '').trim()) { u[pfx + '_none'] = true; return; }
-            const p = String(w.pb).split(':').map(Number).filter(n => !isNaN(n));
-            if (!p.length) { u[pfx + '_none'] = true; return; }
-            u[pfx + '_none'] = false;
-            if (p.length === 2)      { u[pfx + '_hours'] = 0;    u[pfx + '_mins'] = p[0]; u[pfx + '_secs'] = p[1]; }
-            else if (p.length === 3) { u[pfx + '_hours'] = p[0]; u[pfx + '_mins'] = p[1]; u[pfx + '_secs'] = p[2]; }
-            else                     { u[pfx + '_none'] = true; }
+            const c = _wizCzas(w.pb, w);
+            u[pfx + '_none'] = !c;
+            if (c) { u[pfx + '_hours'] = c.h; u[pfx + '_mins'] = c.m; u[pfx + '_secs'] = c.s; }
         }
 
 function _wizSteps() {
@@ -119,6 +133,9 @@ function _wizSteps() {
             if (id === 'dist')     return !w.dist || (w.dist === 'other' && !(parseInt(w.customDist) > 0));
             if (id === 'racedate') return !w.raceDate;
             if (id === 'injwhat')  return !(w.injArea || '').trim();
+            // Puste pole wolno pominąć, ale nieczytelnego czasu nie przepuszczamy po cichu.
+            if (id === 'target')   return !!(w.timeGoal || '').trim() && !_wizCzas(w.timeGoal, w);
+            if (id === 'pb')       return !w.pbNone && !!(w.pb || '').trim() && !_wizCzas(w.pb, w);
             return false;   // reszta to karty (auto-przejście) albo pola opcjonalne
         }
 
@@ -211,12 +228,14 @@ function _wizSteps() {
                     break;
                 case 'target':
                     body = head(t('gw.q.target'), t('gw.q.target.sub')) +
-                        '<input type="text" class="ob-txt" placeholder="np. 45:00 lub 1:45:00" value="' + _goalWiz.timeGoal + '" oninput="_goalWiz.timeGoal=this.value">';
+                        '<input type="text" class="ob-txt" placeholder="45:00 / 1:45:00" value="' + _goalWiz.timeGoal + '" oninput="_goalWiz.timeGoal=this.value;_wizSyncCta();_wizPokazCzas(this.value)">' +
+                        '<div class="ob-sub" id="wiz-czas" style="margin-top:10px;min-height:20px;"></div>';
                     break;
                 case 'pb':
                     body = head(t('gw.q.pb'), t('gw.q.pb.sub')) +
-                        '<input type="text" class="ob-txt" placeholder="np. 21:30 lub 1:45:00" value="' + (_goalWiz.pb || '') + '"' +
-                        ' oninput="_goalWiz.pb=this.value" ' + (_goalWiz.pbNone ? 'disabled' : '') + '>' +
+                        '<input type="text" class="ob-txt" placeholder="21:30 / 1:45:00" value="' + (_goalWiz.pb || '') + '"' +
+                        ' oninput="_goalWiz.pb=this.value;_wizSyncCta();_wizPokazCzas(this.value)" ' + (_goalWiz.pbNone ? 'disabled' : '') + '>' +
+                        '<div class="ob-sub" id="wiz-czas" style="margin-top:10px;min-height:20px;"></div>' +
                         '<div class="ob-list" style="margin-top:12px;">' +
                         _obCard(t('gw.pb.none'), '', !!_goalWiz.pbNone, '_goalWiz.pbNone=!_goalWiz.pbNone;renderGoalWiz()') +
                         '</div>';
@@ -283,6 +302,17 @@ function _wizSteps() {
                         : '') +
                     '<div id="goal-wiz-msg" class="s-msg" style="color:#6B8F71;"></div>' +
                 '</div>';
+            // Po cofnięciu się na ten krok pole jest już wypełnione, więc podpowiedź też ma być.
+            if (step.id === 'target') _wizPokazCzas(_goalWiz.timeGoal);
+            if (step.id === 'pb') _wizPokazCzas(_goalWiz.pbNone ? '' : _goalWiz.pb);
+        }
+
+        // Pokazuje, jak zrozumieliśmy wpisany czas, ZANIM zawodnik pójdzie dalej.
+        function _wizPokazCzas(tekst) {
+            const el = document.getElementById('wiz-czas');
+            if (!el) return;
+            const c = _wizCzas(tekst, _goalWiz);
+            el.textContent = !String(tekst || '').trim() ? '' : c ? '= ' + _wizCzasTekst(c) : t('gw.czas.zly');
         }
 
         // Odblokowanie CTA bez przerysowania ekranu — inaczej input traci focus przy pisaniu.
@@ -300,8 +330,9 @@ function _wizSteps() {
             if (T) L.push([t('gw.sum.goal'), T]);
             if (w.dist) L.push([t('home.dist'), (_gwDist().find(d => d[0] === w.dist) || [])[1] || w.dist]);
             if (w.raceDate) L.push([t('gw.sum.startdate'), w.raceDate]);
-            if (w.timeGoal) L.push([t('gw.type.time'), w.timeGoal]);
-            if (w.pb && !w.pbNone) L.push([t('gw.sum.pb'), w.pb]);
+            const cel = _wizCzas(w.timeGoal, w), rekord = w.pbNone ? null : _wizCzas(w.pb, w);
+            if (cel) L.push([t('gw.type.time'), _wizCzasTekst(cel)]);
+            if (rekord) L.push([t('gw.sum.pb'), _wizCzasTekst(rekord)]);
             if (w.injArea) L.push([t('gw.sum.injury'), w.injArea]);
             return L.map(([k, v]) =>
                 '<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EDE8DC;">' +
@@ -320,9 +351,8 @@ function _wizSteps() {
                 if (w.dist === 'other') u.time_custom_dist = parseInt(w.customDist) || null;
                 u.time_race_date = w.raceDate; u.dist_goal_date = w.raceDate; u.time_race_target = w.raceDate;
                 u.distance_race_target = null;   // data z rejestracji, nieaktualna po zmianie celu
-                const p = (w.timeGoal || '').split(':').map(Number).filter(n => !isNaN(n));
-                if (p.length === 2) { u.time_target_hours = 0; u.time_target_mins = p[0]; u.time_target_secs = p[1]; }
-                else if (p.length === 3) { u.time_target_hours = p[0]; u.time_target_mins = p[1]; u.time_target_secs = p[2]; }
+                const c = _wizCzas(w.timeGoal, w);
+                if (c) { u.time_target_hours = c.h; u.time_target_mins = c.m; u.time_target_secs = c.s; }
                 _wizApplyPb(u, w, 'time');
             } else if (w.goalId === 'distance') {
                 u.endurance_dist = w.dist;
