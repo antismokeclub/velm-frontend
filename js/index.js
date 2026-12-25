@@ -125,7 +125,8 @@ const C={
   en:{
     of:'of',cont:'Continue',back:'Back',
     wtag:'AI Running Coach',wh:'Train smarter,\nnot harder.',
-    ws:'velm pairs you with a 5-agent AI staff — coach, physio, analyst, psychologist, and head trainer — who collaborate every week to build your perfect plan.',
+    wxey:'Example week',wxt:'A plan that moves when life does',wxja:"I've got a wedding on Saturday.",wxkto:'Coach',wxon:'Then intervals move to Sunday and Saturday is off.',wxleg:['easy','tempo','intervals'],
+    ws:'velm gives you an AI staff of four — head trainer, physio, analyst and psychologist — who work together every week to build your running plan.',
     wf1:'<strong>4 AI coaches</strong> — analyst, physio, head trainer & psychologist',
     wf2:'<strong>Weekly council</strong> — all 4 review your data and build next week together',
     wf3:'<strong>Always in contact</strong> — your coach adapts the plan when life gets in the way',
@@ -205,6 +206,7 @@ const C={
   pl:{
     of:'z',cont:'Dalej',back:'Wstecz',
     wtag:'Twój trener AI',wh:'Trenuj mądrzej,\nnie ciężej.',
+    wxey:'Przykładowy tydzień',wxt:'Plan, który rusza się z Tobą',wxja:'W sobotę mam wesele.',wxkto:'Trener',wxon:'To interwały idą na niedzielę, a sobota jest wolna.',wxleg:['spokojnie','tempo','interwały'],
     ws:'velm łączy Cię z 4-osobowym sztabem AI — trenerem, fizjoterapeutą, analitykiem i psychologiem — którzy wspólnie tworzą Twój idealny plan biegowy.',
     wf1:'<strong>4 trenerów AI</strong> — analityk, fizjo, trener prowadzący i psycholog',
     wf2:'<strong>Cotygodniowa odprawa</strong> — cała czwórka analizuje Twoje dane z poprzedniego tygodnia',
@@ -285,6 +287,7 @@ const C={
   fr:{
     of:'sur',cont:'Continuer',back:'Retour',
     wtag:'Ton coach IA',wh:'Entraîne-toi plus malin,\npas plus dur.',
+    wxey:'Exemple de semaine',wxt:'Un plan qui bouge avec ta vie',wxja:"J'ai un mariage samedi.",wxkto:'Coach',wxon:'Alors le fractionné passe à dimanche et samedi, repos.',wxleg:['footing','tempo','fractionné'],
     ws:"velm t'associe à un staff de 4 experts IA — entraîneur, kiné, analyste et psychologue — qui collaborent chaque semaine pour bâtir ton plan idéal.",
     wf1:'<strong>4 coachs IA</strong> — analyste, kiné, entraîneur principal et psychologue',
     wf2:'<strong>Réunion hebdomadaire</strong> — tous les 4 analysent tes données et construisent la semaine suivante',
@@ -365,6 +368,7 @@ const C={
   es:{
     of:'de',cont:'Continuar',back:'Atrás',
     wtag:'Tu entrenador con IA',wh:'Entrena con cabeza,\nno más duro.',
+    wxey:'Semana de ejemplo',wxt:'Un plan que se mueve contigo',wxja:'El sábado tengo una boda.',wxkto:'Entrenador',wxon:'Entonces las series pasan al domingo y el sábado descansas.',wxleg:['suave','tempo','series'],
     ws:'velm te conecta con un equipo de 4 expertos IA — entrenador, fisio, analista y psicólogo — que colaboran cada semana para crear tu plan perfecto.',
     wf1:'<strong>4 entrenadores IA</strong> — analista, fisio, entrenador jefe y psicólogo',
     wf2:'<strong>Reunión semanal</strong> — los 4 revisan tus datos y construyen juntos la semana siguiente',
@@ -445,6 +449,7 @@ const C={
   de:{
     of:'von',cont:'Weiter',back:'Zurück',
     wtag:'Dein KI-Coach',wh:'Trainiere klüger,\nnicht härter.',
+    wxey:'Beispielwoche',wxt:'Ein Plan, der sich mit dir bewegt',wxja:'Am Samstag bin ich auf einer Hochzeit.',wxkto:'Trainer',wxon:'Dann kommen die Intervalle auf Sonntag und Samstag ist frei.',wxleg:['locker','Tempo','Intervalle'],
     ws:'velm stellt dir einen Stab aus 4 KI-Experten zur Seite — Trainer, Physio, Analyst und Psychologe — die jede Woche zusammen deinen perfekten Plan bauen.',
     wf1:'<strong>4 KI-Coaches</strong> — Analyst, Physio, Cheftrainer und Psychologe',
     wf2:'<strong>Wöchentliche Besprechung</strong> — alle 4 werten deine Daten aus und bauen gemeinsam die nächste Woche',
@@ -1106,7 +1111,6 @@ function render(scrollTop=false){
   }
 
   if(step.id==='goal'){const tr=document.querySelector('.gtrack');if(tr)tr.addEventListener('scroll',()=>updDots(tr),{passive:true});}
-  if(step.id==='welcome')startCounter();
   requestAnimationFrame(()=>requestAnimationFrame(()=>initPickers()));
 }
 
@@ -1213,7 +1217,7 @@ function bWelcome(){
   return`<div class="htag"><span class="hdot"></span>${e(c('wtag'))}</div>
 <h1 class="hl">${e(c('wh')).replace('\n','<br>')}</h1>
 <p class="sh">${e(c('ws'))}</p>
-${buildChart()}
+${buildWeek()}
 <div class="flist">
   <div class="frow"><div class="fdot"></div><div class="ftxt">${c('wf1')}</div></div>
   <div class="frow"><div class="fdot"></div><div class="ftxt">${c('wf2')}</div></div>
@@ -1222,133 +1226,37 @@ ${buildChart()}
 </div>`;
 }
 
-// ─── POLISHED CHART ───────────────────────────────────────────
-function buildChart(){
-  // Wk:  0   1   2   3   4   5   6   7   8   9  10  11  12
-  // velm:0  10  22  36  48  60  70  78  84  88  91  94  96
-  // other:0   3   5   7   9  11  12  13  14  15  15  15  15
-  //
-  // SVG coords: viewBox 0 0 320 130, y=130 is 0%, y=0 is 100%
-  // Scale: 1% = 1.3px  =>  y = 130 - pct*1.3
-  //        x: wk 0=0, wk 12=320  => x = wk*(320/12)
-  function vy(pct){ return (130 - pct*1.3).toFixed(1); }
-  function vx(wk) { return (wk*(320/12)).toFixed(1); }
-
-  // velm path (through all 13 points)
-  const vPts = [
-    [0,0],[1,10],[2,22],[3,36],[4,48],[5,60],[6,70],[7,78],[8,84],[9,88],[10,91],[11,94],[12,96]
-  ];
-  // other path
-  const oPts = [
-    [0,0],[1,3],[2,5],[3,7],[4,9],[5,11],[6,12],[7,13],[8,14],[9,15],[10,15],[11,15],[12,15]
-  ];
-
-  function buildPath(pts){
-    let d = `M ${vx(pts[0][0])},${vy(pts[0][1])}`;
-    for(let i=1;i<pts.length;i++){
-      const prev=pts[i-1], cur=pts[i];
-      const cpx=(parseFloat(vx(prev[0]))+parseFloat(vx(cur[0])))/2;
-      d += ` C ${cpx},${vy(prev[1])} ${cpx},${vy(cur[1])} ${vx(cur[0])},${vy(cur[1])}`;
-    }
-    return d;
-  }
-  const pVelm = buildPath(vPts);
-  const pOther= buildPath(oPts);
-
-  // milestone labels: wk1 +10%, wk3 +36%, wk6 +70%, wk12 +96%
-  const milestones = [
-    {wk:1, pct:10, lbl:'+10%'},
-    {wk:3, pct:36, lbl:'+36%'},
-    {wk:6, pct:70, lbl:'+70%'},
-  ];
-
-  const mDots = milestones.map(m=>`
-    <circle cx="${vx(m.wk)}" cy="${vy(m.pct)}" r="3.5" fill="rgba(255,255,255,.55)" class="dot-e"/>
-    <text x="${vx(m.wk)}" y="${(parseFloat(vy(m.pct))-8).toFixed(1)}" font-size="8" fill="rgba(255,255,255,.6)" font-family="sans-serif" font-weight="700" text-anchor="middle" class="lbl-e">${m.lbl}</text>
-  `).join('');
-
+// ─── PRZYKŁADOWY TYDZIEŃ ──────────────────────────────────────
+// Stał tu wykres „+96% average improvement with velm vs no plan" — liczby wpisane
+// na sztywno, bez żadnego badania ani użytkowników, i to jako pierwsza rzecz, jaką
+// widzi nowy człowiek. Zamiast obietnicy pokazujemy, co apka NAPRAWDĘ robi: tydzień
+// planu i trening, który przechodzi na inny dzień po jednej wiadomości do trenera.
+// Podpisane jako przykład. Nie dokładaj tu wyników, których nie umiemy pokazać.
+const TYDZIEN_PRZYKLAD=[
+  {typ:'easy',km:6},{typ:'rest'},{typ:'tempo',km:8},{typ:'rest'},
+  {typ:'easy',km:5},{typ:'rest',bylo:true},{typ:'interval',km:9,przeszedl:true}
+];
+function buildWeek(){
+  const dni=c('wdays');
+  const slupki=TYDZIEN_PRZYKLAD.map((d,i)=>{
+    const wolne=d.typ==='rest';
+    const srodek=wolne
+      ?`<i class="tw-wolne${d.bylo?' po':''}"></i>`
+      :`<div class="tw-sl ${d.typ}${d.przeszedl?' idzie':''}" style="height:${d.km*10}px"><b>${d.km} km</b></div>`;
+    return`<div class="tw-d"><div class="tw-tor">${srodek}</div><span>${e(dni[i])}</span></div>`;
+  }).join('');
   return`<div class="chart-card"><div class="chart-card-inner">
   <div class="ch-top">
-    <span class="ch-logo">velm</span>
-    <div class="ch-ey">12-week performance gain</div>
-    <div class="ch-num"><span class="ch-num-val" id="ctr">0</span><sup>%</sup></div>
-    <div class="ch-sub">average improvement with velm vs no plan</div>
-    <div class="ch-badges">
-      <div class="ch-badge cb-g"><span class="cbd"></span>with velm</div>
-      <div class="ch-badge cb-b"><span class="cbd"></span>no plan</div>
-    </div>
+    <div class="ch-ey">${e(c('wxey'))}</div>
+    <div class="tw-t">${e(c('wxt'))}</div>
   </div>
-  <div class="ch-svg-w" style="padding-top:8px;overflow:visible">
-    <svg class="ch-svg" viewBox="0 0 320 130" xmlns="http://www.w3.org/2000/svg" style="height:130px;overflow:visible">
-      <defs>
-        <linearGradient id="gv" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="white" stop-opacity=".18"/>
-          <stop offset="100%" stop-color="white" stop-opacity="0"/>
-        </linearGradient>
-        <filter id="glow"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-      </defs>
-      <!-- % labels on y-axis -->
-      <text x="4" y="${parseFloat(vy(75))+3}" font-size="7.5" fill="rgba(255,255,255,.22)" font-family="sans-serif">75%</text>
-      <text x="4" y="${parseFloat(vy(50))+3}" font-size="7.5" fill="rgba(255,255,255,.22)" font-family="sans-serif">50%</text>
-      <text x="4" y="${parseFloat(vy(25))+3}" font-size="7.5" fill="rgba(255,255,255,.22)" font-family="sans-serif">25%</text>
-      <!-- grid horizontals -->
-      <line x1="22" y1="${vy(75)}" x2="320" y2="${vy(75)}" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
-      <line x1="22" y1="${vy(50)}" x2="320" y2="${vy(50)}" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
-      <line x1="22" y1="${vy(25)}" x2="320" y2="${vy(25)}" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
-      <!-- grid verticals at each milestone week -->
-      <line x1="${vx(3)}"  y1="0" x2="${vx(3)}"  y2="130" stroke="rgba(255,255,255,.04)" stroke-width="1" stroke-dasharray="3 3"/>
-      <line x1="${vx(6)}"  y1="0" x2="${vx(6)}"  y2="130" stroke="rgba(255,255,255,.04)" stroke-width="1" stroke-dasharray="3 3"/>
-      <line x1="${vx(9)}"  y1="0" x2="${vx(9)}"  y2="130" stroke="rgba(255,255,255,.04)" stroke-width="1" stroke-dasharray="3 3"/>
-      <line x1="${vx(12)}" y1="0" x2="${vx(12)}" y2="130" stroke="rgba(255,255,255,.04)" stroke-width="1" stroke-dasharray="3 3"/>
-      <!-- no plan fill + line -->
-      <path d="${pOther} L${vx(12)},130 L0,130 Z" fill="rgba(255,255,255,.04)"/>
-      <path d="${pOther}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.6" stroke-dasharray="5 4" class="p-other"/>
-      <!-- velm fill + line -->
-      <path d="${pVelm} L${vx(12)},130 L0,130 Z" fill="url(#gv)"/>
-      <path d="${pVelm}" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="p-velm" filter="url(#glow)"/>
-      <!-- start dot -->
-      <circle cx="0" cy="130" r="4" fill="rgba(255,255,255,.35)" class="dot-s"/>
-      <!-- milestone dots + labels -->
-      ${mDots}
-      <!-- week 12 end dots -->
-      <circle cx="${vx(12)}" cy="${vy(96)}" r="10" fill="rgba(255,255,255,.1)" class="dot-e"/>
-      <circle cx="${vx(12)}" cy="${vy(96)}" r="4.5" fill="white" class="dot-e"/>
-      <circle cx="${vx(12)}" cy="${vy(15)}" r="3.5" fill="rgba(255,255,255,.28)" class="dot-e"/>
-      <!-- final labels -->
-      <text x="${(parseFloat(vx(12))-5).toFixed(1)}" y="${(parseFloat(vy(96))-10).toFixed(1)}" font-size="9.5" fill="rgba(255,255,255,.85)" font-family="sans-serif" font-weight="800" text-anchor="end" class="lbl-e">+96%</text>
-      <text x="${(parseFloat(vx(12))-5).toFixed(1)}" y="${(parseFloat(vy(15))-7).toFixed(1)}"  font-size="8.5" fill="rgba(255,255,255,.32)" font-family="sans-serif" text-anchor="end" class="lbl-e">+15%</text>
-    </svg>
+  <div class="tw-czat">
+    <div class="tw-ja">${e(c('wxja'))}</div>
+    <div class="tw-on"><b>${e(c('wxkto'))}</b>${e(c('wxon'))}</div>
   </div>
-  <div class="ch-wks">
-    <span class="ch-wk">Wk 1</span><span class="ch-wk">Wk 3</span><span class="ch-wk">Wk 6</span><span class="ch-wk">Wk 9</span><span class="ch-wk">Wk 12</span>
-  </div>
-  <div class="ch-stats">
-    <div class="ch-stat"><div class="sv">+10%</div><div class="sl">Week 1</div></div>
-    <div class="ch-stat"><div class="sv">+36%</div><div class="sl">Week 3</div></div>
-    <div class="ch-stat"><div class="sv">+70%</div><div class="sl">Week 6</div></div>
-    <div class="ch-stat"><div class="sv">+96%</div><div class="sl">Week 12</div></div>
-  </div>
-  <div class="ch-leg">
-    <div class="ch-li"><div class="ch-ll ll-s"></div>with velm</div>
-    <div class="ch-li"><div class="ch-ll ll-d"></div>no structured plan</div>
-  </div>
+  <div class="tw-dni">${slupki}</div>
+  <div class="tw-leg">${['easy','tempo','interval'].map((k,i)=>`<span class="${k}">${e(c('wxleg')[i])}</span>`).join('')}</div>
 </div></div>`;
-}
-function startCounter(){
-  setTimeout(()=>{
-    const el=document.getElementById('ctr');
-    if(!el)return;
-    let v=0;const target=96;const dur=2200;const start=performance.now();
-    function tick(now){
-      const prog=Math.min((now-start)/dur,1);
-      const ease=1-Math.pow(1-prog,3);
-      v=Math.round(ease*target);
-      el.textContent='+'+v;
-      if(prog<1)requestAnimationFrame(tick);
-      else el.textContent='+96';
-    }
-    requestAnimationFrame(tick);
-  },600);
 }
 
 // ── LANG ──
