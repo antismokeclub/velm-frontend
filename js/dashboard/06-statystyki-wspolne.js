@@ -23,7 +23,10 @@
 
         function _parseAvgPace(s) {
             if (!s) return null;
-            const vals = s.split('-').map(p => {
+            // Trening bez zapisanego tempa daje tu liczbę (minuty na km z czasu i dystansu).
+            // `split` na liczbie wywalał cały ekran statystyk.
+            if (typeof s === 'number') return s > 0 && Number.isFinite(s) ? Math.round(s * 60) : null;
+            const vals = String(s).split('-').map(p => {
                 const c = p.trim().split('/')[0].trim();
                 const [m, sec] = c.split(':').map(Number);
                 return (isNaN(m) || isNaN(sec)) ? null : m * 60 + sec;
