@@ -488,7 +488,6 @@
                 // ani przy wygasłej sesji, gdzie agent niczego nie przeczytał.
                 addMessage('ai', data.reply || data.error || t('chat.replyerr'), data.meta,
                     { agent: data.agent || selectedAgent });
-                if (data.planZmieniony) _planZmienionyZCzatu();
 
                 if (data.planChanged) _planZmienionyWCzacie();
 
