@@ -56,7 +56,6 @@
 
                 if (viewName === 'settings') {
                     loadSettings();
-                    loadStravaStatus();
                     loadWatchStatus();
                     loadPolarStatus();
                 }

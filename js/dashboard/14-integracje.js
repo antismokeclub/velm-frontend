@@ -34,42 +34,6 @@
             ok.focus();
         }
 
-        // ── STRAVA ───────────────────────────────────────────────
-        async function loadStravaStatus() {
-            const userId = localStorage.getItem('velm_user_id');
-            const token = localStorage.getItem('velm_token');
-            if (!userId || !token) return;
-
-            try {
-                const res = await authFetch('/api/strava/status/' + userId, {
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                const data = await res.json();
-                const pill = document.getElementById('strava-pill');
-                const btn = document.getElementById('strava-btn');
-                const WIFI = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13a10 10 0 0 1 14 0"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 20 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
-                const WIFIOFF = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>';
-
-                // Kafelek Stravy widzi tylko ten, kto już ją podłączył, żeby mógł odłączyć.
-                // Umowa API Stravy zabrania używania jej danych w modelach AI, a u nas idą
-                // do trenera, więc nowych połączeń nie proponujemy.
-                const kafelek = document.getElementById('strava-card');
-                if (kafelek) kafelek.style.display = data.connected ? '' : 'none';
-                if (data.connected) {
-                    if (pill) pill.style.display = '';
-                    if (btn) { btn.className = 'cx-btn on'; btn.onclick = stravaDisconnect; btn.innerHTML = WIFIOFF + t('conn.disconnect'); }
-                } else {
-                    if (pill) pill.style.display = 'none';
-                    if (btn) { btn.className = 'cx-btn'; btn.onclick = stravaConnect; btn.innerHTML = WIFI + t('conn.connect'); }
-                }
-                _connStrava = !!data.connected;
-                _renderConnCount();
-            } catch (e) {
-                const cnt = document.getElementById('conn-active-count');
-                if (cnt) cnt.textContent = '—';
-            }
-        }
-
         // ── ZEGAREK (Health Connect / HealthKit) ──
         // W apce natywnej (Capacitor) most Health Connect czyta magazyn telefonu (Garmin/
         // Coros/Samsung/Apple) i wysyła do POST /api/health/sync. W PWA (przeglądarka) nie
@@ -212,9 +176,9 @@
         //
         // 1. `duration` to czas CAŁKOWITY, nie czas w ruchu. Wtyczka liczy go jako
         //    Duration.between(startTime, endTime) (HealthManager.kt:1134) i nie wystawia
-        //    do JS-a przerw z Health Connect. Strava podaje `moving_time`, więc te dwa
+        //    do JS-a przerw z Health Connect. Plik .fit podaje czas w ruchu, więc te dwa
         //    źródła NIE są porównywalne: bieg z postojami na światłach wyjdzie tu wolniejszy
-        //    niż ten sam bieg wzięty ze Stravy. Backend zapisuje to wprost w `pace_basis`,
+        //    niż ten sam bieg wzięty z pliku .fit. Backend zapisuje to wprost w `pace_basis`,
         //    żeby analityk nie porównywał nieporównywalnego.
         // 2. `totalDistance` wtyczka sumuje z WSZYSTKICH źródeł w oknie treningu — celowo
         //    zdjęła filtr dataOrigin (HealthManager.kt:1069). Jeśli telefon i zegarek pisały
@@ -428,16 +392,13 @@
             }
         }
 
-        // Stan połączeń trzymamy w dwóch flagach, bo licznik „N aktywnych" jest wspólny
-        // dla Stravy i zegarka — wcześniej ustawiała go wyłącznie Strava, więc podłączony
-        // zegarek pokazywał zero.
-        let _connStrava = false;
+        // Licznik „N aktywnych" jest wspólny dla zegarka i Polara.
         let _connWatch  = false;
 
         function _renderConnCount() {
             // Polar liczy się OSOBNO od zgody Health Connect — to dwa różne
             // połączenia i zawodnik może mieć jedno bez drugiego.
-            const n = (_connStrava ? 1 : 0) + (_connWatch ? 1 : 0) + (_connPolar ? 1 : 0);
+            const n = (_connWatch ? 1 : 0) + (_connPolar ? 1 : 0);
             const cnt  = document.getElementById('conn-active-count');
             const cdot = document.getElementById('conn-active-dot');
             if (cnt)  cnt.textContent = tp('conn.active', n);
@@ -470,43 +431,10 @@
             localStorage.setItem('velm_watch_connected', _connWatch ? '1' : '0');
             _renderWatchStatus();
         }
-        async function stravaConnect() {
-            const userId = localStorage.getItem('velm_user_id');
-            const token = localStorage.getItem('velm_token');
-            if (!userId || !token) return;
-            try {
-                const res = await authFetch('/api/strava/connect/' + userId, {
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                const data = await res.json();
-                if (!res.ok || !data.redirectUrl) {
-                    alert(apiErr(data, 'int.strava.err'));
-                    return;
-                }
-                window.location.href = data.redirectUrl;
-            } catch (e) {
-                alert(t('err.noserver'));
-            }
-        }
-
-        async function stravaDisconnect() {
-            if (!confirm(t('int.strava.disconnect'))) return;
-            const userId = localStorage.getItem('velm_user_id');
-            const token = localStorage.getItem('velm_token');
-            try {
-                await authFetch('/api/strava/disconnect/' + userId, {
-                    method: 'DELETE',
-                    headers: { 'Authorization': 'Bearer ' + token }
-                });
-                loadStravaStatus();
-            } catch (e) {
-                alert(t('com.error') + ': ' + e.message);
-            }
-        }
 
         // ── POLAR ACCESSLINK ─────────────────────────────────────
         //
-        // Jedyna marka poza Stravą z WŁASNYM logowaniem. Powód jest jeden:
+        // Jedyna marka z WŁASNYM logowaniem. Powód jest jeden:
         // Polar oddaje przez swoje API Nightly Recharge, czyli pomiar HRV
         // z nocy — 35% wagi w liczeniu gotowości. Health Connect tego nie
         // przenosi. Dla marek, które nie dokładają nic ponad telefon

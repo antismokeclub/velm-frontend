@@ -1,8 +1,8 @@
 # Wnioski o dostęp do API — Garmin, Whoop, Coros (+ Apple/Samsung natywnie)
 
-Prosta instrukcja krok po kroku. Rejestracja i złożenie wniosku nic nie kosztują, ale uwaga: program Garmina jest przeznaczony do użytku biznesowego i dostęp do części metryk może wiązać się z opłatami licencyjnymi lub wymogami dotyczącymi liczby urządzeń — ostateczne warunki poznasz po kontakcie z Garminem. Wniosek wymaga Twojego konta i akceptacji przez firmę, dlatego składamy go teraz, a apka w międzyczasie działa na Stravie i imporcie .fit.
+Prosta instrukcja krok po kroku. Rejestracja i złożenie wniosku nic nie kosztują, ale uwaga: program Garmina jest przeznaczony do użytku biznesowego i dostęp do części metryk może wiązać się z opłatami licencyjnymi lub wymogami dotyczącymi liczby urządzeń — ostateczne warunki poznasz po kontakcie z Garminem. Wniosek wymaga Twojego konta i akceptacji przez firmę, dlatego składamy go teraz, a apka w międzyczasie działa na Health Connect, Polarze i imporcie .fit.
 
-Po akceptacji wracamy do kodu i robimy przycisk „Połącz z Garminem / Whoop” działający dla użytkownika tak samo prosto, jak dziś „Połącz ze Stravą”.
+Po akceptacji wracamy do kodu i robimy przycisk „Połącz z Garminem / Whoop” działający dla użytkownika tak samo prosto, jak dziś „Połącz z Polarem”.
 
 ---
 
@@ -88,7 +88,7 @@ Większość już stoi — warstwa z `velm-backend/lib/` (wrzesień 2026) była 
   Nadal ani razu nie uruchomiony na prawdziwym telefonie; to wciąż pierwszy test do zrobienia.
 - **intervals.icu** — przestaje być konieczny jako przekaźnik Garmina. Zostawić kod, nie rozwijać.
 - **Agregator (Terra, ok. 399 USD/mies.)** — niepotrzebny, dopóki Starter wystarcza.
-- **Strava** — punkt 5.3 jej regulaminu (zakaz użycia danych w AI) nadal nierozstrzygnięty.
+- **Strava** — usunięta z velm 25.12.2026. Regulamin jej API zabrania używania danych w modelach AI.
 
 ### Stare kroki wniosku (formularz wygląda dziś inaczej — traktować jako ściągę z opisem aplikacji)
 
@@ -103,7 +103,7 @@ Większość już stoi — warstwa z `velm-backend/lib/` (wrzesień 2026) była 
    - **Use case:** Health & Fitness / Training optimization
    - **Ilość użytkowników:** wpisz szczerze (np. „pre-launch, expected <1000 in first year”)
 5. Wyślij i czekaj na maila. Garmin nie podaje terminu rozpatrzenia. (Dawne „2 dni robocze" z FAQ okazało się nieaktualnym szablonem — nie planować pod tę liczbę.)
-6. Po otrzymaniu akceptacji dostaniesz Consumer Key + Secret. **Nie wklejaj ich nigdzie do kodu** — wrzucimy je jako zmienne środowiskowe na Railway (tak jak Strava).
+6. Po otrzymaniu akceptacji dostaniesz Consumer Key + Secret. **Nie wklejaj ich nigdzie do kodu** — wrzucimy je jako zmienne środowiskowe na Railway (tak jak klucze Polara).
 
 ## WHOOP (Developer Platform)
 
@@ -114,7 +114,7 @@ Co dostaniemy: recovery score, strain, sen, HRV.
 3. W panelu utwórz aplikację (**Create App**):
    - **App name:** velm
    - **Redirect URI:** `https://velm-backend-production.up.railway.app/api/whoop/callback`
-     (endpoint zrobimy w kodzie — analogicznie do Strava callback)
+     (endpoint zrobimy w kodzie — analogicznie do Polara)
    - **Scopes (uprawnienia):** zaznacz `read:recovery`, `read:sleep`, `read:workout`, `read:profile` oraz **`offline`** — bez `offline` Whoop nie wyda refresh tokena, access token wygaśnie i automatyczna synchronizacja przestanie działać.
    - **Opis (po angielsku):** ten sam co dla Garmina powyżej.
 4. Whoop często daje klucze **od razu** (sandbox/limitowany dostęp), a o wyższy limit użytkowników wnioskuje się później — czyli może pójść szybciej niż Garmin.
@@ -130,7 +130,7 @@ Co dostaniemy: treningi (bieg, tempo, tętno, przewyższenia) prosto z zegarków
    - **Website:** https://velm-frontend.vercel.app
    - **Redirect URI:** `https://velm-backend-production.up.railway.app/api/coros/callback`
    - **Opis (po angielsku):** ten sam co dla Garmina powyżej.
-3. COROS rozpatruje wnioski mailowo — czasem dopytują o szczegóły produktu. Po akceptacji dostaniesz Client ID + Secret (OAuth, schemat jak Strava).
+3. COROS rozpatruje wnioski mailowo — czasem dopytują o szczegóły produktu. Po akceptacji dostaniesz Client ID + Secret (OAuth, schemat jak Polar).
 4. Kluczy **nie wklejaj do kodu** — dodamy na Railway.
 
 ## APPLE HEALTH i SAMSUNG HEALTH — tylko natywnie (osobny etap)
