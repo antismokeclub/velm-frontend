@@ -319,6 +319,7 @@ function _wizSteps() {
                 u.time_distance = w.dist;
                 if (w.dist === 'other') u.time_custom_dist = parseInt(w.customDist) || null;
                 u.time_race_date = w.raceDate; u.dist_goal_date = w.raceDate; u.time_race_target = w.raceDate;
+                u.distance_race_target = null;   // data z rejestracji, nieaktualna po zmianie celu
                 const p = (w.timeGoal || '').split(':').map(Number).filter(n => !isNaN(n));
                 if (p.length === 2) { u.time_target_hours = 0; u.time_target_mins = p[0]; u.time_target_secs = p[1]; }
                 else if (p.length === 3) { u.time_target_hours = p[0]; u.time_target_mins = p[1]; u.time_target_secs = p[2]; }
@@ -327,7 +328,11 @@ function _wizSteps() {
                 u.endurance_dist = w.dist;
                 if (w.dist === 'other') u.customDist = parseInt(w.customDist) || null;
                 u.dist_has_race = w.hasRace;
-                if (w.hasRace && w.raceDate) { u.dist_goal_date = w.raceDate; u.time_race_target = w.raceDate; }
+                // „Nie mam zawodów" czyści starą datę. Inaczej narada planowałaby
+                // pod start, którego zawodnik właśnie się wyrzekł.
+                const start = (w.hasRace && w.raceDate) ? w.raceDate : null;
+                u.dist_goal_date = start; u.time_race_target = start; u.time_race_date = start;
+                u.distance_race_target = null;
                 _wizApplyPb(u, w, 'distance');
             } else if (w.goalId === 'health') {
                 u.health_focus = w.healthFocus;

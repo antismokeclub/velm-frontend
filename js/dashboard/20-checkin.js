@@ -15,7 +15,7 @@
             faza planu mówi o TYGODNIU zawodów, a nas interesuje konkretny dzień. */
         function _ciIsRaceDay() {
             const onb = window._settingsOnb || window._userOnb || {};
-            const raw = onb.time_race_date || onb.time_race_target || onb.dist_goal_date;
+            const raw = dataStartu(onb);
             if (!raw) return false;
             return String(raw).slice(0, 10) === todayStr();
         }
