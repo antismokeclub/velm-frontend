@@ -37,8 +37,10 @@ aspireflow/                — frontend repo (this one)
 ```
 
 ### Logo
-- Shape source: `ikony/znak.svg`. Pages use `<symbol id="velm-znak">` (in `dashboard.html` and `index.html`), always black or white, never tinted.
-- Full logo (mark + "velm") on both sign-in screens; the app header keeps the "velm" wordmark alone.
+- One logo, never two side by side: in the full logo the mark IS the letter "v" (mark + "elm"). Do not put the mark next to a written "velm".
+- Sources: `ikony/logo.svg` (full logo) and `ikony/znak.svg` (mark alone: icons, launch screen, Coach intro, envelope seal). Always black or white, never tinted.
+- In pages: `<svg class="velm-logo"><use href="#velm-logo"/></svg>`, height = `font-size`. Symbols `velm-logo` and `velm-znak` sit at the top of `<body>` in `dashboard.html` and `index.html`.
+- Emails use `ikony/logo-mail.png`.
 - `icon-*.png` = purpose "any" (rounded). `ikony/maskable-*` = full bleed for Android. `ikony/start-*` = iPhone launch screens, one per screen size: a new iPhone size needs a new file and a `<link>` in both pages.
 - New static folder = add it to `builds` in `vercel.json` and `DIRS` in `scripts/build-dist.js`.
 

@@ -801,7 +801,7 @@ const velmFinale = (() => {
       '<div id="fin-env-act">' +
         '<div id="env-scene"><div class="dshadow"></div><div id="env">' +
           '<div id="flap"></div><div class="env-back"></div>' +
-          '<div id="letter"><div class="lh">velm</div></div>' +
+          '<div id="letter"><div class="lh"><svg class="velm-logo" aria-hidden="true"><use href="#velm-logo"/></svg></div></div>' +
           '<div class="env-front"></div><div id="seal-ring"></div><div id="seal"><svg class="velm-znak" aria-hidden="true"><use href="#velm-znak"/></svg></div>' +
           '<div id="stamp"><i style="background:#5B8DB8"></i><i style="background:#6B8F71"></i><i style="background:#C9924E"></i><i style="background:#111111"></i></div>' +
           '<div id="addr"><div class="a1">' + FT.to + '</div><div class="a2">' + FT.staffName + '</div></div>' +
