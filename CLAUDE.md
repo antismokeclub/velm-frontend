@@ -37,7 +37,7 @@ aspireflow/                — frontend repo (this one)
 ```
 
 ### Logo
-- One logo, never two side by side: in the full logo the mark IS the letter "v" (mark + "elm"). Do not put the mark next to a written "velm".
+- One logo, never two side by side: in the full logo the mark IS the letter "v" (mark + "elm"). The letters are drawn for this mark (same cut angle), they are not a font. Do not put the mark next to a written "velm".
 - Sources: `ikony/logo.svg` (full logo) and `ikony/znak.svg` (mark alone: icons, launch screen, Coach intro, envelope seal). Always black or white, never tinted.
 - In pages: `<svg class="velm-logo"><use href="#velm-logo"/></svg>`, height = `font-size`. Symbols `velm-logo` and `velm-znak` sit at the top of `<body>` in `dashboard.html` and `index.html`.
 - Emails use `ikony/logo-mail.png`.
