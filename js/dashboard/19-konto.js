@@ -15,7 +15,7 @@
 
         // Stempel buildu â€” dowĂłd na urzÄ…dzeniu, ĹĽe dziaĹ‚a Ĺ›wieĹĽy kod (trzymaÄ‡
         // w zgodzie z CACHE_VERSION w sw.js; bump przy kaĹĽdym deployu frontendu)
-        const VELM_BUILD = 'v116';
+        const VELM_BUILD = 'v117';
         console.log('velm build', VELM_BUILD, navigator.userAgent);
 
         async function hardReloadApp() {
@@ -122,7 +122,7 @@
                 err.textContent = '';
                 if (!p1.value || p1.value.length < 8) { err.textContent = t('acc.reset.min'); return; }
                 if (p1.value !== p2.value) { err.textContent = t('int.pwd.mismatch'); return; }
-                btn.disabled = true; btn.textContent = 'â€¦';
+                btn.disabled = true; btn.textContent = '…';
                 try {
                     const res = await fetch(`${API_BASE}/api/password-reset/verify`, {
                         method: 'POST', headers: {'Content-Type':'application/json'},
@@ -137,6 +137,7 @@
                     }
                     // WyczyĹ›Ä‡ lokalnÄ… sesjÄ™ i wyrzuÄ‡ na index z toastem
                     localStorage.removeItem('velm_token');
+                    localStorage.removeItem('velm_refresh_token');
                     localStorage.removeItem('velm_user_id');
                     localStorage.removeItem('velm_user_name');
                     modal.remove();
@@ -360,7 +361,8 @@
             const overlay = document.getElementById('login-overlay');
             if (!currentUserId) {
                 if (overlay) overlay.classList.remove('hidden');
-                setTimeout(() => document.getElementById('login-email')?.focus(), 100);
+                // Otwarte okno resetu leży NAD logowaniem — nie zabieraj mu kursora.
+                if (!resetToken) setTimeout(() => document.getElementById('login-email')?.focus(), 100);
             } else if (overlay) {
                 overlay.classList.add('hidden');   // idempotentne — markup już to ma
             }
@@ -390,6 +392,9 @@
             // Widok domowy i tak jest aktywny z markupu (`class="view active"`),
             // więc przesunięcie nie powoduje pustego ekranu.
             ensureFreshToken().then(() => {
+                // Wylogowany z linkiem resetu hasła: nie ma czyich danych ładować,
+                // a narada i check-in otworzyłyby się na ekranie logowania.
+                if (!currentUserId) return;
                 switchView('home');
                 loadUserMemory();
                 loadUserProfile();

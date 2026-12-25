@@ -11,11 +11,17 @@
 
 
         // --- Auth Check ---
+        // Link „zresetuj hasło" z maila prowadzi na dashboard.html?reset_token=…
+        // i otwiera go z definicji ktoś WYLOGOWANY. Strażnik odsyłał go na
+        // index.html razem z tokenem, więc okno nowego hasła nigdy się nie
+        // pokazywało. Z tokenem zostajemy tutaj: 19-konto.js otwiera okno resetu,
+        // a pod nim czeka zwykły ekran logowania.
+        const _linkResetuHasla = new URLSearchParams(window.location.search).has('reset_token');
         if (!localStorage.getItem('velm_token')) {
             // Clear user_id too to prevent redirect loop with index.html
             localStorage.removeItem('velm_user_id');
             localStorage.removeItem('velm_user_name');
-            window.location.href = 'index.html';
+            if (!_linkResetuHasla) window.location.href = 'index.html';
         }
 
         // --- XSS Sanitization ---
