@@ -571,21 +571,14 @@
             _sendCheckinData();
         }
 
-        function sendMorningCheckinToAI() {
+        function saveMorningCheckin() {
             const userId = localStorage.getItem('velm_user_id');
             if (!userId) return;
             const sleepIdx = [...document.querySelectorAll('#checkin-overlay .sleep-card')].findIndex(c => c.classList.contains('selected'));
-            const sleep    = sleepIdx >= 0 ? sleepIdx + 1 : '?';
-            const energy   = document.getElementById('energySlider')?.value ?? '?';
             const readinessEl = document.querySelector('#step-morning-4 .readiness-btn.selected');
-            const readiness   = readinessEl?.textContent?.trim() ?? '?';
-            const hoursStr = (sleepH > 0 || sleepM > 0) ? `${sleepH}h${sleepM > 0 ? ' ' + sleepM + 'min' : ''}` : '?';
-            const recoveryStr = muscleRecovery || '?';
-            const msg = `CHECK-IN PORANNY: sen=${sleep}/5, godziny_snu=${hoursStr}, energia=${energy}/10, regeneracja_miesni=${recoveryStr}, gotowosc=${readiness}`;
-            authFetch(`${API_BASE}/api/chat`, {
-                method:'POST', headers: authHeaders(),
-                body: JSON.stringify({ userId, message: msg, agent: 'analityk' })
-            }).catch(() => {});
+            // Check-in idzie TYLKO do /api/checkin. Kopia do czatu zjadała darmową wiadomość,
+            // zakładała co rano nową rozmowę z Analitykiem i płaciła za odpowiedź, której
+            // nikt nie widział. Sztab czyta te dane z bazy.
 
             // Zapisz strukturalnie do health_metrics
             const sleepVal = sleepIdx >= 0 ? sleepIdx + 1 : null;
@@ -669,15 +662,18 @@
             // błąd sieci szedł w pustą funkcję, a 401 w ogóle nie jest odrzuceniem
             // (fetch rozwiązuje się z res.ok === false), więc wygasły token oznaczał
             // cichą utratę danych. apiFetch odświeża token i RZUCA, gdy się nie uda.
-            await apiFetch('/api/workout', {
+            const zapis = await apiFetch('/api/workout', {
                 method: 'POST',
                 body: { userId, workout: workoutPayload }
             });
+            // Omdlenie albo ból w klatce wpisane w uwagach: ostrzeżenie od razu, nie w czacie.
+            if (zapis?.bezpieczenstwo) alert(zapis.bezpieczenstwo);
             // Analityka wołamy DOPIERO gdy trening jest w bazie. Odwrotna kolejność
             // (jak było) przy nieudanym zapisie zostawiała wiadomość w czacie bez
             // treningu, a powtórzony check-in dokładał jej duplikat. Błąd samej
             // wiadomości nie może już cofać zapisanego treningu — ale nie chowamy go.
-            apiFetch('/api/chat', {
+            // Bez Premium nie wysyłamy: komentarz kosztowałby jedną z kilku darmowych wiadomości.
+            if (currentUserPremium) apiFetch('/api/chat', {
                 method: 'POST',
                 body: { userId, message: msg, agent: 'analityk' }
             }).catch(err => console.error('checkin: wiadomość do analityka nie poszła —', err?.message || err));
@@ -1002,7 +998,7 @@
             const today = todayStr();
             if (currentMode === 'morning') {
                 localStorage.setItem('velm_checkin_morning_done', today);
-                sendMorningCheckinToAI(); // saves to /api/chat + /api/checkin internally
+                saveMorningCheckin();
             } else {
                 const userId = localStorage.getItem('velm_user_id');
                 // Flagę stawiamy OPTYMISTYCZNIE (żeby UI od razu zareagował), ale gdy
