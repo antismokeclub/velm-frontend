@@ -68,6 +68,11 @@
                     (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
                 if (apka) document.documentElement.classList.add('ekran-startowy');
             } catch (e) { /* bez ekranu startowego, apka działa dalej */ }
+            // Gdy skrypt się nie wczyta (słaba sieć), nikt nie zdejmie czarnego ekranu. Po 8 s zdejmuje się sam.
+            setTimeout(function () {
+                document.documentElement.classList.remove('ekran-startowy');
+                if (document.body) document.body.classList.add('loaded');
+            }, 8000);
         })();
     </script>
     <!-- Use same fonts and styles as onboarding for consistency -->

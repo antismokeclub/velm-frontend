@@ -48,6 +48,11 @@
               // Zalogowany zaraz przejdzie do dashboard.html, więc nie pokazujemy mu kremowego mignięcia.
               if (apka && localStorage.getItem('velm_user_id')) document.documentElement.classList.add('ekran-startowy');
           } catch (e) { /* bez ekranu startowego, apka działa dalej */ }
+          // Gdy skrypt się nie wczyta (słaba sieć), nikt nie zdejmie czarnego ekranu. Po 8 s zdejmuje się sam.
+          setTimeout(function () {
+              document.documentElement.classList.remove('ekran-startowy');
+              if (document.body) document.body.classList.add('loaded');
+          }, 8000);
       })();
   </script>
   <script>
