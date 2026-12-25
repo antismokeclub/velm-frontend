@@ -247,6 +247,14 @@
             });
         }
 
+        // Trener zmienił plan w rozmowie. calendarPlan to wspólna pamięć Domu i Kalendarza:
+        // bez wyczyszczenia oba pokazywały stary plan aż do ponownego otwarcia apki.
+        function _planZmienionyZCzatu() {
+            calendarPlan = null;
+            if (typeof loadTodayCard === 'function') loadTodayCard();
+            if (typeof loadPlanChanges === 'function') loadPlanChanges();
+        }
+
         async function _czytajStrumien(response, { loadingId, text }) {
             const reader = response.body.getReader();
             const dekoder = new TextDecoder('utf-8');
@@ -281,6 +289,7 @@
                     trialLeft = dane.trialMessagesLeft;
                     if (dane.meta && dane.meta.loaded) ostatnieMeta = dane.meta;
                     if (dane.agent) agentOdp = dane.agent;
+                    if (dane.planZmieniony) _planZmienionyZCzatu();
                 } else if (typ === 'error') {
                     zakonczone = true;
                     kodBledu = (dane && dane.code) || null;
@@ -479,6 +488,7 @@
                 // ani przy wygasłej sesji, gdzie agent niczego nie przeczytał.
                 addMessage('ai', data.reply || data.error || t('chat.replyerr'), data.meta,
                     { agent: data.agent || selectedAgent });
+                if (data.planZmieniony) _planZmienionyZCzatu();
 
                 // Zaktualizuj licznik trialu (null = premium, bez limitu)
                 if (data.trialMessagesLeft !== null && data.trialMessagesLeft !== undefined) {
