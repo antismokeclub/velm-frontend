@@ -234,8 +234,12 @@
             return toDateStr(new Date());
         }
 
+        // Doba zawodnika zaczyna się o 4 rano. Kto zajrzał do apki pół godziny po północy,
+        // dostawał pytanie, ile spał, zanim poszedł spać.
+        const _juzRano = () => new Date().getHours() >= 4;
+
         function checkAndRedirectCheckin() {
-            if (!currentUserId) return;
+            if (!currentUserId || !_juzRano()) return;
             // Konto bez aktualnego regulaminu najpierw widzi ekran zgód. Bez zgody zdrowotnej
             // poranny check-in nie wyskakuje sam: zapytamy, gdy zawodnik sam w niego kliknie.
             if (_zgody && !_zgody.regulamin) return;
@@ -253,21 +257,16 @@
             const box = document.getElementById('home-checkin'), label = document.getElementById('home-checkin-label');
             if (!box || !label) return;
             const today = todayStr();
-            const rano = localStorage.getItem('velm_checkin_morning_done') !== today;
-            const trening = window._todayTyp && window._todayTyp !== 'rest' && new Date().getHours() >= 7
+            const rano = _juzRano() && localStorage.getItem('velm_checkin_morning_done') !== today;
+            const trening = window._todayTyp && window._todayTyp !== 'rest' && _juzRano()
                 && localStorage.getItem('velm_checkin_post_done') !== today;
             box.style.display = rano || trening ? 'block' : 'none';
             label.textContent = t(rano ? 'home.fillin.morning' : 'home.fillin');
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Check if came from onboarding
+            // `?userId=` z adresu już nie ustawia konta: link z cudzym id psuł sesję zalogowanego.
             const urlParams = new URLSearchParams(window.location.search);
-            const newUser = urlParams.get('userId');
-            if (newUser) {
-                currentUserId = newUser;
-                localStorage.setItem('velm_user_id', newUser);
-            }
 
             // Strava OAuth callback
             const stravaResult = urlParams.get('strava');
@@ -393,7 +392,8 @@
 
             // Initial Rolling Counters
             const tickers = document.querySelectorAll('.ticker');
-            tickers.forEach(t => initPremiumCounter(t));
+            // „—" znaczy brak danych. Licznik robił z tego „0", czyli gotowość zerową, każdemu nowemu.
+            tickers.forEach(t => { if (t.textContent.trim() !== '—') initPremiumCounter(t); });
 
             // Dane ładujemy DOPIERO po upewnieniu się, że access token jest świeży.
             // Wcześniej wszystkie żądania startowe leciały równolegle ze starym

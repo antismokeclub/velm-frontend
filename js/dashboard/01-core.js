@@ -26,6 +26,20 @@
             if (!_linkZMaila) window.location.href = 'index.html';
         }
 
+        // Telefon pamięta zrobione check-iny, strefy tętna i blokadę narady, ale nie pamiętał CZYJE.
+        // Druga osoba na tym samym telefonie nie mogła wpisać treningu, bo „dziś już zrobione".
+        (() => {
+            try {
+                const id = localStorage.getItem('velm_user_id'), poprzedni = localStorage.getItem('velm_konto');
+                if (!id) return;
+                if (poprzedni && poprzedni !== id) {
+                    const zostaw = ['velm_token', 'velm_refresh_token', 'velm_user_id', 'velm_user_name', 'velm_lang', 'velm_debug', 'velm_narada_seen_week'];
+                    Object.keys(localStorage).filter(k => k.startsWith('velm_') && !zostaw.includes(k)).forEach(k => localStorage.removeItem(k));
+                }
+                localStorage.setItem('velm_konto', id);
+            } catch (e) { /* tryb prywatny bez pamięci */ }
+        })();
+
         // --- XSS Sanitization ---
         function sanitizeHTML(str) {
             if (!str) return '';
