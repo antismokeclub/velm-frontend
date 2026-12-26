@@ -84,6 +84,8 @@ cd velm-backend && node server.js
   `00-jednostki.js` and read typed numbers through `doKm()`. Never write "km" by hand in a view.
 - Lab order: Discipline, why, forecast, readiness, load. Discipline is computed only by the backend (`lib/dyscyplina.js`);
   Home strip, Lab card and the after-save bubble all take their sentence from `_dysZdanie()` in `07-laboratorium.js`.
+  Effort and sleep ratings never change it, so honesty is free. "Nie licz tego dnia" (`_dysNieLicz()`) must keep working without Premium,
+  and a user with no coach messages left must not be sent to the paywalled chat from this card.
 - Home, Coach and Lab use the `.n-*` classes at the end of `css/dashboard.css`: white card, radius 20,
   54px black button with radius 14, Outfit for numbers and titles, Inter for text.
 - `js/dashboard/*` are **classic scripts, loaded in numbered order, sharing one
