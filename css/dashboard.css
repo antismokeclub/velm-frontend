@@ -3148,6 +3148,10 @@
         .n-gra h3 { margin:0 0 12px; }
         .n-lab .n-gra p { margin:0; font-size:14px; line-height:1.45; color:#4A4640; }
         .n-gra button, .n-lista button { min-height:32px; padding:4px 0; border:0; background:transparent; font:inherit; font-size:14px; font-weight:700; color:#1A1A1A; text-decoration:underline; text-underline-offset:3px; }
+        .n-lab .n-podlista { margin:6px 0 16px; }
+        .n-guziki { display:flex; flex-wrap:wrap; gap:0 18px; }
+        .n-lista button { min-height:44px; }
+        .n-lista button:disabled { opacity:.45; }
         .n-gra-dwa { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
         .n-gra-dwa div { padding:12px 14px; border-radius:12px; background:#fff; }
         .n-gra-dwa span { display:block; font-size:13px; line-height:1.3; color:#6B6B6B; }

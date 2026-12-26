@@ -242,10 +242,10 @@
             if (z.co === 'opuszczony') return t('dys.p.opuszczony').replace('{t}', _dysTrening(z));
             if (z.co === 'luka') return tp('dys.luka', z.dni) + '.';
             if (z.co === 'wolne') return t('dys.p.wolne');
-            if (z.co === 'zlamane_wolne') return t('dys.p.zlamane');
+            if (z.co === 'zlamane_wolne') return t(z.ciagiem ? 'dys.p.ciagiem' : 'dys.p.zlamane');
             if (z.co === 'dodatkowy') return _dysTrening(z) + ': ' + t('dys.s.dodatkowy') + '.';
-            if (z.co === 'sen') return t(z.pkt >= 0 && z.godziny >= (d.senKomplet || 7.5) - 0.5 ? 'dys.p.sen.plus' : 'dys.p.sen.minus').replace('{h}', senTxt(z.godziny));
-            const zle = { za_mocno: 'dys.p.mocno', za_szybko: 'dys.p.mocno', za_dlugo: 'dys.p.dlugo', za_krotko: 'dys.p.krotko', lzej: 'dys.p.lzej', za_wolno: 'dys.p.lzej' }[z.uwaga];
+            if (z.co === 'checkin') return t('dys.p.checkin');
+            const zle = { za_szybko: 'dys.p.szybko', za_dlugo: 'dys.p.dlugo', za_krotko: 'dys.p.krotko', lzej: 'dys.p.lzej' }[z.uwaga];
             return z.pkt < 0 && zle ? t(zle) : t('dys.p.zrobione').replace('{t}', _dysTrening(z));
         }
 
@@ -254,9 +254,12 @@
         /** Co dziś da się zyskać i stracić. Nigdy nie namawia do biegania w zły dzień. */
         function _dysGra(d) {
             const g = d.dzis || {}, zdanie = s => `<div class="n-gra"><p>${s}</p></div>`;
+            // Kto nie ma już wiadomości do trenera, nie może dostać rady, która kończy się ekranem płatności.
+            const czat = currentUserPremium || currentTrialMessagesLeft > 0;
+            const wyjscie = czat ? `${t('dys.przeloz.d')} <button type="button" onclick="_dysPrzeloz()">${t('dys.przeloz')}</button>` : d.bezLiczenia?.zostalo > 0 ? t('dys.przeloz.bez') : '';
             if (g.stan === 'trening') return `<div class="n-gra"><h3>${t('dys.gra')}: ${_dysTrening(g)}</h3>
                 <div class="n-gra-dwa"><div><span>${t('dys.zrobisz')}</span><b class="plus">${g.zrobisz}</b></div><div><span>${t('dys.odpuscisz')}</span><b class="minus">${g.odpuscisz}</b></div></div>
-                <p>${t('dys.przeloz.d')} <button type="button" onclick="_dysPrzeloz()">${t('dys.przeloz')}</button></p></div>`;
+                ${wyjscie ? `<p>${wyjscie}</p>` : ''}</div>`;
             if (g.stan === 'wolne') return zdanie(t('dys.g.wolne'));
             if (g.stan === 'lzej') return zdanie(t('dys.g.lzej'));
             if (g.stan === 'przerwa') return zdanie(t('dys.g.przerwa'));
@@ -309,19 +312,31 @@
                 ${_dysWykres(d.historia)}${_dysGra(d)}</section>`;
         }
 
-        const _DYS_STATUS = { opuszczony: 'dys.s.opuszczony', przelozony: 'dys.s.przelozony', odrobiony: 'dys.s.odrobiony', ochrona: 'dys.s.ochrona', odpuszczony: 'dys.s.odpuszczony', dodatkowy: 'dys.s.dodatkowy', zlamane_wolne: 'dys.s.zlamane', wolne: 'dys.s.wolne' };
-        /** Jeden dzień = jeden wiersz: trening (albo wolne), pod nim ocena i sen, z prawej punkty z całego dnia. */
-        function _dysWiersz(data, zd) {
-            const z = zd.find(x => x.co !== 'sen'), sen = zd.find(x => x.co === 'sen'), pkt = zd.reduce((s, x) => s + x.pkt, 0), senOpis = sen ? t('rd.sleep').replace('{h}', senTxt(sen.godziny)).replace(/ /g, '\u00a0') : '';
-            const uw = z && { za_mocno: 'mocno', za_szybko: 'szybko', za_dlugo: 'dlugo', za_krotko: 'krotko', lzej: 'lzej', za_wolno: 'wolno', bol: 'bol' }[z.uwaga];
-            const co = !z ? senOpis : z.co === 'wolne' ? t('wtype.rest') : z.co === 'luka' ? tp('dys.luka', z.dni) : _dysTrening(z);
-            const doKompletu = sen ? (window._lab?.dyscyplina?.senKomplet || 7.5) - sen.godziny : 0;
-            const st = !z ? t(doKompletu <= 0 ? 'dys.s.senok' : doKompletu <= 0.5 ? 'lab.r.ok' : 'lab.r.short') : z.co === 'luka' ? '' : _DYS_STATUS[z.co] ? t(_DYS_STATUS[z.co])
+        const _DYS_STATUS = { opuszczony: 'dys.s.opuszczony', przelozony: 'dys.s.przelozony', odrobiony: 'dys.s.odrobiony', ochrona: 'dys.s.ochrona', odpuszczony: 'dys.s.odpuszczony', nieliczony: 'dys.s.nieliczony', dodatkowy: 'dys.s.dodatkowy', zlamane_wolne: 'dys.s.zlamane', wolne: 'dys.s.wolne' };
+        /** Jeden dzień = jeden wiersz: trening (albo wolne), pod nim ocena, z prawej punkty z całego dnia. */
+        function _dysWiersz(data, zd, zostalo) {
+            const z = zd.find(x => x.co !== 'checkin'), pkt = zd.reduce((s, x) => s + x.pkt, 0);
+            const uw = z && { za_szybko: 'szybko', za_dlugo: 'dlugo', za_krotko: 'krotko', lzej: 'lzej', bol: 'bol' }[z.uwaga];
+            const co = !z ? t('dys.checkin') : z.co === 'wolne' ? t('wtype.rest') : z.dni ? tp('dys.luka', z.dni) : _dysTrening(z);
+            const st = !z ? t('dys.s.zrobione') : z.co === 'luka' ? '' : z.ciagiem ? t('dys.s.ciagiem') : _DYS_STATUS[z.co] ? t(_DYS_STATUS[z.co])
                 : uw ? t('dys.s.' + uw) : z.odrobione ? t('dys.s.odrobione') : t(z.bezPlanu || z.uwaga === 'zawody' ? 'dys.s.zrobione' : 'dys.s.zplanem');
             // Przy samej górze dobry dzień nie dodaje już całego punktu. Zero wyglądałoby jak nagana.
-            const dobrze = z ? ['trening', 'wolne'].includes(z.co) && !uw : doKompletu <= 0.5;
-            const dopisz = z?.co === 'opuszczony' ? `<button type="button" onclick="_dysDopisz('${data}')">${t('dys.dopisz')}</button>` : '';
-            return `<li><span class="n-dz">${_capFirst(_i18nDate(dzienLokalny(data), { weekday: 'short' }))}</span><span class="n-co"><b>${co}</b><small>${[st, z && senOpis].filter(Boolean).join(' · ')}</small>${dopisz}</span>${pkt ? `<em class="${_kolorZmiany(pkt)}">${_znak(pkt)}</em>` : dobrze ? `<em class="plus" aria-label="0">✓</em>` : '<em>0</em>'}</li>`;
+            const dobrze = !z || (['trening', 'wolne'].includes(z.co) && !uw), guzik = (f, k) => `<button type="button" onclick="${f}">${t(k)}</button>`;
+            const guziki = z?.co === 'nieliczony' ? guzik(`_dysNieLicz('${data}',true,this)`, 'dys.cofnij')
+                : (z?.co === 'opuszczony' ? guzik(`_dysDopisz('${data}')`, 'dys.dopisz') : '') + (['opuszczony', 'luka'].includes(z?.co) && zostalo > 0 ? guzik(`_dysNieLicz('${data}',false,this)`, 'dys.nielicz') : '');
+            return `<li><span class="n-dz">${_capFirst(_i18nDate(dzienLokalny(data), { weekday: 'short' }))}</span><span class="n-co"><b>${co}</b>${st ? `<small>${st}</small>` : ''}${guziki ? `<span class="n-guziki">${guziki}</span>` : ''}</span>${pkt ? `<em class="${_kolorZmiany(pkt)}">${_znak(pkt)}</em>` : dobrze ? `<em class="plus" aria-label="0">✓</em>` : '<em>0</em>'}</li>`;
+        }
+        /** Choroba albo coś ważnego: dzień wypada z rachunku. Bez pytania o powód i bez Premium. */
+        async function _dysNieLicz(data, cofnij, guzik) {
+            if (guzik) guzik.disabled = true;
+            try {
+                await apiFetch('/api/dyscyplina/' + currentUserId + '/nie-licz', { method: 'POST', body: { data, cofnij } });
+                await loadHomeForma(true);
+            } catch (e) {
+                console.error('nie licz:', e?.message || e);
+                showVelmToast(t('dys.nielicz.blad'), true);
+                if (guzik) guzik.disabled = false;
+            }
         }
         function _dysDopisz(data) {
             const p = window._lab?.dyscyplina?.dziennik?.find(x => x.data === data && x.dzien)?.dzien;
@@ -331,15 +346,16 @@
         /** Rozkład drogi do 100 i dziennik. Suma braków zawsze daje dokładnie 100 minus wynik. */
         function _dysSkad(d) {
             if (!d || d.wynik == null || d.stan === 'start') return '';
-            const KOL = { opuszczone: '#A4513F', za_mocno: '#C4A35A', niepelne: '#D9BE86', sen: '#7B98B0', start: '#D8D2C4' }, br = d.braki || [];
+            const KOL = { opuszczone: '#A4513F', za_mocno: '#C4A35A', niepelne: '#D9BE86', start: '#D8D2C4' }, br = d.braki || [];
             const pasek = `<div class="n-pasek" role="img" aria-label="${d.wynik}/100"><i style="width:${d.wynik}%;background:#1A1A1A"></i>${br.map(b => `<i style="width:${b.pkt}%;background:${KOL[b.kat]}"></i>`).join('')}</div>`;
-            const rzedy = br.map(b => `<li><i style="background:${KOL[b.kat]}"></i><span class="n-co"><b>${t('dys.k.' + b.kat)}</b><small>${t('dys.k.' + b.kat + '.d').replace('{h}', senTxt(d.senKomplet || 7.5))}</small></span><em>−${b.pkt}</em></li>`).join('');
+            const rzedy = br.map(b => `<li><i style="background:${KOL[b.kat]}"></i><span class="n-co"><b>${t('dys.k.' + b.kat)}</b><small>${t('dys.k.' + b.kat + '.d')}</small></span><em>−${b.pkt}</em></li>`).join('');
             const dz = {}; (d.dziennik || []).forEach(z => (dz[z.data] = dz[z.data] || []).push(z));
-            const wiersze = Object.entries(dz).map(([data, zd]) => _dysWiersz(data, zd));
+            const bez = d.bezLiczenia || { zostalo: 0, limit: 5 }, ile = k => t(k).replace('{m}', bez.limit).replace('{n}', bez.zostalo);
+            const wiersze = Object.entries(dz).map(([data, zd]) => _dysWiersz(data, zd, bez.zostalo)), oWyjsciu = (d.dziennik || []).some(z => ['opuszczony', 'luka', 'nieliczony'].includes(z.co));
             return `<section class="lab-card n-karta n-lab"><h2>${t('dys.skad').replace('{n}', d.wynik)}</h2>${pasek}
                 ${br.length ? `<ul class="n-lista n-braki">${rzedy}</ul>` : `<p class="n-szary">${t('dys.pelne')}</p>`}
-                ${wiersze.length ? `<h3>${t('dys.tydzien')}</h3><ul class="n-lista">${wiersze.join('')}</ul>` : ''}
-                <details class="n-reszta"><summary>${t('dys.jak')}</summary><p class="n-szary">${t('dys.jak.d').replace('{h}', senTxt(d.senKomplet || 7.5))}</p></details></section>`;
+                ${wiersze.length ? `<h3>${t('dys.tydzien')}</h3><ul class="n-lista">${wiersze.join('')}</ul>${oWyjsciu ? `<p class="n-szary n-podlista">${ile('dys.nielicz.ile')}</p>` : ''}` : ''}
+                <details class="n-reszta"><summary>${t('dys.jak')}</summary><p class="n-szary">${ile('dys.jak.d')}</p></details></section>`;
         }
 
         /** Pasek na Domu: pierwsza rzecz, którą widać po otwarciu apki. */
@@ -357,7 +373,7 @@
             if (przed == null || d?.wynik == null) return;
             document.getElementById('dys-skok')?.remove();
             // Zdanie o tym, co właśnie zapisano, nie o wczorajszej stracie, która dalej jest w powodach.
-            const dzis = (d.dziennik || []).filter(x => x.data === todayStr()), nowe = dzis.find(x => x.co !== 'sen') || dzis[0];
+            const dzis = (d.dziennik || []).filter(x => x.data === todayStr()), nowe = dzis.find(x => x.co !== 'checkin') || dzis[0];
             const roz = d.wynik - przed, el = document.createElement('button'), opis = nowe && (zDzis || !roz) ? _dysZdanie({ ...d, braki: [] }, nowe) : roz > 0 ? t('dys.p.dopisane') : _dysPowod(d);
             el.type = 'button'; el.id = 'dys-skok'; el.className = 'n-skok'; el.setAttribute('aria-live', 'polite');
             el.innerHTML = `<b>${przed}</b><span class="n-co"><strong>${t('dys.title')} ${roz ? `<em class="${_kolorZmiany(roz)}">${_znak(roz)}</em>` : ''}</strong><small>${opis}</small></span>`;
