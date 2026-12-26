@@ -255,11 +255,77 @@
             try { loadTodayCard(); loadPlanChanges(); } catch (e) { console.error('plan po czacie:', e?.message || e); }
         }
 
+        // ── KARTA „ZMIENIĆ PLAN?" ─────────────────────────────────────────────
+        //
+        // Trener proponuje, zawodnik decyduje. Zmianę zapisuje serwer z podpisanego żetonu,
+        // więc karta nie może wysłać innego planu niż ten, który pokazuje.
+        const _KLUCZ_KARTY = 'velm_propozycja';
+        function _dzienKarty(iso) {
+            if (iso === todayStr()) return t('kp.today');
+            return _capFirst(_i18nDate(dzienLokalny(iso), { weekday: 'long' }));
+        }
+        const _treningKarty = x => (!x.typ || x.typ === 'rest' ? t('kp.off') : dystTxt(x.km) + (['tempo', 'interval', 'long'].includes(x.typ) ? ', ' + TYPE_LABEL(x.typ).toLowerCase() : ''));
+
+        function pokazKartePlanu(k, konwId, cofnijZ) {
+            const box = document.getElementById('coach-messages');
+            if (!box || !k?.dni?.length || !k.zeton) return;
+            box.querySelectorAll('.n-zmiana').forEach(e => e.remove());      // liczy się tylko ostatnia propozycja
+            const zapis = { k, konwId: konwId || null, uid: currentUserId, agent: selectedAgent, tytul: document.getElementById('conv-drawer-toggle')?.title || null };
+            if (!cofnijZ) try { localStorage.setItem(_KLUCZ_KARTY, JSON.stringify(zapis)); } catch (e) {}
+            const el = document.createElement('section');
+            el.className = 'n-zmiana n-karta';
+            const wynik = (tekst, cofnij) => {
+                // „Cofnij" ma przeżyć wyjście z ekranu: plan ogląda się w Kalendarzu, a wraca tu, gdy coś nie gra.
+                try { cofnij ? localStorage.setItem(_KLUCZ_KARTY, JSON.stringify({ ...zapis, cofnij })) : localStorage.removeItem(_KLUCZ_KARTY); } catch (e) {}
+                el.className = 'n-zmiana n-wynik';
+                el.innerHTML = `<strong role="status">${sanitizeHTML(tekst)}</strong>`;
+                if (!cofnij) return;
+                const b = document.createElement('button');
+                b.type = 'button'; b.textContent = t('kp.undo');
+                b.onclick = () => wyslij(cofnij, b, () => { wynik(t('kp.undone')); });
+                el.appendChild(b);
+            };
+            const wyslij = async (zeton, przycisk, dalej) => {
+                przycisk.disabled = true;
+                try {
+                    const r = await apiFetch(`/api/plan/${currentUserId}/zmiana`, { method: 'POST', body: { zeton } });
+                    _planZmienionyWCzacie();
+                    dalej(r);
+                } catch (e) {
+                    // 409: plan zmienił się po drodze albo dzień już minął. Zdanie z powodem pisze serwer.
+                    if (e?.status === 409 || e?.status === 400) return wynik(tekstJedn(apiCode(e.data) || e.data?.error || t('kp.err')));
+                    przycisk.disabled = false; showVelmToast(t('com.error'), true);
+                }
+            };
+            el.innerHTML = `<h2>${t('kp.title')}</h2>${k.dni.map(d => `<div class="n-zmiana-w"><b>${sanitizeHTML(_dzienKarty(d.data))}</b><s>${sanitizeHTML(_treningKarty(d.przed))}</s><i aria-hidden="true">→</i><strong>${sanitizeHTML(_treningKarty(d.po))}</strong></div>`).join('')}
+                <div class="n-zmiana-suma"><span>${t('kp.total')}</span><span>${k.kmPrzed === k.kmPo ? '' : dystTxt(k.kmPrzed) + ' → '}${dystTxt(k.kmPo)}</span></div>
+                <button type="button" class="n-glowny">${t('kp.yes')}</button><button type="button" class="n-drugi">${t('kp.no')}</button>`;
+            const [tak, nie] = el.querySelectorAll('button');
+            tak.onclick = () => wyslij(k.zeton, tak, r => wynik(t('kp.done'), r?.cofnij));
+            nie.onclick = () => wynik(t('kp.kept'));
+            if (cofnijZ) wynik(t('kp.done'), cofnijZ);
+            box.appendChild(el);
+            scrollToBottom(true);
+        }
+        // Karta wraca pod swoją rozmowę (po odświeżeniu apki i po wyjściu do Kalendarza),
+        // dopóki dotyczy dzisiejszego dnia albo przyszłych.
+        function _zapisanaKarta() {
+            try {
+                const z = JSON.parse(localStorage.getItem(_KLUCZ_KARTY) || 'null');
+                return z && z.konwId && z.uid === currentUserId && z.k.dni.every(d => d.data >= todayStr()) ? z : null;
+            } catch (e) { return null; }
+        }
+        function kartaPlanuDoPowrotu(agent) { const z = _zapisanaKarta(); return z && z.agent === agent ? z : null; }
+        function przywrocKartePlanu(konwId) {
+            const z = _zapisanaKarta();
+            if (z && z.konwId === konwId) pokazKartePlanu(z.k, konwId, z.cofnij);
+        }
+
         async function _czytajStrumien(response, { loadingId, text }) {
             const reader = response.body.getReader();
             const dekoder = new TextDecoder('utf-8');
             let ogon = '', tresc = '', bubble = null, zakonczone = false;
-            let ostatnieMeta = null, konwId = null, trialLeft, agentOdp = selectedAgent, kodBledu = null;
+            let kartaPlanu = null, ostatnieMeta = null, konwId = null, trialLeft, agentOdp = selectedAgent, kodBledu = null;
 
             // Cisza dłuższa niż 6 s znaczy zwykle, że pośrednik buforuje całą
             // odpowiedź. Nie ponawiamy żądania (to podwójny koszt modelu za
@@ -277,12 +343,12 @@
                 } else if (typ === 'delta') {
                     if (!bubble) { removeMessage(loadingId); bubble = _strumienBubble(agentOdp); }
                     tresc += dane.t || '';
-                    if (bubble._ak) bubble._ak.textContent = tresc;
+                    if (bubble._ak) bubble._ak.textContent = tekstJedn(tresc);
                     _przewinWTrakcie();
                 } else if (typ === 'replace') {
                     if (!bubble) { removeMessage(loadingId); bubble = _strumienBubble(agentOdp); }
                     tresc = dane.t || '';
-                    if (bubble._ak) bubble._ak.textContent = tresc;
+                    if (bubble._ak) bubble._ak.textContent = tekstJedn(tresc);
                 } else if (typ === 'done') {
                     zakonczone = true;
                     konwId = dane.conversationId;
@@ -290,6 +356,7 @@
                     if (dane.meta && dane.meta.loaded) ostatnieMeta = dane.meta;
                     if (dane.agent) agentOdp = dane.agent;
                     if (dane.planChanged) _planZmienionyWCzacie();
+                    kartaPlanu = dane.propozycja || null;
                 } else if (typ === 'error') {
                     zakonczone = true;
                     kodBledu = (dane && dane.code) || null;
@@ -333,6 +400,7 @@
             // plus wykaz „co sprawdziłem" pod odpowiedzią.
             bubble.classList.remove('msg-pisze');
             bubble.innerHTML = _formatAgentText(tresc) + _wykazHtml(ostatnieMeta);
+            if (kartaPlanu) pokazKartePlanu(kartaPlanu, konwId);
 
             if (trialLeft !== null && trialLeft !== undefined) {
                 currentTrialMessagesLeft = trialLeft;
@@ -438,7 +506,8 @@
                         // Strumień prosimy JAWNIE. Bramki 402/403/401 zostają po
                         // stronie serwera PRZED otwarciem strumienia, więc dalej
                         // wracają prawdziwym kodem HTTP i obsługa niżej jest ta sama.
-                        stream: _strumienDostepny()
+                        stream: _strumienDostepny(),
+                        potwierdzanie: true   // umiemy pokazać kartę „Zmienić plan?"
                     })
                 });
 
@@ -498,6 +567,7 @@
                     { agent: data.agent || selectedAgent });
 
                 if (data.planChanged) _planZmienionyWCzacie();
+                if (data.propozycja) pokazKartePlanu(data.propozycja, data.conversationId);
 
                 // Zaktualizuj licznik trialu (null = premium, bez limitu)
                 if (data.trialMessagesLeft !== null && data.trialMessagesLeft !== undefined) {
@@ -560,7 +630,7 @@
         ];
 
         function _formatAgentText(text) {
-            const bezpieczny = sanitizeHTML(String(text || '').trim());
+            const bezpieczny = sanitizeHTML(tekstJedn(String(text || '').trim()));
             if (!bezpieczny) return '';
 
             // Akapity: pusta linia albo pojedyncze złamanie od modelu. Gdy model nie

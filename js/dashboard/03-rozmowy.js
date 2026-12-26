@@ -402,7 +402,7 @@
             if (container) {
                 container.classList.add('conv-switching');
                 container.classList.remove('conv-ready');
-                container.querySelectorAll('.msg, .chat-history-separator, .chat-day-sep, .msg-who, .typing-bubble-status').forEach(n => n.remove());
+                container.querySelectorAll('.msg, .chat-history-separator, .n-zmiana, .chat-day-sep, .msg-who, .typing-bubble-status').forEach(n => n.remove());
                 resetChatGroups();
                 // Karta notatek sztabu chowa się razem z intro — należy do
                 // pustego ekranu, nie do wczytanej rozmowy.
@@ -430,6 +430,7 @@
                     container.classList.remove('bulk-loading', 'conv-switching');
                     requestAnimationFrame(() => container.classList.add('conv-ready'));
                 }
+                przywrocKartePlanu(convId);
                 scrollToBottom(true);
                 if (!('ontouchstart' in window)) {
                     const input = document.getElementById('chat-input');
@@ -447,7 +448,7 @@
             _closeConvDrawer();
             const container = document.getElementById('coach-messages');
             if (container) {
-                container.querySelectorAll('.msg, .chat-history-separator, .chat-day-sep, .msg-who, .typing-bubble-status').forEach(n => n.remove());
+                container.querySelectorAll('.msg, .chat-history-separator, .n-zmiana, .chat-day-sep, .msg-who, .typing-bubble-status').forEach(n => n.remove());
                 resetChatGroups();
                 const intro = document.getElementById('coach-intro');
                 const quick = document.getElementById('coach-quick-suggestions');
@@ -461,7 +462,9 @@
         }
 
         async function switchAgentConversation(agent) {
-            startNewConversation();
+            // Z kartą „Zmienić plan?" albo świeżym „Cofnij" wracamy do tej samej rozmowy.
+            const karta = kartaPlanuDoPowrotu(agent);
+            if (karta) await selectConversation(karta.konwId, karta.tytul); else startNewConversation();
             loadConversationsForAgent(agent); // cache w tle dla szuflady
         }
 

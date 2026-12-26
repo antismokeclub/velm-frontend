@@ -2008,7 +2008,7 @@
             align-self: flex-end;
             background: #1A1A1A;
             color: white;
-            border-radius: 20px 20px 6px 20px;
+            border-radius: 16px;
             margin-left: auto;
             border: none;
             padding: 13px 17px;
@@ -2021,7 +2021,7 @@
             background: #FFFFFF;
             color: #1A1A1A;
             border: 1px solid rgba(235,235,235,0.5);
-            border-radius: 20px 20px 20px 6px;
+            border-radius: 16px;
             padding: 13px 17px;
             font-size: 15px;
             line-height: 1.6;
@@ -2069,9 +2069,9 @@
         #chat-input {
             flex: 1;
             background: #FFFFFF;
-            border: 1.5px solid #EBEBEB;
-            border-radius: 22px;
-            padding: 14px 18px;
+            border: 1.5px solid #D8D2C4;
+            border-radius: 14px;
+            padding: 12px 16px;
             font-family: 'Inter', sans-serif;
             /* 16px to nie decyzja estetyczna: przy mniejszym foncie iOS Safari
                sam przybliża stronę przy wejściu w pole i już jej nie oddala. */
@@ -2096,7 +2096,7 @@
         @supports not (color: color-mix(in srgb, red 50%, blue)) {
             #chat-input:focus { box-shadow: 0 0 0 3px rgba(0,0,0,0.06); }
         }
-        #chat-input::placeholder { color: #C4C4C4; }
+        #chat-input::placeholder { color: #6B6B6B; }
         #conv-drawer-agent-label {
             font-size: 12px; font-weight: 500; letter-spacing: -0.005em;
             color: #6B6B6B;
@@ -2269,7 +2269,7 @@
             align-self: flex-start;
             background: #FFFFFF;
             border: 1px solid #EBEBEB;
-            border-radius: 20px 20px 20px 6px;
+            border-radius: 16px;
             padding: 12px 16px;
             max-width: 82%;
             animation: msgSlideInLeft 220ms cubic-bezier(0.34,1.56,0.64,1) both;
@@ -3087,3 +3087,48 @@
         .n-form input[type=range] { accent-color:#1A1A1A; height:32px; margin:0; }
         .n-form-dwa { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
         .n-form p.zg-blad { margin:0; }
+
+        /* Trener: karta zmiany planu */
+        .n-zmiana { margin:4px 0 8px; padding:18px 20px 12px; display:flex; flex-direction:column; align-self:stretch; flex-shrink:0; }
+        .n-zmiana h2 { margin:0 0 8px; font-family:'Outfit',sans-serif; font-weight:800; font-size:19px; color:#1A1A1A; }
+        .n-zmiana-w { display:grid; grid-template-columns:minmax(74px,auto) 1fr 18px 1fr; align-items:center; column-gap:8px; min-height:48px; border-top:1px solid #EFEBE4; font-size:15px; line-height:1.3; color:#1A1A1A; }
+        .n-zmiana-w b { font-weight:600; }
+        .n-zmiana-w s { color:#6B6B6B; }
+        .n-zmiana-w i { font-style:normal; color:#6B6B6B; }
+        .n-zmiana-w strong { font-weight:700; }
+        .n-zmiana-suma { display:flex; justify-content:space-between; gap:12px; border-top:1px solid #EFEBE4; padding-top:12px; margin-bottom:12px; font-size:14px; color:#6B6B6B; }
+        .n-zmiana .n-drugi { color:#1A1A1A; margin-top:4px; }
+        .n-wynik { flex-direction:row; align-items:center; justify-content:space-between; gap:12px; background:#E9F0EA; border-radius:20px; padding:16px 20px; }
+        .n-wynik strong { font-size:15px; line-height:1.4; color:#2F4A35; }
+        .n-wynik button { flex-shrink:0; height:44px; border:0; border-radius:14px; background:#fff; color:#1A1A1A; font:600 14px 'Inter',sans-serif; padding:0 16px; cursor:pointer; }
+
+        #coach-head-actions #conv-drawer-toggle { width:auto; padding:0 12px; color:#1A1A1A; font:600 14px 'Inter',sans-serif; }
+
+        /* Laboratorium */
+        #lab-content { padding:16px 16px 0; display:flex; flex-direction:column; gap:12px; }
+        .n-lab h2, .n-staty-glowa h2 { margin:0; font-family:'Outfit',sans-serif; font-weight:800; font-size:19px; letter-spacing:-0.01em; color:#1A1A1A; }
+        .n-lab p { margin:8px 0 0; }
+        .n-lab-czas { margin-top:10px; font-family:'Outfit',sans-serif; font-weight:900; font-size:56px; line-height:1; letter-spacing:-0.03em; color:#1A1A1A; font-variant-numeric:tabular-nums; }
+        .n-lab-czas.n-mniejszy { font-size:38px; }
+        .n-roznica.n-szara { color:#6B6B6B; }
+        .n-os { display:flex; justify-content:space-between; font-size:12px; color:#6B6B6B; margin-top:2px; }
+        .n-lab-glowa { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+        .n-lab-glowa b { font-family:'Outfit',sans-serif; font-weight:900; font-size:40px; line-height:1; }
+        .n-lab-glowa em, .n-rzad em { font-style:normal; font-size:14px; font-weight:600; color:#4A6B50; text-align:right; }
+        .n-lab em.uwaga { color:#8A6A1F; }
+        .n-lab em.alarm { color:#A4513F; }
+        .n-rzedy { margin-top:12px; }
+        .n-karta .n-rzad { width:100%; min-height:48px; border:0; border-top:1px solid #EFEBE4; background:transparent; padding:8px 0; display:grid; grid-template-columns:96px auto 1fr 10px; align-items:center; gap:10px; text-align:left; font-size:15px; color:#1A1A1A; }
+        .n-rzad b { font-weight:700; white-space:nowrap; }
+        .n-rzad i { font-style:normal; font-size:18px; color:#6B6B6B; }
+        .n-slupki { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; align-items:end; margin-top:14px; }
+        .n-slupki div { display:flex; flex-direction:column; align-items:center; gap:6px; }
+        .n-slupki b { font-family:'Outfit',sans-serif; font-weight:800; font-size:16px; }
+        .n-slupki i { width:100%; border-radius:8px; background:#D8D2C4; }
+        .n-slupki i.teraz { background:#1A1A1A; }
+        .n-slupki span { font-size:12px; color:#6B6B6B; text-align:center; line-height:1.3; }
+        .n-forma { margin-top:14px; text-align:center; }
+        .n-forma-kafle { margin-top:16px; }
+        .n-kafelki small { display:block; font-size:12px; color:#6B6B6B; margin-top:2px; }
+        .n-staty-glowa { padding:28px 16px 0; display:flex; flex-direction:column; gap:12px; }
+        #stats-toggle-wrap button { min-height:44px; font-size:14px !important; }

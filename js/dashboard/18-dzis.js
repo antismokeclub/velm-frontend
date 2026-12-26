@@ -245,6 +245,8 @@
             return z.length ? z.slice(0, 3).join(' ') : t('rd.energy');
         }
 
+        async function porannyCheckin() { if (maZgodeZdrowie() || await poprosOZgodeZdrowie('zg.po.checkin')) openCheckin('morning'); }
+
         function _radaDnia(score) {
             const typ = window._todayTyp, mocny = typ === 'tempo' || typ === 'interval';
             if (!typ || typ === 'rest') return t(score >= 45 ? 'rd.rest.hi' : 'rd.rest.lo');
@@ -267,7 +269,7 @@
                 } else if (_juzRano() && localStorage.getItem('velm_checkin_morning_done') !== todayStr()) {
                     // Bez dzisiejszego check-inu stara liczba udawałaby dzisiejszą.
                     el.innerHTML = `<div class="n-pytanie"><strong>${t('rd.none')}</strong><span>${t('rd.none.d')}</span><button type="button" class="n-drugi obrys">${t('home.checkin.start')}</button></div>`;
-                    el.querySelector('button').onclick = async () => { if (maZgodeZdrowie() || await poprosOZgodeZdrowie('zg.po.checkin')) openCheckin('morning'); };
+                    el.querySelector('button').onclick = porannyCheckin;
                     el.hidden = false;
                 } else { el.hidden = true; el.innerHTML = ''; }
             }
