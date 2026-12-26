@@ -263,6 +263,8 @@
         function _rysujForme(d) {
             const el = document.getElementById('home-ready'), r = d?.readiness;
             _dysPasekDomu(d?.dyscyplina);
+            _pushPytanie(d?.dyscyplina);
+            if (_pushWtyczka()) _pushZaplanuj(d?.dyscyplina).catch(e => console.error('powiadomienia:', e?.message || e));
             if (el) {
                 const swieze = r && r.date === todayStr();
                 if (swieze) {

@@ -609,6 +609,7 @@
                     const el = document.getElementById(id); if(el) el.value = '';
                 });
                 showSettingsMsg('settings-pwd-msg', t('int.pwd.changed'));
+                synchronizujPowiadomienia(true);          // zmiana hasła odpięła wszystkie telefony, ten zostaje
             } catch(e) {
                 showSettingsMsg('settings-pwd-msg', e.message, true);
             }
@@ -631,6 +632,7 @@
                 if (data.refreshToken) localStorage.setItem('velm_refresh_token', data.refreshToken);
                 ['settings-new-email','settings-email-pwd'].forEach(id => { const el = document.getElementById(id); if(el) el.value = ''; });
                 showSettingsMsg('settings-email-msg', 'Email zmieniony');
+                synchronizujPowiadomienia(true);
                 loadSettings();
             } catch(e) {
                 showSettingsMsg('settings-email-msg', e.message, true);

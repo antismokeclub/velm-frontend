@@ -61,6 +61,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <li><strong>Health data, only with your separate consent:</strong> sleep (hours and quality), energy, readiness, heart rate, heart rate variability (HRV), soreness (where and since when), recovery, pain and injuries. Section 4 covers these in detail.</li>
     <li><strong>AI conversations:</strong> your chat with the Coach, Analyst, Physio and Psychologist, your weekly plans, evening reports and the notes the agents keep about your training (for example "runs better in the morning" or "left knee after long runs").</li>
     <li><strong>Consents:</strong> which version of the terms you accepted and when, and when you gave or withdrew consent to health data. We need this to prove that we act on your decision.</li>
+    <li><strong>Notifications (optional):</strong> the hour you choose and the address your browser assigns so that we can reach your phone. In the Android app from Google Play your phone schedules reminders itself and we receive nothing.</li>
     <li><strong>Survey (optional):</strong> how you heard about velm, whether you pay for other apps, what you would pay, and what you feel is missing.</li>
     <li><strong>Payments:</strong> handled by Stripe. We store only your Stripe customer and subscription identifiers, the subscription status and its expiry date. <strong>Your card number never reaches us.</strong></li>
     <li><strong>Technical data:</strong> your IP address is used on the server only to limit the number of requests (protection against abuse) and is not written to our database. Our hosting providers keep their own technical logs under their own terms.</li>
@@ -84,6 +85,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <tr><td>Importing data from Health Connect, Polar and <code>.fit</code> files.</td><td>Consent — Art. 6(1)(a), and for health data Art. 9(2)(a).</td></tr>
     <tr><td>Transactional email: address verification, password reset.</td><td>Performance of a contract — Art. 6(1)(b).</td></tr>
     <tr><td>Payments and subscription management.</td><td>Performance of a contract — Art. 6(1)(b).</td></tr>
+    <tr><td>Training reminders as notifications on your phone.</td><td>Consent — Art. 6(1)(a). You give it by turning reminders on and can withdraw it at any time in Settings → Notifications.</td></tr>
     <tr><td>Security: request limits, sessions, detecting abuse.</td><td>Our legitimate interest in keeping the service secure — Art. 6(1)(f).</td></tr>
     <tr><td>The survey: understanding, in aggregate, who velm is for and how to price it.</td><td>Consent — Art. 6(1)(a). Answers are never used to target ads.</td></tr>
     <tr><td>Responding to your requests about your data, keeping a record of consents, complaints, and other legal duties.</td><td>Legal obligation — Art. 6(1)(c).</td></tr>
@@ -124,6 +126,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <li><strong>Resend</strong> (USA) — transactional email.</li>
     <li><strong>Stripe</strong> — subscription payments. For the payment itself Stripe acts as an independent controller under its own privacy policy.</li>
     <li><strong>Polar</strong> — only if you connect it, and data flows one way: from Polar to velm.</li>
+    <li><strong>Google, Apple, Mozilla or Microsoft</strong> — only if you turn on notifications: the maker of your browser delivers them to your phone. The content (today's workout and your Discipline score) is encrypted, so they cannot read it. We never put health data in notifications.</li>
     <li><strong>Google Play</strong> — if you install velm from Google Play, Google processes data about the installation and app crashes as an independent controller, under its own privacy policy.</li>
   </ul>
   <p><strong>Nobody else sees your data.</strong> velm has no public profiles, no community and no sharing between users. Your workouts, health data and conversations are visible only to you.</p>
@@ -140,6 +143,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <li><strong>Short-term agent notes</strong> (for example "knee hurt this week"): stop being used after 7 to 90 days, depending on the topic. More important observations stay until the account is deleted.</li>
     <li><strong>Raw payloads from external sources</strong> (a file or server response exactly as it arrived) <strong>and the watch sync log:</strong> at most 12 months from the moment they were fetched. A weekly cleanup removes anything older.</li>
     <li><strong>Session tokens:</strong> access token 1 hour, refresh token 30 days. We keep the identifiers of used refresh tokens for up to 30 days to detect a stolen session.</li>
+    <li><strong>Notification address:</strong> until you turn notifications off, log out or remove the app from your phone.</li>
     <li><strong>Survey answers:</strong> for as long as your account exists.</li>
   </ul>
   <p><strong>Deleting your account</strong> (Settings → Account → Delete account) immediately and irreversibly removes everything listed above from our live database. We keep no separate long-term archives of user data; any short-lived copies our hosting provider holds as part of normal database operation are overwritten in its ordinary rotation. Stripe keeps records of payments already made, as payment regulations require it to.</p>
@@ -208,6 +212,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <li><strong>Dane o zdrowiu, tylko za Twoją osobną zgodą:</strong> sen (długość i jakość), energia, gotowość, tętno, zmienność rytmu serca (HRV), obolałość (gdzie i od kiedy), regeneracja, ból i kontuzje. Szczegóły w punkcie 4.</li>
     <li><strong>Rozmowy z agentami AI:</strong> czat z Trenerem, Analitykiem, Fizjo i Psychologiem, plany tygodniowe, wieczorne raporty oraz notatki, które agenci prowadzą o Twoim treningu (np. „lepiej biega rano" albo „lewe kolano po długim wybieganiu").</li>
     <li><strong>Zgody:</strong> którą wersję regulaminu masz zaakceptowaną i od kiedy oraz daty wyrażenia i wycofania zgody na dane o zdrowiu. Potrzebujemy tego, żeby wykazać, że działamy zgodnie z Twoją decyzją.</li>
+    <li><strong>Powiadomienia (opcjonalnie):</strong> wybrana godzina oraz adres, który nadaje przeglądarka, żebyśmy mogli wysłać powiadomienie na Twój telefon. W aplikacji na Androida z Google Play przypomnienia planuje sam telefon i nic do nas nie trafia.</li>
     <li><strong>Ankieta (opcjonalnie):</strong> skąd wiesz o velm, czy płacisz za inne aplikacje, ile byłbyś skłonny zapłacić i czego Ci brakuje.</li>
     <li><strong>Płatności:</strong> obsługuje je Stripe. My zapisujemy tylko identyfikator klienta i subskrypcji w Stripe, jej status i datę wygaśnięcia. <strong>Numer karty nigdy do nas nie trafia.</strong></li>
     <li><strong>Dane techniczne:</strong> adres IP służy na serwerze wyłącznie do ograniczania liczby żądań (ochrona przed nadużyciami) i nie jest zapisywany w naszej bazie. Nasi dostawcy hostingu prowadzą własne dzienniki techniczne na swoich warunkach.</li>
@@ -231,6 +236,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <tr><td>Import danych z Health Connect, Polara i plików <code>.fit</code>.</td><td>Zgoda — art. 6 ust. 1 lit. a, a przy danych zdrowotnych art. 9 ust. 2 lit. a.</td></tr>
     <tr><td>E-maile transakcyjne: weryfikacja adresu, reset hasła.</td><td>Wykonanie umowy — art. 6 ust. 1 lit. b.</td></tr>
     <tr><td>Płatności i obsługa subskrypcji.</td><td>Wykonanie umowy — art. 6 ust. 1 lit. b.</td></tr>
+    <tr><td>Przypomnienia o treningu jako powiadomienia na telefonie.</td><td>Zgoda — art. 6 ust. 1 lit. a. Wyrażasz ją, włączając przypomnienia, i możesz ją wycofać w każdej chwili w Ustawienia → Powiadomienia.</td></tr>
     <tr><td>Bezpieczeństwo: limity żądań, sesje, wykrywanie nadużyć.</td><td>Nasz prawnie uzasadniony interes w utrzymaniu bezpiecznej usługi — art. 6 ust. 1 lit. f.</td></tr>
     <tr><td>Ankieta: zbiorcze zrozumienie, dla kogo jest velm i jak go wycenić.</td><td>Zgoda — art. 6 ust. 1 lit. a. Odpowiedzi nigdy nie służą do kierowania reklam.</td></tr>
     <tr><td>Odpowiadanie na Twoje wnioski dotyczące danych, ewidencja zgód, reklamacje i inne obowiązki prawne.</td><td>Obowiązek prawny — art. 6 ust. 1 lit. c.</td></tr>
@@ -271,6 +277,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <li><strong>Resend</strong> (USA) — e-maile transakcyjne.</li>
     <li><strong>Stripe</strong> — płatności subskrypcyjne. W zakresie samej płatności Stripe jest niezależnym administratorem i działa według własnej polityki prywatności.</li>
     <li><strong>Polar</strong> — tylko jeśli go połączysz; dane płyną w jedną stronę: z Polara do velm.</li>
+    <li><strong>Google, Apple, Mozilla albo Microsoft</strong> — tylko jeśli włączysz powiadomienia: dostarcza je na telefon producent Twojej przeglądarki. Treść (dzisiejszy trening i wynik Dyscypliny) jest zaszyfrowana, więc nie może jej przeczytać. W powiadomieniach nigdy nie ma danych o zdrowiu.</li>
     <li><strong>Google Play</strong> — jeśli instalujesz velm ze sklepu Google Play, Google przetwarza dane o instalacji i awariach aplikacji jako niezależny administrator, według własnej polityki prywatności.</li>
   </ul>
   <p><strong>Nikt inny nie widzi Twoich danych.</strong> velm nie ma profili publicznych, społeczności ani udostępniania między użytkownikami. Twoje treningi, dane zdrowotne i rozmowy widzisz tylko Ty.</p>
@@ -287,6 +294,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <li><strong>Krótkie notatki robocze agentów</strong> (np. „w tym tygodniu bolało kolano"): przestają być używane po 7 do 90 dniach, zależnie od tematu. Ważniejsze spostrzeżenia zostają do usunięcia konta.</li>
     <li><strong>Surowe ładunki ze źródeł zewnętrznych</strong> (plik albo odpowiedź serwera dokładnie w takiej postaci, w jakiej przyszła) <strong>oraz dziennik synchronizacji zegarka:</strong> najwyżej 12 miesięcy od chwili pobrania. Cotygodniowe sprzątanie usuwa wszystko starsze.</li>
     <li><strong>Tokeny sesji:</strong> token dostępu 1 godzina, token odświeżający 30 dni. Identyfikatory zużytych tokenów trzymamy do 30 dni, żeby wykryć przejętą sesję.</li>
+    <li><strong>Adres do powiadomień:</strong> dopóki nie wyłączysz powiadomień, nie wylogujesz się albo nie usuniesz aplikacji z telefonu.</li>
     <li><strong>Odpowiedzi z ankiety:</strong> dopóki istnieje konto.</li>
   </ul>
   <p><strong>Usunięcie konta</strong> (Ustawienia → Konto → Usuń konto) natychmiast i nieodwracalnie kasuje z naszej działającej bazy wszystko, co wymieniono wyżej. Nie prowadzimy osobnych, długoterminowych archiwów danych użytkowników; krótkotrwałe kopie, które nasz dostawca hostingu utrzymuje w ramach normalnej pracy bazy, są nadpisywane w jego zwykłej rotacji. Stripe zachowuje zapisy o już wykonanych płatnościach, bo wymagają tego od niego przepisy o płatnościach.</p>

@@ -88,6 +88,7 @@
             document.querySelectorAll('#view-settings .s-pane').forEach(p => p.style.display = 'none');
             const pane = document.getElementById('s-pane-' + name);
             if (pane) pane.style.display = 'block';
+            if (name === 'powiadomienia') rysujPowiadomienia();
             // Odtwórz animację pierścienia postępu przy wejściu w "Twój cel"
             if (name === 'cel-detail') {
                 const ring = document.getElementById('cel-ring-fill');
