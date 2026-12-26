@@ -37,8 +37,8 @@
                     abbr:    abbrs[dow],
                     full:    pd?.data ? fulls[(new Date(pd.data + 'T00:00:00').getDay() + 6) % 7] : fulls[i],
                     date:    pd?.data || null,
-                    km:      pd?.dystans_km   ? parseFloat(pd.dystans_km)      : 0,
-                    pace:    pd?.tempo_min_km ? _parseAvgPace(pd.tempo_min_km) : null,
+                    km:      pd?.dystans_km   ? zKm(parseFloat(pd.dystans_km)) : 0,   // od tego miejsca w jednostce zawodnika
+                    pace:    pd?.tempo_min_km ? zSek(_parseAvgPace(pd.tempo_min_km)) : null,
                     typ:     pd?.typ  || null,
                     isToday: pd?.data === today,
                     isRest:  pd?.typ === 'rest',
@@ -61,8 +61,8 @@
                     const p = _parseAvgPace(x.avg_pace ?? (x.duration_min ? x.duration_min / x.distance_km : null));
                     if (p) { sek += p * x.distance_km; kmT += x.distance_km; }
                 });
-                return { abbr: lbl, full: _i18nDateRange(od, addDays(od, 6), { day: 'numeric', month: 'short' }), date: null, km, ile: w.length,
-                    pace: kmT > 0 ? Math.round(sek / kmT) : null, typ: 'easy', isToday: off === 0, isRest: km === 0 };
+                return { abbr: lbl, full: _i18nDateRange(od, addDays(od, 6), { day: 'numeric', month: 'short' }), date: null, km: zKm(km), ile: w.length,
+                    pace: kmT > 0 ? zSek(Math.round(sek / kmT)) : null, typ: 'easy', isToday: off === 0, isRest: km === 0 };
             });
         }
 
@@ -107,10 +107,10 @@
                 const barH  = isZero ? 3 : Math.max((d.km / niceMax) * cH, 5);
                 const fill  = isZero ? '#EBEBEB' : (usedTypes.includes(d.typ) ? `url(#bg-${d.typ})` : color);
                 const lClr  = isZero ? '#C8C2B8' : color;
-                const kmStr = (d.km > 0 && !d.isRest) ? d.km.toFixed(1) : '0';
+                const kmStr = (d.km > 0 && !d.isRest) ? liczba(d.km) : '0';
                 const x = (cx - barW/2).toFixed(1), y = (bottom - barH).toFixed(1);
                 const tipD = d.full || d.abbr;
-                const tipV = d.km > 0 ? `${d.km.toFixed(1)} km` : (d.isRest ? t('wtype.rest') : '—');
+                const tipV = d.km > 0 ? liczba(d.km) + ' ' + jednDyst() : (d.isRest ? t('wtype.rest') : '—');
                 const tipT = d.typ ? (TYPE_LABEL(d.typ) || d.typ) : '';
 
                 // Today: soft glow ring
@@ -210,7 +210,7 @@
                 const r = d.isToday ? '5.5' : '4';
                 const dl = 900 + i * 60;
                 const tipD = d.full || d.abbr, tipT = d.typ ? (TYPE_LABEL(d.typ) || d.typ) : '';
-                return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#FFFFFF" stroke-width="1.5" onclick="showStatsTip('pace',this,'${tipD}','${_p2t(d.pace)} min/km','${tipT}')" style="cursor:pointer;transform-origin:${x}px ${y}px;animation:popDot 0.35s cubic-bezier(0.34,1.56,0.64,1) ${dl}ms both;"/>`;
+                return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#FFFFFF" stroke-width="1.5" onclick="showStatsTip('pace',this,'${tipD}','${_p2t(d.pace)} ${jednTempo()}','${tipT}')" style="cursor:pointer;transform-origin:${x}px ${y}px;animation:popDot 0.35s cubic-bezier(0.34,1.56,0.64,1) ${dl}ms both;"/>`;
             }).join('');
 
             const avg = Math.round(validP.reduce((a, b) => a + b) / validP.length);
@@ -341,7 +341,7 @@
                         ${statsMetric === 'km' ? `
                         <div class="sc-header">
                             <span class="sc-title">${t('home.dist')}</span>
-                            <span class="sc-value" id="s-km-total">${totalKm.toFixed(1)} km</span>
+                            <span class="sc-value" id="s-km-total">${liczba(totalKm)} ${jednDyst()}</span>
                         </div>
                         <div class="sc-desc">${t(_statsOpis)}</div>
                         ${distSVG}
@@ -350,7 +350,7 @@
                         ` : `
                         <div class="sc-header">
                             <span class="sc-title">${t('home.pace')}</span>
-                            ${avgSec ? `<span class="sc-value" style="color:#111;">${t('stats.avg')} ${_p2t(avgSec)} <span style="font-size:12px;font-weight:400;color:#6B6B6B;">min/km</span></span>` : `<span style="font-size:12px;color:#6B6B6B;">—</span>`}
+                            ${avgSec ? `<span class="sc-value" style="color:#111;">${t('stats.avg')} ${_p2t(avgSec)} <span style="font-size:12px;font-weight:400;color:#6B6B6B;">${jednTempo()}</span></span>` : `<span style="font-size:12px;color:#6B6B6B;">—</span>`}
                         </div>
                         <div class="sc-desc">${t('stats.pace.desc')}</div>
                         ${paceSVG}
@@ -447,7 +447,7 @@
                 // Phase 7: km counter in header
                 const kmEl = document.getElementById('s-km-total');
                 if (kmEl && totalKm > 0) {
-                    setTimeout(() => animateNumber(kmEl, 0, parseFloat(totalKm.toFixed(1)), 800, ' km'), 600);
+                    setTimeout(() => animateNumber(kmEl, 0, parseFloat(totalKm.toFixed(1)), 800, ' ' + jednDyst()), 600);
                 }
 
             }));
@@ -502,7 +502,7 @@
                 newHTML = `
                     <div class="sc-header">
                         <span class="sc-title">${t('home.dist')}</span>
-                        <span class="sc-value" id="s-km-total">${totalKm.toFixed(1)} km</span>
+                        <span class="sc-value" id="s-km-total">${liczba(totalKm)} ${jednDyst()}</span>
                     </div>
                     <div class="sc-desc">${t(_statsOpis)}</div>
                     ${distSVG}${legendHTML}
@@ -512,7 +512,7 @@
                 newHTML = `
                     <div class="sc-header">
                         <span class="sc-title">${t('home.pace')}</span>
-                        ${avgSec ? `<span class="sc-value" style="color:#111;">${t('stats.avg')} ${_p2t(avgSec)} <span style="font-size:12px;font-weight:400;color:#6B6B6B;">min/km</span></span>` : `<span style="font-size:12px;color:#6B6B6B;">—</span>`}
+                        ${avgSec ? `<span class="sc-value" style="color:#111;">${t('stats.avg')} ${_p2t(avgSec)} <span style="font-size:12px;font-weight:400;color:#6B6B6B;">${jednTempo()}</span></span>` : `<span style="font-size:12px;color:#6B6B6B;">—</span>`}
                     </div>
                     <div class="sc-desc">${t('stats.pace.desc')}</div>
                     ${paceSVG}

@@ -194,14 +194,14 @@
             let totalKm = 0, paceSum = 0, paceCount = 0;
             days.forEach(d => {
                 const day = getDayData(toDateStr(d));
-                if (day?.dystans_km) totalKm += parseFloat(day.dystans_km);
+                if (day?.dystans_km) totalKm += zKm(parseFloat(day.dystans_km));
                 if (day?.tempo_min_km && day.typ !== 'rest') {
                     const sec = parsePaceToSec(day.tempo_min_km);
                     if (sec) { paceSum += sec; paceCount++; }
                 }
             });
-            const totalKmStr  = totalKm > 0 ? totalKm.toFixed(1) : null;
-            const avgPaceStr  = paceCount > 0 ? secToPace(Math.round(paceSum / paceCount)) : null;
+            const totalKmStr  = totalKm > 0 ? liczba(totalKm) : null;
+            const avgPaceStr  = paceCount > 0 ? secToPace(zSek(Math.round(paceSum / paceCount))) : null;
 
             // Cel tygodnia — skrócony
             const cel = calendarPlan?.cel_tygodnia || '';
@@ -214,7 +214,7 @@
                 const isToday = ds === todayStr;
                 const color   = day ? (TYPE_COLORS[day.typ] || '#EBEBEB') : '#EBEBEB';
                 const typeShort = day ? (TYPE_SHORT[day.typ] || day.typ) : '';
-                const dist    = day?.dystans_km ? `${day.dystans_km} km` : '';
+                const dist    = day?.dystans_km ? dystTxt(day.dystans_km) : '';
                 const activeSt = `background:var(--primary-color);color:#fff;box-shadow:0 6px 18px rgba(17,17,17,0.22);border:1px solid transparent;`;
                 const defSt    = `background:#FFFFFF;color:#111;${isToday ? 'box-shadow:inset 0 0 0 2px var(--primary-color);' : 'border:1px solid rgba(235,235,235,0.5);box-shadow:0 2px 12px rgba(0,0,0,0.03);'}`;
                 return `<div onclick="calDayClick('${ds}')"
@@ -235,11 +235,11 @@
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;">
                     ${totalKmStr ? `<div class="week-stat-anim cal-metric-btn" data-metric="km" onclick="switchCalMetric('km')" style="cursor:pointer;transition:border-color 0.2s,background 0.2s;background:${calMetric==='km'?'rgba(17,17,17,0.04)':'#FFFFFF'};border:${calMetric==='km'?'2px solid var(--primary-color)':'1px solid #EBEBEB'};border-radius:14px;padding:14px 16px;animation-delay:310ms;">
                         <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B6B6B;margin-bottom:5px;">${t('cal.weekkm')}</div>
-                        <div style="font-size:28px;font-weight:800;color:#111;line-height:1;">${totalKmStr}<span style="font-size:13px;font-weight:500;color:#6B6B6B;margin-left:3px;">km</span></div>
+                        <div style="font-size:28px;font-weight:800;color:#111;line-height:1;">${totalKmStr}<span style="font-size:13px;font-weight:500;color:#6B6B6B;margin-left:3px;">${jednDyst()}</span></div>
                     </div>` : ''}
                     ${avgPaceStr ? `<div class="week-stat-anim cal-metric-btn" data-metric="pace" onclick="switchCalMetric('pace')" style="cursor:pointer;transition:border-color 0.2s,background 0.2s;background:${calMetric==='pace'?'rgba(17,17,17,0.04)':'#FFFFFF'};border:${calMetric==='pace'?'2px solid var(--primary-color)':'1px solid #EBEBEB'};border-radius:14px;padding:14px 16px;animation-delay:370ms;">
                         <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B6B6B;margin-bottom:5px;">${t('cal.avgpace')}</div>
-                        <div style="font-size:28px;font-weight:800;color:#111;line-height:1;">${avgPaceStr}<span style="font-size:13px;font-weight:500;color:#6B6B6B;margin-left:3px;">/km</span></div>
+                        <div style="font-size:28px;font-weight:800;color:#111;line-height:1;">${avgPaceStr}<span style="font-size:13px;font-weight:500;color:#6B6B6B;margin-left:3px;">/${jednDyst()}</span></div>
                     </div>` : ''}
                 </div>` : '';
 
@@ -254,8 +254,8 @@
                 const cd = days.map(d => {
                     const day = getDayData(toDateStr(d));
                     return {
-                        km:    day?.dystans_km ? parseFloat(day.dystans_km) : 0,
-                        pace:  (day?.tempo_min_km && day.typ !== 'rest') ? parsePaceToSec(day.tempo_min_km) : null,
+                        km:    day?.dystans_km ? zKm(parseFloat(day.dystans_km)) : 0,
+                        pace:  (day?.tempo_min_km && day.typ !== 'rest') ? zSek(parsePaceToSec(day.tempo_min_km)) : null,
                         color: day ? (TYPE_COLORS[day.typ] || '#D8D2C4') : '#D8D2C4',
                         short: day ? (T_SHORT[day.typ] || '–') : '–',
                         hasData: !!(day?.dystans_km),
@@ -303,7 +303,7 @@
                 const yKmL = [0, 0.4, 0.75, 1].map(f => {
                     const yPos = pT + f * cH;
                     const kmVal = maxKm * (1 - f);
-                    const lbl = kmVal < 0.05 ? '0' : (kmVal % 1 < 0.05 ? kmVal.toFixed(0) : kmVal.toFixed(1));
+                    const lbl = liczba(kmVal);
                     return `<text x="${(pL-5).toFixed(1)}" y="${(yPos+3).toFixed(1)}" text-anchor="end" font-size="7.5" fill="#6B6B6B" font-family="Inter,sans-serif">${lbl}</text>`;
                 }).join('');
 
@@ -416,7 +416,7 @@
             const celBlock = celShort ? `
                 <div class="week-stat-anim" style="margin-top:10px;padding:14px 16px;background:#FFFFFF;border:1px solid rgba(235,235,235,0.5);border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.03);animation-delay:500ms;">
                     <div style="font-size:10px;font-weight:600;letter-spacing:0.06em;text-transform:uppercase;color:#6B6B6B;margin-bottom:5px;">${t('cal.weekgoal')}</div>
-                    <div style="font-size:13px;color:#111;line-height:1.55;">${sanitizeHTML(celShort)}</div>
+                    <div style="font-size:13px;color:#111;line-height:1.55;">${sanitizeHTML(tekstJedn(celShort))}</div>
                 </div>` : '';
 
             const animClass = slideAnim === 'left' ? 'cal-slide-in-left' : slideAnim === 'right' ? 'cal-slide-in-right' : 'cal-animate';
@@ -493,13 +493,21 @@
             return s > 0 ? `${m}m ${s}s` : `${m} min`;
         }
 
+        // Szacowany czas całego biegu: „49 min", „1 h 32 min". Bez sekund, bo to przybliżenie.
+        function _calcMinuty(km, tempoStr) {
+            const p = String(tempoStr || '').match(/\d{1,2}:\d{2}/g);
+            if (!km || !p) return '';
+            const min = Math.round(km * p.map(x => { const [m, s] = x.split(':').map(Number); return m + s / 60; }).reduce((a, b) => a + b, 0) / p.length);
+            return min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
+        }
+
         function _segBlock(seg, day, delay = 0) {
             if (!seg) return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${_tile(t('home.dist'), null, delay)}${_tile(t('home.pace'), null, delay+40)}</div>`;
             const time = _calcTime(seg.dystans_km, seg.tempo);
             const bpm = strefaDnia(day)?.bpm || null;
             const tiles = [
-                _tile(t('home.dist'), seg.dystans_km ? `${seg.dystans_km} km` : null, delay),
-                _tile(t('home.pace'), seg.tempo || null, delay+40),
+                _tile(t('home.dist'), seg.dystans_km ? dystTxt(seg.dystans_km) : null, delay),
+                _tile(t('home.pace'), seg.tempo ? tempo(seg.tempo) : null, delay+40, jednTempo()),
                 time ? _tile(t('cal.time'), time, delay+80) : '',
                 bpm ? _tile(t('cal.hr'), bpm, delay+120, 'BPM') : '',
             ].filter(Boolean);
@@ -511,18 +519,19 @@
             uznawał trening za opuszczony. */
         async function _pokazDopisz(day) {
             const el = document.getElementById('cal-dopisz');
-            if (!el || !day || !day.typ || day.typ === 'rest' || !currentUserId) return;
-            if (!(day.data < todayStr() && day.data >= toDateStr(addDays(new Date(), -7)))) return;
+            if (!el || !currentUserId) return;
+            const zPlanu = day?.typ && day.typ !== 'rest', data = calSelectedDay;
+            if (!(data <= todayStr() && data >= toDateStr(addDays(new Date(), -7))) || (zPlanu && data === todayStr())) return;
             let biegi;
             try { biegi = (await apiFetch(`/api/health/${currentUserId}?type=workouts&days=9`))?.workouts; } catch (e) { return; }
             if (!Array.isArray(biegi) || !el.isConnected) return;
-            const km = biegi.filter(w => w.date === day.data).reduce((s, w) => s + (w.distance_km || 0), 0);
-            if (biegi.some(w => w.date === day.data)) {
-                el.innerHTML = `<div style="text-align:center;font-size:14px;font-weight:600;color:#5F8368;margin-bottom:16px;">✓ ${t('cal.done')}${km ? ' · ' + (Math.round(km * 10) / 10) + ' km' : ''}</div>`;
+            const km = biegi.filter(w => w.date === data).reduce((s, w) => s + (w.distance_km || 0), 0);
+            if (biegi.some(w => w.date === data)) {
+                el.innerHTML = `<div style="text-align:center;font-size:14px;font-weight:600;color:#5F8368;margin-bottom:16px;">✓ ${t('cal.done')}${km ? ' · ' + dystTxt(km) : ''}</div>`;
                 return;
             }
-            el.innerHTML = `<button type="button" class="s-btn-secondary" style="width:100%;margin-bottom:16px;">${t('cal.dopisz')}</button>`;
-            el.firstChild.onclick = () => openCheckin('post', day.typ, day.dystans_km, day);
+            el.innerHTML = `<button type="button" class="s-btn-secondary" style="width:100%;margin-bottom:16px;">${t(zPlanu ? 'cal.dopisz' : 'home.extra')}</button>`;
+            el.firstChild.onclick = () => (zPlanu ? openCheckin('post', day.typ, day.dystans_km, day) : openCheckinSpozaPlanu(data));
         }
 
         function _askCard(day) {
@@ -544,8 +553,8 @@
                     <div style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0;"></div>
                     <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:0.12em;color:#111;font-family:'Inter',sans-serif;">${t('cal.desc')}</div>
                 </div>
-                ${day.opis ? `<div style="font-size:14px;color:#333;line-height:1.75;font-weight:400;font-family:'Inter',sans-serif;">${sanitizeHTML(day.opis)}</div>` : ''}
-                ${day.uwagi ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid #EBEBEB;font-size:13px;color:#6B6B6B;font-style:italic;line-height:1.6;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(day.uwagi)}</div>` : ''}
+                ${day.opis ? `<div style="font-size:14px;color:#333;line-height:1.75;font-weight:400;font-family:'Inter',sans-serif;">${sanitizeHTML(tekstJedn(day.opis))}</div>` : ''}
+                ${day.uwagi ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid #EBEBEB;font-size:13px;color:#6B6B6B;font-style:italic;line-height:1.6;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(tekstJedn(day.uwagi))}</div>` : ''}
             </div>`;
         }
 
@@ -570,7 +579,7 @@
                 <div style="background:var(--surface-color,#fff);border-radius:18px;border:1px solid rgba(235,235,235,0.5);padding:20px 20px 18px;text-align:center;box-shadow:0 2px 16px rgba(0,0,0,0.05);">
                     ${optionalBadge}
                     <div style="font-size:30px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;letter-spacing:-0.02em;line-height:1.1;">${label}</div>
-                    ${day.dystans_km && day.typ !== 'rest' ? `<div style="font-size:14px;color:#6B6B6B;font-weight:600;margin-top:6px;font-family:'Inter',sans-serif;">${day.dystans_km} km</div>` : ''}
+                    ${day.dystans_km && day.typ !== 'rest' ? `<div style="font-size:14px;color:#6B6B6B;font-weight:600;margin-top:6px;font-family:'Inter',sans-serif;">${dystTxt(day.dystans_km)}</div>` : ''}
                 </div>
             </div><div id="cal-dopisz"></div>`;
 
@@ -579,7 +588,7 @@
                 return `${header}<div style="text-align:center;padding:16px 0;">
                     <div style="margin-bottom:14px;color:#C4BFB4;">${velmIkona('odpoczynek', 34)}</div>
                     <div style="font-size:15px;color:#6B6B6B;line-height:1.7;font-family:'Inter',sans-serif;">${t('cal.rest.a')}<br>${t('cal.rest.b')}</div>
-                    ${day.uwagi ? `<div style="margin-top:18px;padding:14px 16px;background:var(--surface-color,#fff);border-radius:12px;border:1px solid rgba(235,235,235,0.5);font-size:13px;color:#6B6B6B;font-style:italic;text-align:left;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(day.uwagi)}</div>` : ''}
+                    ${day.uwagi ? `<div style="margin-top:18px;padding:14px 16px;background:var(--surface-color,#fff);border-radius:12px;border:1px solid rgba(235,235,235,0.5);font-size:13px;color:#6B6B6B;font-style:italic;text-align:left;font-family:'Inter',sans-serif;">${velmIkona('wskazowka', 14)} ${sanitizeHTML(tekstJedn(day.uwagi))}</div>` : ''}
                 </div>`;
             }
 
@@ -587,8 +596,8 @@
             if (day.typ === 'easy' || day.typ === 'long') {
                 return `${header}
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-                    ${_tile(t('home.dist'), day.dystans_km, 0, 'km')}
-                    ${_tile(t('home.pace'), day.tempo_min_km ? day.tempo_min_km.split('/')[0].split('-')[0].trim() : null, 40, 'min/km')}
+                    ${_tile(t('home.dist'), day.dystans_km ? dyst(day.dystans_km) : null, 0, jednDyst())}
+                    ${_tile(t('home.pace'), day.tempo_min_km ? tempo(day.tempo_min_km) : null, 40, jednTempo())}
                     ${_intensityTile(day, 80)}
                     ${_hrZoneTile(day, 120)}
                 </div>
@@ -609,11 +618,11 @@
                       </div>
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                           ${_tile(t('home.dist'), rep.dystans_m ? `${rep.dystans_m} m` : null, 0)}
-                          ${_tile(t('home.pace'), rep.tempo, 40)}
+                          ${_tile(t('home.pace'), rep.tempo ? tempo(rep.tempo) : null, 40, jednTempo())}
                           ${_tile(t('cal.break'), rep.przerwa_sek ? `${rep.przerwa_sek}s` : null, 80)}
                           ${_hrZoneTile(day, 120)}
                       </div>`
-                    : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${_tile(t('home.dist'), day.dystans_km, 0, 'km')}${_tile(t('home.pace'), day.tempo_min_km, 40)}${_intensityTile(day, 80)}${_hrZoneTile(day, 120)}</div>`;
+                    : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${_tile(t('home.dist'), day.dystans_km ? dyst(day.dystans_km) : null, 0, jednDyst())}${_tile(t('home.pace'), day.tempo_min_km ? tempo(day.tempo_min_km) : null, 40, jednTempo())}${_intensityTile(day, 80)}${_hrZoneTile(day, 120)}</div>`;
                 return `${header}
                 ${_section('#7B98B0', t('cal.warmup'), _segBlock(roz, day, 0))}
                 ${_section('#C07264', t('wtype.interval'), intBlock)}
@@ -629,16 +638,16 @@
                 const sch = s?.schlodzenie;
                 const odcBlock = odc
                     ? `<div style="text-align:center;padding:6px 0 14px;">
-                        <span style="font-size:36px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;">${odc.dystans_km} km</span>
-                        <div style="font-size:14px;font-weight:600;color:#6B6B6B;margin-top:4px;font-family:'Inter',sans-serif;">${t('cal.atpace')} ${odc.tempo}</div>
+                        <span style="font-size:36px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;">${dystTxt(odc.dystans_km)}</span>
+                        <div style="font-size:14px;font-weight:600;color:#6B6B6B;margin-top:4px;font-family:'Inter',sans-serif;">${t('cal.atpace')} ${tempo(odc.tempo)} ${jednTempo()}</div>
                       </div>
                       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                          ${_tile(t('home.dist'), odc.dystans_km ? `${odc.dystans_km} km` : null, 0)}
-                          ${_tile(t('home.pace'), odc.tempo || null, 40)}
+                          ${_tile(t('home.dist'), odc.dystans_km ? dystTxt(odc.dystans_km) : null, 0)}
+                          ${_tile(t('home.pace'), odc.tempo ? tempo(odc.tempo) : null, 40, jednTempo())}
                           ${_tile(t('cal.time'), _calcTime(odc.dystans_km, odc.tempo), 80)}
                           ${_hrZoneTile(day, 120)}
                       </div>`
-                    : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${_tile(t('home.dist'), day.dystans_km, 0, 'km')}${_tile(t('home.pace'), day.tempo_min_km, 40)}${_intensityTile(day, 80)}${_hrZoneTile(day, 120)}</div>`;
+                    : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${_tile(t('home.dist'), day.dystans_km ? dyst(day.dystans_km) : null, 0, jednDyst())}${_tile(t('home.pace'), day.tempo_min_km ? tempo(day.tempo_min_km) : null, 40, jednTempo())}${_intensityTile(day, 80)}${_hrZoneTile(day, 120)}</div>`;
                 return `${header}
                 ${_section('#7B98B0', t('cal.warmup'), _segBlock(roz, day, 0))}
                 ${_section('#C4A35A', t('cal.threshold'), odcBlock)}
@@ -663,7 +672,7 @@
                 })() : '';
                 return `${header}
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-                    ${_tile(t('home.dist'), day.dystans_km, 0, 'km')}
+                    ${_tile(t('home.dist'), day.dystans_km ? dyst(day.dystans_km) : null, 0, jednDyst())}
                     ${_tile(t('cal.totaltime'), totalMin ? `~${totalMin}` : null, 40, 'min')}
                 </div>
                 ${s ? _section('#C4A35A', t('cal.session'), `
@@ -672,7 +681,7 @@
                     <div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;font-family:'Inter',sans-serif;">${t('cal.cooldown')} ${s.schlodzenie_min} min</div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                         ${_tile(t('cal.repeats'), s.powtorzeenia, 80)}
-                        ${_tile(t('home.pace'), day.tempo_min_km || null, 120, 'min/km')}
+                        ${_tile(t('home.pace'), day.tempo_min_km ? tempo(day.tempo_min_km) : null, 120, jednTempo())}
                     </div>`) : ''}
                 ${_askCard(day)}
                 ${_descCard(day, color)}`;
@@ -681,8 +690,8 @@
             // FALLBACK
             return `${header}
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-                ${_tile(t('home.dist'), day.dystans_km, 0, 'km')}
-                ${_tile(t('home.pace'), day.tempo_min_km ? day.tempo_min_km.split('/')[0].split('-')[0].trim() : null, 40, 'min/km')}
+                ${_tile(t('home.dist'), day.dystans_km ? dyst(day.dystans_km) : null, 0, jednDyst())}
+                ${_tile(t('home.pace'), day.tempo_min_km ? tempo(day.tempo_min_km) : null, 40, jednTempo())}
                 ${_intensityTile(day, 80)}
                 ${_hrZoneTile(day, 120)}
             </div>
@@ -709,6 +718,7 @@
                         ${buildDayHTML(day)}
                     </div>
                 </div>`;
+            if (!document.getElementById('cal-dopisz')) calContent.firstElementChild.insertAdjacentHTML('beforeend', '<div id="cal-dopisz" style="margin-top:16px;"></div>');
             _pokazDopisz(day);
         }
 

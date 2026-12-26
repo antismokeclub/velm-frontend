@@ -262,12 +262,12 @@
                 // Pełny obraz planu: dystans · szacowany czas (zawsze, dzięki fallbackowi
                 // w _ciEstTotalMin — nie znika, gdy plan nie ma wpisanego realnego tempa)
                 const parts = [];
-                if (workoutData.dystans_km) parts.push(workoutData.dystans_km + ' km');
+                if (workoutData.dystans_km) parts.push(dystTxt(workoutData.dystans_km));
                 if (workoutData.dystans_km) {
                     const estMin = _ciEstTotalMin(workoutType, workoutData.dystans_km);
                     if (estMin > 0) parts.push('~' + _fmtMin(estMin));
                 }
-                if (window._todayPace) parts.push(String(window._todayPace).replace(/\s*min\/km\s*$/i, '') + '/km');
+                if (window._todayPace) parts.push(tempo(window._todayPace) + '/' + jednDyst());
                 previewSub.textContent = parts.length ? parts.join(' · ')
                     : t('ci.planloading');
             }
@@ -291,7 +291,7 @@
 
             const m2desc = document.getElementById('step-morning-4-desc');
             if (m2desc) m2desc.textContent = workoutData.dystans_km
-                ? t('ci.ready.desc.plan').replace('{type}', TYPE_LABEL_CI(workoutType) || workoutType).replace('{km}', workoutData.dystans_km)
+                ? t('ci.ready.desc.plan').replace('{type}', TYPE_LABEL_CI(workoutType) || workoutType).replace('{km}', dyst(workoutData.dystans_km))
                 : t('ci.ready.desc');
 
             _checkinStepsLockedHeight = 0;
@@ -621,7 +621,7 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             // Dom pokazuje gotowość, sen i serię z bazy. Bez tego zostawały stare liczby
             // do następnego otwarcia apki.
-            loadReadinessDelta(); loadSleepFromAPI(); loadStreak();
+            loadHomeForma(true); loadStreak();
         }
 
         const _ciSekundy = () => ({ calosc: durH * 3600 + durM * 60 + durS, odcinek: workSegH * 3600 + workSegM * 60 + workSegS });
@@ -683,7 +683,7 @@
             const msg = buildAiMessage();
             const completion = selectedCompletion || 'exact';
             // Tempo serwer liczy sam z dystansu i czasu, więc nie pytamy o nie osobno.
-            const actualKm = _ciFaktyczneKm(), czasy = _ciCzasy(actualKm);
+            const actualKm = Math.round(_ciFaktyczneKm() * 100) / 100 || null, czasy = _ciCzasy(actualKm);
             const workoutPayload = {
                 date: _ciData(),
                 distance_km: actualKm,
@@ -1021,14 +1021,14 @@
                     items.push(_it(`~${_wt}`, '', t('ci.card.esttime')));
                 }
             } else if (workoutType === 'tempo') {
-                if (workoutData.odcinek_km) items.push(_it(workoutData.odcinek_km, 'km', t('ci.card.segment')));
+                if (workoutData.odcinek_km) items.push(_it(dyst(workoutData.odcinek_km), jednDyst(), t('ci.card.segment')));
                 if (workSegH * 60 + workSegM) items.push(_it('~' + _fmtMin(workSegH * 60 + workSegM), '', t('ci.card.esttime')));
             } else if (workoutType === 'walkrun') {
                 if (workoutData.serie) items.push(_it(workoutData.serie, '×', t('ci.card.sets')));
-                if (_dk) items.push(_it(_dk, 'km', t('ci.card.dist')));
+                if (_dk) items.push(_it(dyst(_dk), jednDyst(), t('ci.card.dist')));
                 if (durH * 60 + durM) items.push(_it('~' + _fmtMin(durH * 60 + durM), '', t('ci.card.esttime')));
             } else {
-                if (_dk) items.push(_it(_dk, 'km', t('ci.card.dist')));
+                if (_dk) items.push(_it(dyst(_dk), jednDyst(), t('ci.card.dist')));
                 if (durH * 60 + durM) items.push(_it('~' + _fmtMin(durH * 60 + durM), '', t('ci.card.esttime')));
             }
             const _itemsHtml = items.join('');
@@ -1132,11 +1132,11 @@
                 if (titleEl) titleEl.textContent = t('ci.sets.title');
                 if (descEl) descEl.textContent = t('ci.planassumed').replace('{v}', workoutData.serie || '—');
             } else if (workoutType === 'tempo') {
-                moreVal = Math.round(((workoutData.odcinek_km || 5) + 0.5) * 2) / 2;
+                moreVal = krokDyst(workoutData.odcinek_km || 5, 1);
                 if (titleEl) titleEl.textContent = t('ci.q.tempo.km');
                 if (descEl) descEl.textContent = t('ci.q.tempo.desc');
             } else {
-                moreVal = Math.round(((workoutData.dystans_km || 5) + 1) * 2) / 2;
+                moreVal = krokDyst(workoutData.dystans_km || 5, 2);
                 if (titleEl) titleEl.textContent = t('ci.q.total');
                 if (descEl) descEl.textContent = t('ci.q.total.desc');
             }
@@ -1150,7 +1150,7 @@
             const el = document.getElementById('moreValDisplay');
             if (!el) return;
             const isCount = (workoutType === 'interval' || workoutType === 'walkrun');
-            el.textContent = isCount ? String(moreVal) + '×' : moreVal.toFixed(1) + ' km';
+            el.textContent = isCount ? String(moreVal) + '×' : dystTxt(moreVal);
         }
         function _commitMoreVal() {
             // Segmenty raportowane do AI/statystyk mają widzieć FAKTYCZNĄ liczbę,
@@ -1161,9 +1161,7 @@
         }
         function adjustMore(dir) {
             const isCount = (workoutType === 'interval' || workoutType === 'walkrun');
-            const step = isCount ? 1 : 0.5;
-            const min  = isCount ? 1 : 0.5;
-            moreVal = Math.max(min, Math.round((moreVal + dir * step) * 10) / 10);
+            moreVal = isCount ? Math.max(1, moreVal + dir) : krokDyst(moreVal, dir);
             _renderMoreVal();
             _commitMoreVal();
         }
@@ -1270,9 +1268,9 @@
                         intervalDistanceM = fuKmVal;
                     } else {
                         const base = needsKmTempo ? (workoutData.odcinek_km || 5) : (workoutData.dystans_km || 5);
-                        fuKmVal = Math.max(0.5, Math.round((base - 1) * 2) / 2);
+                        fuKmVal = krokDyst(base, -2);
                         if (lbl) lbl.textContent = needsKmTempo ? t('ci.q.km.tempo') : t('ci.q.km.total');
-                        if (el) el.textContent = fuKmVal.toFixed(1) + ' km';
+                        if (el) el.textContent = dystTxt(fuKmVal);
                         if (needsKmTempo) segmentWorkKm = fuKmVal;
                     }
                 }
@@ -1352,8 +1350,8 @@
                 return;
             }
             const max = workoutType === 'tempo' ? (workoutData.odcinek_km || 6) : workoutData.dystans_km;
-            fuKmVal = Math.max(0.5, Math.min(max, fuKmVal + dir * 0.5));
-            if (el) el.textContent = fuKmVal.toFixed(1) + ' km';
+            fuKmVal = Math.min(max, krokDyst(fuKmVal, dir));
+            if (el) el.textContent = dystTxt(fuKmVal);
             if (workoutType === 'tempo') segmentWorkKm = fuKmVal;
         }
         function buildAiMessage() {
@@ -1430,3 +1428,54 @@
             slider.addEventListener('touchmove', handleTouch, { passive: false });
         }
 
+        // ── BIEG SPOZA PLANU ──────────────────────────────────────────────────
+        //
+        // Dzień wolny, stary plan albo dodatkowe kilometry. Zwykły check-in porównuje
+        // z planem, a tu nie ma z czym, więc wystarczą cztery pola.
+        function openCheckinSpozaPlanu(data) {
+            document.getElementById('spoza-planu')?.remove();
+            const dni = Array.from({ length: 8 }, (_, i) => toDateStr(addDays(new Date(), -i))), start = dni.includes(data) ? data : dni[0];
+            const tlo = document.createElement('div');
+            tlo.className = 'velm-kom'; tlo.id = 'spoza-planu'; tlo.setAttribute('role', 'dialog'); tlo.setAttribute('aria-modal', 'true'); tlo.setAttribute('aria-labelledby', 'sp-tytul');
+            tlo.innerHTML = `<form class="velm-kom-karta n-form" novalidate>
+                <h2 id="sp-tytul">${t('home.extra')}</h2>
+                <label>${t('sp.day')}<select id="sp-data">${dni.map(d => `<option value="${d}"${d === start ? ' selected' : ''}>${_capFirst(_i18nDate(dzienLokalny(d), { weekday: 'long', day: 'numeric', month: 'long' }))}</option>`).join('')}</select></label>
+                <div class="n-form-dwa">
+                    <label>${t('home.dist')}, ${jednDyst()}<input id="sp-km" inputmode="decimal" autocomplete="off" placeholder="${liczba(zKm(8), 0)}"></label>
+                    <label>${t('sp.time')}<input id="sp-min" inputmode="numeric" autocomplete="off" placeholder="45"></label>
+                </div>
+                <label>${t('sp.rpe')} <output id="sp-rpe-ile">4/10</output><input id="sp-rpe" type="range" min="1" max="10" value="4"></label>
+                <label>${t('sp.note')}<input id="sp-uwagi" maxlength="300" autocomplete="off"></label>
+                <p class="zg-blad" id="sp-blad" role="alert"></p>
+                <button type="submit" class="n-glowny">${t('home.save')}</button>
+                <button type="button" class="n-drugi" id="sp-anuluj">${t('com.cancel')}</button></form>`;
+            document.body.appendChild(tlo);
+            const g = id => tlo.querySelector('#' + id), num = id => Number(String(g(id).value).trim().replace(',', '.'));
+            g('sp-rpe').oninput = () => { g('sp-rpe-ile').textContent = g('sp-rpe').value + '/10'; };
+            g('sp-anuluj').onclick = () => tlo.remove();
+            tlo.onclick = e => { if (e.target === tlo) tlo.remove(); };
+            tlo.onkeydown = e => { if (e.key === 'Escape') tlo.remove(); };
+            tlo.querySelector('form').onsubmit = async e => {
+                e.preventDefault();
+                const km = Math.round(doKm(num('sp-km')) * 100) / 100, min = num('sp-min'), blad = g('sp-blad'), przycisk = tlo.querySelector('.n-glowny');
+                if (!(km >= 0.5 && km <= 150)) { blad.textContent = t('sp.err.km'); g('sp-km').focus(); return; }
+                // 2:30–20:00 na kilometr. Poza tym to pomyłka w polu, nie bieg.
+                if (!(min / km >= 2.5 && min / km <= 20)) { blad.textContent = t('sp.err.min'); g('sp-min').focus(); return; }
+                blad.textContent = ''; przycisk.disabled = true;
+                const uwagi = g('sp-uwagi').value.trim().replace(/"/g, "'");
+                try {
+                    const w = await apiFetch('/api/workout', { method: 'POST', body: { userId: currentUserId, workout: {
+                        date: g('sp-data').value, type: 'easy', distance_km: km, duration_min: min, rpe: Number(g('sp-rpe').value),
+                        notes: 'CHECK-IN POTRENINGOWY: bieg spoza planu, dystans=' + km + 'km, czas=' + _ciCzasTekst(min) + ', RPE=' + g('sp-rpe').value + '/10' + (uwagi ? ', uwagi="' + uwagi + '"' : '')
+                    } } });
+                    const dzien = g('sp-data').value;
+                    tlo.remove();
+                    showVelmToast(t('home.saved'));
+                    if (w?.komunikat) velmKomunikat(tekstJedn(w.komunikat));
+                    if (w?.planChanged) _planZmienionyWCzacie();
+                    loadHomeForma(true);
+                    if (document.getElementById('view-calendar')?.classList.contains('active')) { await loadCalendar(); switchCalView('day', dzien); }
+                } catch (err) { blad.textContent = apiErr(err?.data, 'com.error'); przycisk.disabled = false; }
+            };
+            setTimeout(() => g('sp-km').focus(), 60);
+        }

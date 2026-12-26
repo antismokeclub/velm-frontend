@@ -83,33 +83,6 @@
             return Math.floor(min / 60) + 'h ' + (min % 60) + 'm';
         }
 
-        function updateSleepRing() {
-            const arc    = document.getElementById('sleep-ring-arc');
-            const pctEl  = document.getElementById('sleep-ring-pct');
-            const timeEl = document.getElementById('sleep-ring-time');
-            if (!arc || !pctEl || !timeEl) return;
-
-            // Bez danych pierścień zostaje pusty z „—". Stało tu „7h 24m" na sztywno,
-            // więc każdy bez wpisu widział wymyślony sen i procent od niego.
-            const sleepText  = document.getElementById('sleep-today')?.textContent || '';
-            if (!sleepText) return;
-            const sleepH     = parseSleepHours(sleepText);
-            const recommended = getRecommendedSleep(userAge);
-            const pct        = Math.round((sleepH / recommended) * 100);
-            const fillFrac   = Math.min(pct / 100, 1);
-
-            // circumference = 2π × 50 ≈ 314.16
-            const C = 2 * Math.PI * 50;
-            arc.style.strokeDashoffset = C * (1 - fillFrac);
-
-            // Color: matte status colors
-            const ringColor = pct >= 85 ? '#6B8F71' : pct >= 60 ? '#C4A35A' : '#C07264';
-            arc.setAttribute('stroke', ringColor);
-            arc.removeAttribute('filter');
-
-            timeEl.textContent = sleepText;
-            pctEl.textContent  = pct + '%';
-        }
 
         async function loadUserProfile() {
             if (!currentUserId) return;
@@ -154,10 +127,8 @@
                     hideEmailVerifyBanner();
                 }
             } catch(e) { /* zostaje domyślne 190 */ }
-            updateSleepRing();
-            loadReadinessDelta();
-            loadSleepFromAPI();
-            loadRestingHRFromAPI();
+            try { localStorage.setItem('velm_jednostki', window._userOnb?.jednostki === 'mi' ? 'mi' : 'km'); } catch (e) {}
+            loadHomeForma(true);
         }
 
         function showEmailVerifyBanner(email) {
@@ -203,66 +174,6 @@
             if (el) el.remove();
         }
 
-        async function loadSleepFromAPI() {
-            if (!currentUserId) return;
-            try {
-                const res = await authFetch(`${API_BASE}/api/health/${currentUserId}?type=sleep&days=1`, { headers: authHeaders() });
-                const data = await res.json();
-                const metrics = data?.metrics;
-                if (!metrics?.length) return;
-                const latest = metrics[metrics.length - 1];
-                // Prawdziwe godziny z check-inu albo z zegarka. Wcześniej stała tu
-                // tablica [null,'5h 0m','6h 0m','7h 0m','7h 45m','8h 30m'] i ocena
-                // 1-5 wybierała z niej pozycję — czyli apka POKAZYWAŁA WYMYŚLONY
-                // CZAS SNU, mając prawdziwy w tym samym wierszu bazy.
-                const godziny = Number(latest.value);
-                if (!Number.isFinite(godziny) || godziny <= 0) return;
-                const timeStr = formatSleepHours(godziny);
-                const el = document.getElementById('sleep-today');
-                if (el) { el.textContent = timeStr; updateSleepRing(); }
-            } catch(e) { /* zostaje domyślne */ }
-        }
 
-        async function loadRestingHRFromAPI() {
-            if (!currentUserId) return;
-            try {
-                const res = await authFetch(`${API_BASE}/api/health/${currentUserId}?type=hr&days=7`, { headers: authHeaders() });
-                const data = await res.json();
-                const metrics = data?.metrics;
-                if (!metrics?.length) return;
-                const latest = metrics[metrics.length - 1];
-                const bpm = Math.round(latest.value);
-                if (!bpm || bpm <= 0) return;
-                const el = document.getElementById('home-resting-hr-value');
-                if (el) el.textContent = bpm;
-            } catch(e) { /* zostaje domyślne */ }
-        }
 
-        async function loadReadinessDelta() {
-            if (!currentUserId) return;
-            try {
-                const res = await authFetch(`${API_BASE}/api/health/${currentUserId}?type=readiness&days=2`, { headers: authHeaders() });
-                const data = await res.json();
-                const metrics = data?.metrics;
-                if (!metrics || metrics.length === 0) return;
-                const today = Math.round(metrics[metrics.length - 1].value);
-                updateReadiness(today);
-                const deltaEl = document.getElementById('readiness-delta');
-                if (!deltaEl) return;
-                if (metrics.length >= 2) {
-                    const yesterday = Math.round(metrics[metrics.length - 2].value);
-                    const diff = today - yesterday;
-                    if (diff > 0) {
-                        deltaEl.textContent = `+${diff}% ${t('home.vs.yesterday')}`;
-                        deltaEl.style.color = '#6B8F71';
-                    } else if (diff < 0) {
-                        deltaEl.textContent = `${diff}% ${t('home.vs.yesterday')}`;
-                        deltaEl.style.color = '#C07264';
-                    } else {
-                        deltaEl.textContent = `0% ${t('home.vs.yesterday')}`;
-                        deltaEl.style.color = '#6B6B6B';
-                    }
-                }
-            } catch(e) {}
-        }
 

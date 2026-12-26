@@ -203,7 +203,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <ul>
     <li><strong>Konto:</strong> adres e-mail, imię i hasło. Hasło zapisujemy wyłącznie jako skrót (bcrypt) — nie znamy go i nie możemy go odczytać. Logujesz się tylko e-mailem i hasłem — nie ma logowania przez Google, Apple ani Facebooka.</li>
     <li><strong>Korespondencja:</strong> gdy do nas napiszesz, przetwarzamy treść wiadomości i Twój adres, żeby odpowiedzieć.</li>
-    <li><strong>Profil treningowy:</strong> to, co podajesz przy rejestracji i w Opcjach: data urodzenia, płeć, waga, wzrost, cel biegowy i jego termin, doświadczenie i obecna forma (np. ile potrafisz przebiec bez zatrzymania), uprawiane wcześniej sporty, dni na trening, tygodniowy kilometraż, strefa czasowa, język i jednostki.</li>
+    <li><strong>Profil treningowy:</strong> to, co podajesz przy rejestracji i w Ustawieniach: data urodzenia, płeć, waga, wzrost, cel biegowy i jego termin, doświadczenie i obecna forma (np. ile potrafisz przebiec bez zatrzymania), uprawiane wcześniej sporty, dni na trening, tygodniowy kilometraż, strefa czasowa, język i jednostki.</li>
     <li><strong>Treningi:</strong> data, dystans, czas, tempo, rodzaj treningu, odczuwany wysiłek (RPE), czy trening był zgodny z planem, oraz Twoje notatki. Trening możesz wpisać ręcznie albo może przyjść ze źródła zewnętrznego (patrz niżej).</li>
     <li><strong>Dane o zdrowiu, tylko za Twoją osobną zgodą:</strong> sen (długość i jakość), energia, gotowość, tętno, zmienność rytmu serca (HRV), obolałość (gdzie i od kiedy), regeneracja, ból i kontuzje. Szczegóły w punkcie 4.</li>
     <li><strong>Rozmowy z agentami AI:</strong> czat z Trenerem, Analitykiem, Fizjo i Psychologiem, plany tygodniowe, wieczorne raporty oraz notatki, które agenci prowadzą o Twoim treningu (np. „lepiej biega rano" albo „lewe kolano po długim wybieganiu").</li>
@@ -212,7 +212,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <li><strong>Płatności:</strong> obsługuje je Stripe. My zapisujemy tylko identyfikator klienta i subskrypcji w Stripe, jej status i datę wygaśnięcia. <strong>Numer karty nigdy do nas nie trafia.</strong></li>
     <li><strong>Dane techniczne:</strong> adres IP służy na serwerze wyłącznie do ograniczania liczby żądań (ochrona przed nadużyciami) i nie jest zapisywany w naszej bazie. Nasi dostawcy hostingu prowadzą własne dzienniki techniczne na swoich warunkach.</li>
   </ul>
-  <p><strong>Źródła zewnętrzne.</strong> Każde wymaga Twojego osobnego, wyraźnego działania i każde możesz odłączyć w Opcjach:</p>
+  <p><strong>Źródła zewnętrzne.</strong> Każde wymaga Twojego osobnego, wyraźnego działania i każde możesz odłączyć w Ustawieniach:</p>
   <ul>
     <li><strong>Health Connect (Android)</strong> — tylko w aplikacji mobilnej. Odczytujemy cztery rzeczy: zmienność rytmu serca, tętno spoczynkowe, sen oraz treningi biegowe i marszowe (rodzaj, godzina startu, czas, dystans, średnie tętno, kalorie i nazwę aplikacji, która trening zapisała). Tą drogą trafiają do velm dane z Garmina, Samsunga, COROS-a i innych zegarków, które zapisują dane do Health Connect. Innych typów danych (kroki, waga, rower, joga itd.) nie odczytujemy.</li>
     <li><strong>Polar</strong> — po zalogowaniu do Polar Flow pobieramy nocną regenerację (HRV, tętno), sen oraz podsumowania treningów (data, dystans, czas, średnie tętno, dyscyplina).</li>
@@ -244,7 +244,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <ul>
     <li><strong>Twoja zgoda.</strong> Wyrażasz ją osobnym polem przy rejestracji albo później, gdy pierwszy raz użyjesz funkcji, która jej wymaga. Pole nigdy nie jest zaznaczone z góry. Podłączenie zegarka wymaga dodatkowo uprawnienia w Health Connect albo logowania do Polara.</li>
     <li><strong>Bez zgody velm też działa.</strong> Masz konto, plan, kalendarz, zapisywanie treningów i Trenera. Nie ma porannego check-inu, Fizjo ani danych z zegarka, a tętna i kontuzji nie zapisujemy. Jeśli wspomnisz o bólu w rozmowie z innym agentem, wiadomość zostaje w tej rozmowie, ale nie robimy z niej wpisu o zdrowiu.</li>
-    <li><strong>Wycofanie zgody.</strong> W każdej chwili w <strong>Opcje → Konto → Zgody</strong> albo pisząc do nas. Od razu usuwamy wtedy: poranne check-iny, sen, energię, HRV, tętno (także z dawnych treningów), kontuzje, rozmowy z Fizjo, notatki robocze wszystkich agentów, raporty dzienne, uwagi z check-inów po treningu oraz połączenie z Polarem. Treningi (dystans, czas, tempo), plany i rozmowy z pozostałymi agentami zostają, a pojedynczą rozmowę możesz usunąć sam. Wycofanie nie wpływa na zgodność z prawem wcześniejszego przetwarzania.</li>
+    <li><strong>Wycofanie zgody.</strong> W każdej chwili w <strong>Ustawienia → Konto → Zgody</strong> albo pisząc do nas. Od razu usuwamy wtedy: poranne check-iny, sen, energię, HRV, tętno (także z dawnych treningów), kontuzje, rozmowy z Fizjo, notatki robocze wszystkich agentów, raporty dzienne, uwagi z check-inów po treningu oraz połączenie z Polarem. Treningi (dystans, czas, tempo), plany i rozmowy z pozostałymi agentami zostają, a pojedynczą rozmowę możesz usunąć sam. Wycofanie nie wpływa na zgodność z prawem wcześniejszego przetwarzania.</li>
     <li><strong>Po co ich potrzebujemy.</strong> Żeby wyznaczyć Twoje strefy tętna, oszacować regenerację i gotowość, dobrać obciążenie, pokazać trend Formy w Laboratorium i pozwolić agentowi Fizjo brać pod uwagę ból i kontuzje.</li>
     <li><strong>Objawy alarmowe.</strong> Gdy napiszesz o bólu w klatce piersiowej, omdleniu albo myślach samobójczych, odpowiada nasz program, a nie AI: każe przerwać wysiłek albo podaje telefony pomocowe. Po bólu w klatce lub omdleniu zdejmujemy z planu mocne sesje, dopóki nie napiszesz, że lekarz pozwolił Ci trenować. Jeśli mamy Twoją zgodę, zapisujemy też notatkę o tym na 30 dni.</li>
     <li><strong>Kto je widzi.</strong> Administrator oraz dostawcy z punktu 6, tylko w potrzebnym zakresie. Fragmenty trafiają do dostawcy AI, żeby agenci mogli odpowiedzieć — punkt 5 opisuje dokładnie, które.</li>
@@ -289,16 +289,16 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <li><strong>Tokeny sesji:</strong> token dostępu 1 godzina, token odświeżający 30 dni. Identyfikatory zużytych tokenów trzymamy do 30 dni, żeby wykryć przejętą sesję.</li>
     <li><strong>Odpowiedzi z ankiety:</strong> dopóki istnieje konto.</li>
   </ul>
-  <p><strong>Usunięcie konta</strong> (Opcje → Konto → Usuń konto) natychmiast i nieodwracalnie kasuje z naszej działającej bazy wszystko, co wymieniono wyżej. Nie prowadzimy osobnych, długoterminowych archiwów danych użytkowników; krótkotrwałe kopie, które nasz dostawca hostingu utrzymuje w ramach normalnej pracy bazy, są nadpisywane w jego zwykłej rotacji. Stripe zachowuje zapisy o już wykonanych płatnościach, bo wymagają tego od niego przepisy o płatnościach.</p>
+  <p><strong>Usunięcie konta</strong> (Ustawienia → Konto → Usuń konto) natychmiast i nieodwracalnie kasuje z naszej działającej bazy wszystko, co wymieniono wyżej. Nie prowadzimy osobnych, długoterminowych archiwów danych użytkowników; krótkotrwałe kopie, które nasz dostawca hostingu utrzymuje w ramach normalnej pracy bazy, są nadpisywane w jego zwykłej rotacji. Stripe zachowuje zapisy o już wykonanych płatnościach, bo wymagają tego od niego przepisy o płatnościach.</p>
 
   <h2>8. Twoje prawa</h2>
   <ul>
-    <li><strong>Dostęp i kopia danych:</strong> Opcje → Konto → Eksport danych. Plik JSON zawiera profil, treningi, check-iny, dane z zegarka, plany, rozmowy, notatki agentów i odpowiedzi z ankiety. Jeśli potrzebujesz czegoś, czego w pliku nie ma, napisz do nas.</li>
-    <li><strong>Sprostowanie:</strong> profil edytujesz w Opcjach albo piszesz do nas.</li>
-    <li><strong>Usunięcie:</strong> Opcje → Konto → Usuń konto. Natychmiast i nieodwracalnie. Pojedynczą rozmowę z agentem usuniesz w aplikacji; dane o zdrowiu usuwa wycofanie zgody; o usunięcie pojedynczego treningu napisz do nas.</li>
+    <li><strong>Dostęp i kopia danych:</strong> Ustawienia → Konto → Eksport danych. Plik JSON zawiera profil, treningi, check-iny, dane z zegarka, plany, rozmowy, notatki agentów i odpowiedzi z ankiety. Jeśli potrzebujesz czegoś, czego w pliku nie ma, napisz do nas.</li>
+    <li><strong>Sprostowanie:</strong> profil edytujesz w Ustawieniach albo piszesz do nas.</li>
+    <li><strong>Usunięcie:</strong> Ustawienia → Konto → Usuń konto. Natychmiast i nieodwracalnie. Pojedynczą rozmowę z agentem usuniesz w aplikacji; dane o zdrowiu usuwa wycofanie zgody; o usunięcie pojedynczego treningu napisz do nas.</li>
     <li><strong>Ograniczenie przetwarzania i sprzeciw:</strong> napisz do nas.</li>
     <li><strong>Przenoszenie danych:</strong> plik eksportu jest w formacie nadającym się do odczytu maszynowego (JSON).</li>
-    <li><strong>Wycofanie zgody:</strong> Opcje → Konto → Zgody, w każdej chwili, jak opisano w punkcie 4.</li>
+    <li><strong>Wycofanie zgody:</strong> Ustawienia → Konto → Zgody, w każdej chwili, jak opisano w punkcie 4.</li>
     <li><strong>Skarga:</strong> jeśli jesteś w UE/EOG, możesz złożyć skargę do krajowego organu ochrony danych. W Polsce jest to Prezes Urzędu Ochrony Danych Osobowych (uodo.gov.pl).</li>
   </ul>
   <p>Każdy wniosek załatwiamy najpóźniej w ciągu miesiąca. Pisz na adres z punktu 1.</p>

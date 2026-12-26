@@ -546,7 +546,7 @@
                 const data = await res.json();
 
                 if (res.status === 409) {
-                    showFitStatus(t('int.fit.exists.a') + ' ' + (data.existing?.date || '?') + ' ' + t('int.fit.exists.b') + ' (' + (data.existing?.distance_km || '?') + ' km)', 'warning');
+                    showFitStatus(t('int.fit.exists.a') + ' ' + (data.existing?.date || '?') + ' ' + t('int.fit.exists.b') + ' (' + dystTxt(data.existing?.distance_km) + ')', 'warning');
                     return;
                 }
                 if (!res.ok || !data.success) {
@@ -556,9 +556,9 @@
 
                 const p = data.parsed;
                 const details = [
-                    p.distance_km ? p.distance_km + ' km' : null,
+                    p.distance_km ? dystTxt(p.distance_km) : null,
                     p.duration_min ? p.duration_min + ' min' : null,
-                    p.avg_pace ? t('int.pace') + ' ' + p.avg_pace + '/km' : null,
+                    p.avg_pace ? t('int.pace') + ' ' + tempo(p.avg_pace) + '/' + jednDyst() : null,
                     p.avg_hr ? 'HR ' + p.avg_hr + ' bpm' : null
                 ].filter(Boolean).join(' · ');
 

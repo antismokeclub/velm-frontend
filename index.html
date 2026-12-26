@@ -7,7 +7,7 @@
   <meta name="supported-color-schemes" content="light">
   <title>velm</title>
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#F8F5EE">
+  <meta name="theme-color" content="#F5F3F0">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -65,21 +65,21 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/index.css">
   <script>
     // Force light mode on Samsung WebView and all Android browsers
     (function(){
       var s = document.documentElement.style;
       if (!document.documentElement.classList.contains('ekran-startowy'))
-        s.setProperty('background-color','#F8F5EE','important');
-      s.setProperty('color','#0F1F3D','important');
+        s.setProperty('background-color','#F5F3F0','important');
+      s.setProperty('color','#1A1A1A','important');
       s.setProperty('color-scheme','light','important');
       document.documentElement.setAttribute('data-theme','light');
     })();
   </script>
 </head>
-<body data-theme="default" style="background:#F8F5EE!important;color:var(--navy)" onload="forceLight()">
+<body data-theme="default" style="background:#F5F3F0!important;color:var(--navy)" onload="forceLight()">
 
 <!-- Znak velm i pełne logo, w którym znak jest literą „v". Źródła: ikony/znak.svg, ikony/logo.svg -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="velm-znak" viewBox="46 80 420 349"><path fill="currentColor" d="M46,128L194,97.6C211,214 231,326 260.1,425.7Q262,432 256.7,428C166,360 94,250 46,128ZM466,80L358,102.2C341,206 319,304 292.9,391.7Q291,398 295.7,393.4C373,318 433,208 466,80Z"/></symbol><symbol id="velm-logo" viewBox="0 5.2 953.7 294.3"><path fill="currentColor" d="M0 45.6 124.6 20C138.9 118 155.7 212.3 180.2 296.2Q181.8 301.5 177.4 298.2C101 240.9 40.4 148.3 0 45.6ZM353.6 5.2 262.7 23.9C248.4 111.3 229.8 193.8 207.9 267.6Q206.3 272.9 210.2 269C275.3 205.6 325.8 112.9 353.6 5.2ZM527.6 196.5C531.6 130 495.6 89 436.6 89C373.6 89 331.6 135 331.6 197C331.6 258 373.6 297 438.6 297C477.6 297 507.6 279 523.6 243C494.6 254 472.6 256 452.6 252C424.6 247 408.6 236 404.6 221.8L527.6 196.5ZM401.6 187.5C401.6 151 414.6 130 434.6 130C452.6 130 463.6 146 463.6 174.8L401.6 187.5ZM541.6 35.6 617.6 20C618.6 120 616.6 210 611.6 291.6H548.6C542.6 210 541.6 120 541.6 35.6ZM706.4 183.5C705.7 221 704.3 256 702.6 291.6H641.6C635.6 230 634.6 170 634.6 111.2L706.6 96C706.8 108.1 706.8 119.9 706.9 131.4C721.5 104.4 744.6 89 770.6 89C800.8 89 820.7 104.4 828.2 132.5C842.8 104.8 866.3 89 892.6 89C932.6 89 954.6 116 953.6 164C952.6 210 950.6 252 946.6 291.6H883.6C879.6 250 878.6 212 878.6 174C878.6 152 871.6 142 859.6 142C847.6 142 838.1 152 831.4 172.7C830.3 215.3 828.3 254.5 824.6 291.6H761.6C757.6 250 756.6 212 756.6 174C756.6 152 749.6 142 737.6 142C723.7 142 713.1 155.5 706.4 183.5Z"/></symbol></svg>

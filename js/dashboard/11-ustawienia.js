@@ -15,7 +15,7 @@
             if (!czas && !dystans) return onb.goalId ? t('gw.type.' + onb.goalId) : t('set.plan.running');
             const d = czas ? onb.time_distance : (onb.endurance_dist || onb.distance_distance);
             const wlasny = czas ? onb.time_custom_dist : (onb.endurance_dist ? onb.customDist ?? onb.distance_custom_dist : onb.distance_custom_dist);
-            if ((d === 'other' || d === 'other_dist') && wlasny) return wlasny + ' km';
+            if ((d === 'other' || d === 'other_dist') && wlasny) return dystTxt(Number(wlasny));
             return map[d] || t('set.plan.running');
         }
         // Etykieta celu dopasowana do typu: cel czasowy → "10 km · 45:00", dystansowy → sam dystans.
@@ -260,7 +260,8 @@
             const rd = document.getElementById('profil-row-dni');
             if (rd) rd.textContent = _settingsSelectedDays.length ? tp('prof.days.count', _settingsSelectedDays.length) : t('prof.days.sub');
             const rl = document.getElementById('profil-row-lang');
-            if (rl) rl.textContent = (LANG[_settingsLang] || 'Polski');
+            if (rl) rl.textContent = (LANG[_settingsLang] || 'Polski') + ' · ' + t(wMilach() ? 'prof.mi' : 'prof.km').toLowerCase();
+            document.querySelectorAll('[data-jedn-opt]').forEach(b => b.classList.toggle('sel', b.dataset.jednOpt === jednDyst()));
         }
 
         function toggleSettingsDay(btn, idx) {

@@ -10,13 +10,6 @@
                 '</div>';
         }
 
-        function _labRingCard(label, score, sub, subColor, id) {
-            return '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:16px 14px 18px;text-align:center;">' +
-                '<div style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.08em;">' + label + '</div>' +
-                _labRing(score, subColor, id) +
-                (sub ? '<div style="font-size:12px;font-weight:600;color:' + (subColor || '#6B6B6B') + ';margin-top:6px;">' + sub + '</div>' : '') +
-                '</div>';
-        }
 
         // Liczy od 0 do docelowej wartości z ease-out, jednocześnie z wypełnianiem
         // pierścienia (transition CSS na stroke-dashoffset robi samą kreskę).
@@ -47,61 +40,10 @@
             const km = Number(rp?.goalDistanceKm);
             if (Math.abs(km - 21.0975) < 0.1) return t('dist.half');
             if (Math.abs(km - 42.195) < 0.1) return t('dist.marathon');
-            return km ? (Math.round(km * 10) / 10) + ' km' : '';
+            return km ? dystTxt(km) : '';
         }
 
-        function _labLoadGauge(load) {
-            const STATUS_PL  = { low: t('lab.load.low'), optimal: t('lab.load.optimal'), elevated: t('lab.load.elevated'), high: t('lab.load.high') };
-            const STATUS_COL = { low: '#6B6B6B', optimal: '#6B8F71', elevated: '#C4A35A', high: '#C07264' };
-            const MAX = 2.0;
-            const zones = [
-                { w: 0.8, color: '#D8D2C4' },  // 0.0–0.8 niskie
-                { w: 0.5, color: '#6B8F71' },  // 0.8–1.3 optymalne
-                { w: 0.2, color: '#C4A35A' },  // 1.3–1.5 podwyższone
-                { w: 0.5, color: '#C07264' },  // 1.5–2.0 wysokie
-            ];
-            const segs = zones.map(z => '<div style="flex:' + z.w + ';background:' + z.color + ';height:100%;"></div>').join('');
-            const has = load && load.acwr != null;
-            const pos = has ? Math.max(2, Math.min(98, (load.acwr / MAX) * 100)) : null;
-            const detail = has
-                ? t('lab.load.thisweek') + ' <b style="color:#1A1A1A;font-weight:700;">' + load.acuteKm + ' km</b> · ' + t('lab.load.monthavg') + ' <b style="color:#1A1A1A;font-weight:700;">' + load.chronicKm + ' km</b>'
-                : '';
-            return '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:18px 16px;margin-top:12px;">' +
-                '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;">' +
-                    '<div style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.08em;">' + t('lab.load.title') + '</div>' +
-                    '<div id="lab-load-val" style="font-family:Outfit,sans-serif;font-size:20px;font-weight:800;color:#1A1A1A;font-variant-numeric:tabular-nums;">' + (has ? '0.00' : '—') + '</div>' +
-                '</div>' +
-                '<div style="font-size:12px;font-weight:600;color:' + (has ? STATUS_COL[load.status] || '#6B6B6B' : '#6B6B6B') + ';margin-bottom:16px;">' + (has ? (STATUS_PL[load.status] || '') : t('lab.load.nodata')) + '</div>' +
-                '<div style="position:relative;">' +
-                    (has ? '<div id="lab-load-marker" style="position:absolute;left:0%;top:-7px;transform:translateX(-50%);width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid #1A1A1A;opacity:0;"></div>' : '') +
-                    '<div style="height:10px;border-radius:6px;overflow:hidden;display:flex;">' + segs + '</div>' +
-                '</div>' +
-                '<div style="display:flex;justify-content:space-between;margin-top:8px;font-size:9.5px;font-weight:700;color:#B0A89E;letter-spacing:0.03em;text-transform:uppercase;">' +
-                    '<span>' + t('lab.load.low.short') + '</span><span>' + t('lab.load.optimal') + '</span><span>' + t('lab.load.high.short') + '</span>' +
-                '</div>' +
-                (detail ? '<div style="font-size:11.5px;color:#6B6B6B;margin-top:12px;padding-top:12px;border-top:1px solid #F0EDE8;line-height:1.4;">' + detail + '</div>' : '') +
-                '</div>';
-        }
 
-        function _labAnimateGauge(load) {
-            const marker = document.getElementById('lab-load-marker');
-            const val = document.getElementById('lab-load-val');
-            if (!val || !load || load.acwr == null) return;
-            const targetPos = Math.max(2, Math.min(98, (load.acwr / 2.0) * 100));
-            if (marker) {
-                marker.style.transition = 'left 900ms cubic-bezier(0.22,1,0.36,1), opacity 300ms ease';
-                requestAnimationFrame(() => requestAnimationFrame(() => {
-                    marker.style.left = targetPos.toFixed(1) + '%';
-                    marker.style.opacity = '1';
-                }));
-            }
-            const duration = 900, start = performance.now(), ease = t => 1 - Math.pow(1 - t, 3);
-            (function tick(now) {
-                const t = Math.min((now - start) / duration, 1);
-                val.textContent = (load.acwr * ease(t)).toFixed(2);
-                if (t < 1) requestAnimationFrame(tick);
-            })(start);
-        }
 
         // Wykres trendu — wzorowany 1:1 na karcie "Sen"/"Tętno Spoczynkowe"
         // (renderSimpleChart, ~5124: prawdziwa oś Y z wartościami, pionowe kreski
@@ -121,7 +63,7 @@
         function _labTrendSVG(points, opts) {
             const { invert = true, color = '#1A1A1A', lineId, tipId, refLine, dotColorFor, yFmt } = opts || {};
             const W = 320, H = 172;
-            const pL = 30, pR = 10, pT = 16, pB = 16;
+            const pL = yFmt ? 46 : 28, pR = 10, pT = 16, pB = 12;
             const cW = W - pL - pR, cH = H - pT - pB;
             const n = points.length;
 
@@ -147,7 +89,7 @@
             const yLabels = gridFracs.map(f => {
                 const y = pT + f * cH;
                 const v = invert ? (yHi - f * span) : (yLo + f * span);
-                return `<text x="${(pL - 6).toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="8" fill="#6B6B6B" font-family="Inter,sans-serif">${fmt(v)}</text>`;
+                return `<text x="${(pL - 6).toFixed(1)}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="11" fill="#6B6B6B" font-family="Inter,sans-serif">${fmt(v)}</text>`;
             }).join('');
 
             let segments = [], cur = [];
@@ -201,7 +143,7 @@
 
             const refLineHtml = (refLine && refLine.value != null) ? (() => {
                 const ry = yAt(refLine.value).toFixed(1);
-                const lbl = refLine.label ? `<text x="${(pL + cW).toFixed(1)}" y="${(parseFloat(ry) - 6).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#B08A3E" font-family="Inter,sans-serif" font-weight="700">${refLine.label}</text>` : '';
+                const lbl = refLine.label ? `<text x="${(pL + cW).toFixed(1)}" y="${(parseFloat(ry) - 6).toFixed(1)}" text-anchor="end" font-size="12" fill="#8A6A1F" font-family="Inter,sans-serif" font-weight="700">${refLine.label}</text>` : '';
                 return `<line x1="${pL}" y1="${ry}" x2="${(pL + cW).toFixed(1)}" y2="${ry}" stroke="#C4A35A" stroke-width="1.3" stroke-dasharray="5 3"/>${lbl}`;
             })() : '';
 
@@ -325,11 +267,7 @@
         }
 
         function _labFormaTile(label, val, col, sub) {
-            return '<div style="background:#F8F5EE;border-radius:14px;padding:12px 8px;text-align:center;">' +
-                '<div style="font-size:9.5px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">' + label + '</div>' +
-                '<div style="font-family:Outfit,sans-serif;font-size:16px;font-weight:800;color:' + col + ';font-variant-numeric:tabular-nums;">' + val + '</div>' +
-                (sub ? '<div style="font-size:9px;color:#B0A89E;margin-top:3px;line-height:1.3;">' + sub + '</div>' : '') +
-                '</div>';
+            return `<div><span>${label}</span><b style="color:${col}">${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
         }
 
         // ── EFEKTYWNOŚĆ BIEGU: ile uderzeń serca kosztuje kilometr ──────────
@@ -345,68 +283,45 @@
             if (!eff || eff.beatsPerKm == null) return '';
 
             const KIER = {
-                poprawa:     { col: '#6B8F71', txt: t('lab.eff.better'),  ikona: '▼' },
-                pogorszenie: { col: '#C07264', txt: t('lab.eff.worse'),   ikona: '▲' },
+                poprawa:     { col: '#4A6B50', txt: t('lab.eff.better'),  ikona: '▼' },
+                pogorszenie: { col: '#A4513F', txt: t('lab.eff.worse'),   ikona: '▲' },
                 stabilnie:   { col: '#6B6B6B', txt: t('lab.eff.stable'),  ikona: '—' }
             };
             const k = KIER[eff.kierunek] || KIER.stabilnie;
             // Delta ujemna = mniej uderzeń na kilometr = lepiej. Pokazujemy wartość
             // bezwzględną razem ze strzałką, żeby minus nie mylił się z „gorzej".
             const delta = eff.delta != null && eff.delta !== 0
-                ? k.ikona + ' ' + Math.abs(eff.delta) + ' ' + t('lab.eff.unit')
+                ? k.ikona + ' ' + Math.abs(wMilach() ? Math.round(eff.delta * 1.609344) : eff.delta) + ' ' + t('lab.eff.unit')
                 : t('lab.eff.nodelta');
 
-            return '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:16px 18px;margin-top:12px;">' +
-                '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">' +
-                    '<div style="min-width:0;">' +
-                        '<div style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.08em;">' + t('lab.eff.title') + '</div>' +
-                        '<div style="font-size:12.5px;color:#6B6B6B;margin-top:3px;line-height:1.45;">' + t('lab.eff.sub') + '</div>' +
-                    '</div>' +
-                    '<div style="text-align:right;flex-shrink:0;">' +
-                        '<div style="font-family:Outfit,sans-serif;font-size:26px;font-weight:800;color:#1A1A1A;line-height:1;letter-spacing:-0.02em;">' + eff.beatsPerKm + '</div>' +
-                        '<div style="font-size:11px;font-weight:600;color:' + k.col + ';margin-top:4px;white-space:nowrap;">' + delta + '</div>' +
-                    '</div>' +
-                '</div>' +
-                (eff.kierunek ? '<div style="font-size:12px;color:' + k.col + ';margin-top:10px;padding-top:10px;border-top:1px solid #F0EDE8;line-height:1.45;">' + k.txt + '</div>' : '') +
-            '</div>';
+            return `<section class="lab-card n-karta n-lab"><div class="n-lab-glowa"><h2>${t('lab.eff.title')}</h2><em style="color:${k.col}">${delta}</em></div>
+                <div class="n-lab-czas n-mniejszy">${wMilach() ? Math.round(eff.beatsPerKm * 1.609344) : eff.beatsPerKm}</div><p class="n-szary">${tekstJedn(t('lab.eff.sub'))}${eff.kierunek ? ' ' + tekstJedn(k.txt) : ''}</p></section>`;
         }
 
         function _labFormaCard(d) {
             const tr = d.trends || {};
             const hasPace = tr.paceSec != null && tr.paceDeltaSec != null;
 
-            const header = '<div style="margin-top:20px;">' +
-                '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;">' +
-                    '<div style="font-family:Outfit,sans-serif;font-size:18px;font-weight:800;color:#1A1A1A;letter-spacing:-0.01em;">' + t('lab.forma.title') + '</div>' +
-                    '<div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;">' + t('agent.analityk.name') + '</div>' +
-                '</div>' +
-                '<div style="font-size:12px;color:#6B6B6B;margin-bottom:10px;line-height:1.4;">' + t('lab.forma.sub') + '</div>';
-
-            if (!hasPace) {
-                return header +
-                    '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:28px 20px;text-align:center;">' +
-                        '<div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-bottom:4px;">' + t('lab.forma.nodata.title') + '</div>' +
-                        '<div style="font-size:13px;color:#6B6B6B;line-height:1.5;">' + t('lab.forma.nodata.desc') + '</div>' +
-                    '</div></div>';
-            }
+            // Bez kilku tygodni biegania nie ma czego oceniać, a pusta karta tylko zajmuje miejsce.
+            if (!hasPace) return '';
 
             const score = _labFormaScore(d);
-            const col = score >= 70 ? '#6B8F71' : (score >= 45 ? '#C4A35A' : '#C07264');
+            const col = score >= 70 ? '#4A6B50' : (score >= 45 ? '#8A6A1F' : '#A4513F');
             const verdict = score >= 70 ? t('lab.verdict.up') : (score >= 45 ? t('lab.verdict.stable') : t('lab.verdict.down'));
 
             const dl = tr.paceDeltaSec;
             const hasHr = tr.avgHr != null && tr.hrDelta != null;
             const loadStatusPl = { low: t('lab.load.low.short'), optimal: t('lab.load.optimal'), elevated: t('lab.load.elevated'), high: t('lab.load.high.short') };
-            const loadCol = { low: '#6B6B6B', optimal: '#6B8F71', elevated: '#C4A35A', high: '#C07264' };
+            const loadCol = { low: '#6B6B6B', optimal: '#4A6B50', elevated: '#8A6A1F', high: '#A4513F' };
             const sleepT = d.sleep && d.sleep.trend != null ? d.sleep.trend : null;
 
             const tiles =
-                _labFormaTile(t('home.pace'), (dl < 0 ? '▲' : dl > 0 ? '▼' : '=') + ' ' + Math.abs(dl) + 's', dl <= 0 ? '#6B8F71' : '#C07264', t('lab.sub.vs2w')) +
+                _labFormaTile(t('home.pace'), (dl < 0 ? '▲' : dl > 0 ? '▼' : '=') + ' ' + Math.round(Math.abs(dl) * (wMilach() ? 1.609344 : 1)) + ' s', dl <= 0 ? '#4A6B50' : '#A4513F', t('lab.sub.vs2w')) +
                 _labFormaTile(t('cal.hr'), hasHr ? (tr.hrDelta < 0 ? '▼' : tr.hrDelta > 0 ? '▲' : '=') + ' ' + Math.abs(tr.hrDelta) : '—',
-                    hasHr ? (tr.hrDelta <= 0 ? '#6B8F71' : '#C07264') : '#C8C2B8', hasHr ? t('lab.sub.sameeffort') : t('lab.sub.nowatch')) +
+                    hasHr ? (tr.hrDelta <= 0 ? '#4A6B50' : '#A4513F') : '#C8C2B8', hasHr ? t('lab.sub.sameeffort') : t('lab.sub.nowatch')) +
                 _labFormaTile(t('lab.load.title'), d.load ? (loadStatusPl[d.load.status] || '—') : '—', d.load ? (loadCol[d.load.status] || '#6B6B6B') : '#C8C2B8', t('lab.sub.thisweek')) +
-                _labFormaTile(t('metric.sleep'), sleepT != null ? (sleepT > 0 ? '▲ +' + sleepT : sleepT < 0 ? '▼ ' + sleepT : '= 0') : '—',
-                    sleepT != null ? (sleepT >= 0 ? '#6B8F71' : '#C07264') : '#C8C2B8', t('lab.sub.vslastweek'));
+                _labFormaTile(t('metric.sleep'), sleepT != null ? (sleepT > 0 ? '▲ ' + sleepT : sleepT < 0 ? '▼ ' + Math.abs(sleepT) : '= 0') : '—',
+                    sleepT != null ? (sleepT >= 0 ? '#4A6B50' : '#A4513F') : '#C8C2B8', t('lab.sub.vslastweek'));
 
             // User odrzucił pojedynczy pierścień — chce widzieć TREND w czasie ("czy
             // idzie w górę"). Wymóg ≥3 ważnych punktów (spośród 8 tyg. historii + dziś)
@@ -418,12 +333,12 @@
             if (validCount >= 3) {
                 const chart = _labTrendSVG(points, {
                     invert: true, color: '#1A1A1A', lineId: 'lab-forma-line', tipId: 'lab-forma',
-                    dotColorFor: v => v >= 70 ? '#6B8F71' : (v >= 45 ? '#C4A35A' : '#C07264')
+                    dotColorFor: v => v >= 70 ? '#4A6B50' : (v >= 45 ? '#8A6A1F' : '#A4513F')
                 });
                 const firstValid = points.find(p => p.y != null);
                 const delta = (firstValid && firstValid.y !== score) ? score - firstValid.y : null;
                 const deltaPill = delta != null
-                    ? _labPill((delta >= 0 ? '▲ +' : '▼ ') + Math.abs(delta), delta >= 0 ? '#6B8F71' : '#C07264')
+                    ? _labPill((delta >= 0 ? '▲ +' : '▼ ') + Math.abs(delta), delta >= 0 ? '#4A6B50' : '#A4513F')
                     : '';
                 bodyHtml =
                     '<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">' +
@@ -439,11 +354,8 @@
                     '<div style="font-size:11.5px;color:#B0A89E;margin-top:10px;">' + t('lab.chart.soon') + '</div>';
             }
 
-            return header +
-                '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:24px 20px 20px;text-align:center;position:relative;">' +
-                    bodyHtml +
-                    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px;">' + tiles + '</div>' +
-                '</div></div>';
+            return `<section class="lab-card n-karta n-lab"><h2>${t('lab.forma.title')}</h2><p class="n-szary">${t('lab.forma.sub')}</p>
+                <div class="n-forma">${bodyHtml}</div><div class="n-kafelki n-forma-kafle">${tiles}</div></section>`;
         }
 
         // Surowe sygnały z backendu (formaHistory) → punkty wykresu, licząc KAŻDY
@@ -468,77 +380,68 @@
             return pts;
         }
 
-        // Przewidywany czas wyścigu — druga nowa sekcja, pod Formą. Zakotwiczenie
-        // (anchor) to najlepszy niedawny wysiłek strukturalny (interwały/tempo z
-        // realnym tempem odcinka) albo, jako fallback niższej pewności, bieg z
-        // zegarka — formuła Riegela (backend, lib/racePrediction.js) ekstrapoluje z
-        // tego na dystans celu z onboardingu. Brak anchora = pusta sekcja/empty-state,
-        // NIGDY ekstrapolacja z samych easy runów (ta sama lekcja co ACWR=4.0).
-        // Podpis "na podstawie" jest nieopcjonalny — user explicite odrzucił czarną
-        // skrzynkę przy "Analizie AI" (runda 4); tu grounding jest jawny i krótki.
-        function _labRacePredictionCard(rp) {
-            if (!rp) return ''; // brak celu wyścigu z onboardingu — sekcja się nie pokazuje
+        const _LAB_RODZAJ = { 'interwały': () => TYPE_LABEL('interval').toLowerCase(), 'tempo': () => TYPE_LABEL('tempo').toLowerCase(), 'zawody': () => t('lab.bt.race'), 'bieg': () => t('lab.bt.run') };
 
-            const header = '<div style="margin-top:20px;">' +
-                '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;">' +
-                    '<div style="font-family:Outfit,sans-serif;font-size:18px;font-weight:800;color:#1A1A1A;letter-spacing:-0.01em;">' + t('lab.race.title') + '</div>' +
-                    '<div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;">' + _labDystans(rp) + '</div>' +
-                '</div>' +
-                '<div style="font-size:12px;color:#6B6B6B;margin-bottom:10px;line-height:1.4;">' + t('lab.race.sub') + '</div>';
-
-            if (!rp.current) {
-                return header +
-                    '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:28px 20px;text-align:center;">' +
-                        '<div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-bottom:4px;">' + t('lab.race.nodata.title') + '</div>' +
-                        '<div style="font-size:13px;color:#6B6B6B;line-height:1.5;">' + t('lab.race.nodata.desc') + '</div>' +
-                    '</div></div>';
-            }
-
-            const histArr = rp.history || [];
-            const points = histArr.map((h, i) => {
-                const weeksAgo = histArr.length - i;
-                return {
-                    y: h.predictedSec,
-                    label: weeksAgo === 1 ? t('lab.weekago1') : t('lab.weeksago').replace('{n}', weeksAgo),
-                    sub: h.predictedSec != null ? _labFmtRaceTime(h.predictedSec) + (h.basedOn ? ' · ' + h.basedOn.type : '') : t('lab.nodata.short')
-                };
-            });
-            points.push({
-                y: rp.current.predictedSec, label: t('lab.today'),
-                sub: _labFmtRaceTime(rp.current.predictedSec) + (rp.current.basedOn ? ' · ' + rp.current.basedOn.type : '')
-            });
-            const validCount = points.filter(p => p.y != null).length;
-
-            let bodyHtml =
-                '<div id="lab-race-num" style="font-family:Outfit,sans-serif;font-size:38px;font-weight:800;color:#1A1A1A;font-variant-numeric:tabular-nums;line-height:1;">' + _labFmtRaceTime(0) + '</div>' +
-                '<div style="margin-top:10px;">' + _labPill(t('lab.race.basedon') + ' ' + _labBasedOnText(rp.current.basedOn), '#6B6B6B') + '</div>';
-
-            if (validCount >= 3) {
-                const goalSec = rp.goalTimeSec;
-                const refLine = goalSec != null ? { value: goalSec, label: t('lab.race.goal') + ' ' + _labFmtRaceTime(goalSec) } : undefined;
-                const chart = _labTrendSVG(points, {
-                    invert: false, color: '#1A1A1A', lineId: 'lab-race-line', tipId: 'lab-race', refLine,
-                    yFmt: _labFmtRaceTime,
-                    dotColorFor: goalSec != null ? (v => v <= goalSec ? '#6B8F71' : (v <= goalSec * 1.05 ? '#C4A35A' : '#C07264')) : undefined
-                });
-                if (chart) {
-                    bodyHtml += '<div style="font-size:12px;color:#6B6B6B;margin:10px 0 2px;">' + t('lab.chart.hint') + '</div>' +
-                        chart.html +
-                        '<div style="display:flex;justify-content:space-between;font-size:11px;color:#B0A89E;margin-top:4px;"><span>' + t('lab.chart.from') + '</span><span>' + t('lab.chart.today') + '</span></div>';
-                }
-            }
-
-            return header +
-                '<div class="lab-card" style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:24px 20px 20px;text-align:center;position:relative;">' +
-                    bodyHtml +
-                '</div></div>';
+        function _labBasedOnText(b) {
+            if (!b) return '';
+            const co = (_LAB_RODZAJ[b.type] || (() => sanitizeHTML(b.type || '')))();
+            return [co + ' ' + dystTxt(b.distanceKm), b.date ? _i18nDate(dzienLokalny(b.date), { day: 'numeric', month: 'long' }) : ''].filter(Boolean).join(', ') + (b.confidence === 'low' ? t('lab.basedon.lowconf') : '');
         }
 
-        function _labBasedOnText(basedOn) {
-            if (!basedOn) return '';
-            const dateTxt = basedOn.date ? new Date(basedOn.date + 'T00:00:00').toLocaleDateString(_appLang, { day: 'numeric', month: 'numeric' }) : '';
-            const confNote = basedOn.confidence === 'low' ? t('lab.basedon.lowconf') : '';
-            return basedOn.type + ' ' + basedOn.distanceKm + 'km' + (dateTxt ? ', ' + dateTxt : '') + confNote;
+        // Pierwsza karta w Laboratorium: po to człowiek tu wchodzi, „ile bym dziś pobiegł".
+        function _labRacePredictionCard(rp) {
+            if (!rp) return '';
+            const nazwa = _labDystans(rp), naglowek = `<h2>${_capFirst(t('lab.race.if').replace('{d}', nazwa))}</h2>`;
+            if (!rp.current) return `<section class="lab-card n-karta n-lab">${naglowek}<p class="n-szary">${t('lab.race.nodata.desc')}</p></section>`;
+
+            const hist = rp.history || [], teraz = rp.current.predictedSec, cel = rp.goalTimeSec;
+            const opis = (s, b) => _labFmtRaceTime(s) + (b ? ' · ' + (_LAB_RODZAJ[b.type] || (() => b.type))() : '');
+            const punkty = hist.map((h, i) => {
+                const ile = hist.length - i;
+                return { y: h.predictedSec, label: ile === 1 ? t('lab.weekago1') : t('lab.weeksago').replace('{n}', ile), sub: h.predictedSec != null ? opis(h.predictedSec, h.basedOn) : t('lab.nodata.short') };
+            });
+            punkty.push({ y: teraz, label: t('lab.today'), sub: opis(teraz, rp.current.basedOn) });
+
+            const dawniej = hist.length >= 4 ? hist[hist.length - 4].predictedSec : null, roz = dawniej != null ? dawniej - teraz : null;
+            const zmiana = roz == null ? '' : Math.abs(roz) < 20 ? `<p class="n-roznica n-szara">${t('lab.race.same')}</p>`
+                : `<p class="n-roznica${roz < 0 ? ' brak' : ''}">${t(roz > 0 ? 'lab.race.faster' : 'lab.race.slower').replace('{t}', _labFmtRaceTime(Math.abs(roz)))}</p>`;
+            const wykres = punkty.filter(p => p.y != null).length < 3 ? null : _labTrendSVG(punkty, {
+                invert: false, color: '#1A1A1A', lineId: 'lab-race-line', tipId: 'lab-race', yFmt: _labFmtRaceTime,
+                refLine: cel != null ? { value: cel, label: t('lab.race.goal') + ' ' + _labFmtRaceTime(cel) } : undefined
+            });
+            return `<section class="lab-card n-karta n-lab">${naglowek}<div class="n-lab-czas">${_labFmtRaceTime(teraz)}</div>${zmiana}
+                ${wykres ? wykres.html + `<div class="n-os"><span>${t('lab.chart.from')}</span><span>${t('lab.chart.today')}</span></div>` : cel != null ? `<p class="n-szary">${t('lab.race.goal')}: ${_labFmtRaceTime(cel)}</p>` : ''}
+                <p class="n-szary">${t('lab.race.from').replace('{x}', _labBasedOnText(rp.current.basedOn))}</p></section>`;
+        }
+
+        /** Sen, HRV i tętno względem własnej normy. Te same progi co zdanie na Domu. */
+        function _labReadyCard(d) {
+            const r = d.readiness, tytul = t('lab.ready.title');
+            const dz = r?.dane || {}, w = [];
+            const rzad = (nazwa, wartosc, ocena, uwaga, m) => w.push(`<button type="button" class="n-rzad" onclick="openMetricDetails('${m}')"><span>${nazwa}</span><b>${wartosc}</b><em${uwaga ? ' class="uwaga"' : ''}>${ocena}</em><i aria-hidden="true">›</i></button>`);
+            if (dz.sen) {
+                const roz = dz.senBaza ? dz.sen - dz.senBaza : null, krotko = dz.sen < 6, mniej = roz != null && roz <= -0.5;
+                rzad(t('metric.sleep'), senTxt(dz.sen), t(krotko ? 'lab.r.short' : mniej ? 'lab.r.less' : 'lab.r.ok'), krotko || mniej, 'sleep');
+            }
+            if (dz.hrv) rzad('HRV', Math.round(dz.hrv) + ' ms', dz.hrvBaza ? t(dz.hrv < dz.hrvBaza * 0.9 ? 'lab.r.lower' : 'lab.r.ok') : '', dz.hrvBaza && dz.hrv < dz.hrvBaza * 0.9, 'hr');
+            if (dz.tetno) rzad(t('lab.r.hr'), Math.round(dz.tetno), dz.tetnoBaza ? t(dz.tetno - dz.tetnoBaza >= 3.5 ? 'lab.r.higher' : 'lab.r.ok') : '', dz.tetnoBaza && dz.tetno - dz.tetnoBaza >= 3.5, 'hr');
+            if (d.sleep?.score != null && d.sleep.srednioGodzin != null) rzad(t('lab.r.sleep7'), senTxt(d.sleep.srednioGodzin), t('lab.r.score').replace('{n}', d.sleep.score), d.sleep.score < 45, 'sleep');
+            const rzedy = w.length ? `<div class="n-rzedy">${w.join('')}</div>` : '';
+            if (!r || r.date !== todayStr()) {
+                return `<section class="lab-card n-karta n-lab"><h2>${tytul}</h2><p class="n-szary">${r ? t('lab.ready.old').replace('{d}', _i18nDate(dzienLokalny(r.date), { day: 'numeric', month: 'long' })).replace('{n}', r.score) : t('rd.none.d')}</p>${rzedy}
+                    ${_juzRano() ? `<button type="button" class="n-drugi obrys" onclick="porannyCheckin()">${t('home.checkin.start')}</button>` : ''}</section>`;
+            }
+            return `<section class="lab-card n-karta n-lab"><div class="n-lab-glowa"><h2>${tytul}</h2><b style="color:${KOLOR_FORMY(r.score)}">${r.score}</b></div><p class="n-szary">${sanitizeHTML(_radaDnia(r.score))}${r.karaObciazenie >= 8 ? '. ' + t('rd.hardyday') : ''}</p>${rzedy}</section>`;
+        }
+
+        // Cztery ostatnie siódemki dni. „27 km w 7 dni, zwykle robisz 33" mówi więcej niż ACWR 0,82.
+        function _labLoadCard(load) {
+            if (!load) return '';
+            const s = load.tygodnie || [], max = Math.max(...s, 1);
+            const STAN = { low: ['lab.load.low.short', ''], optimal: ['lab.load.optimal', ''], elevated: ['lab.load.elevated', 'uwaga'], high: ['lab.load.high', 'alarm'] }[load.status] || ['lab.load.optimal', ''];
+            const slupki = s.length ? `<div class="n-slupki" role="img" aria-label="${s.map(x => dystTxt(x)).join(', ')}">${s.map((x, i) => `<div><b>${dyst(x, 0)}</b><i style="height:${Math.max(4, Math.round(x / max * 84))}px"${i === s.length - 1 ? ' class="teraz"' : ''}></i><span>${i === s.length - 1 ? t('lab.load.now') : t('lab.load.ago').replace('{n}', s.length - 1 - i)}</span></div>`).join('')}</div>` : '';
+            return `<section class="lab-card n-karta n-lab"><div class="n-lab-glowa"><h2>${t('lab.load.title')}</h2><em class="${STAN[1]}">${t(STAN[0])}</em></div>${slupki}
+                <p class="n-szary">${t('lab.load.say').replace('{a}', dystTxt(load.acuteKm)).replace('{b}', dystTxt(load.chronicKm))}</p></section>`;
         }
 
         let _labLoadGen = 0;
@@ -549,103 +452,16 @@
             try {
                 const d = await apiFetch('/api/lab/' + currentUserId);
                 if (gen !== _labLoadGen) return;
+                window._lab = d;
+                el.innerHTML = _labRacePredictionCard(d.racePrediction) + _labReadyCard(d) + _labLoadCard(d.load) + _labEfficiencyCard(d.trends && d.trends.efficiency) + _labFormaCard(d);
 
-                // ── Gotowość + Sleep Score: pierścienie 0-100 ──
-                const ringCards = [];
-
-                if (d.readiness) {
-                    const r = d.readiness.score;
-                    const col = r >= 70 ? '#6B8F71' : (r >= 45 ? '#C4A35A' : '#C07264');
-                    // Kara za wczorajszy trening jest WYJASNIANA. Bez tego zawodnik
-                    // widzi nizsza gotowosc po dobrze przespanej nocy i nie wie dlaczego —
-                    // a to najszybszy sposob, zeby przestal ufac liczbie.
-                    const kara = d.readiness.karaObciazenie;
-                    const lbl = kara ? t('lab.ready.afterhard')
-                        : (r >= 70 ? t('lab.ready.good') : (r >= 45 ? t('lab.ready.mid') : t('lab.ready.low')));
-                    ringCards.push(_labRingCard(t('lab.ready.title'), r, lbl, col, 'lab-ring-readiness'));
-                } else {
-                    ringCards.push(_labRingCard(t('lab.ready.title'), null, t('lab.ready.nocheckin'), null, 'lab-ring-readiness'));
-                }
-
-                if (d.sleep && d.sleep.score != null) {
-                    const s = d.sleep.score, slTrend = d.sleep.trend;
-                    const col = s >= 70 ? '#6B8F71' : (s >= 45 ? '#C4A35A' : '#C07264');
-                    // Godziny i regularnosc zamiast samego trendu: "82" nic nie mowi,
-                    // "7,4 h, wahania +/-0,4 h" mowi wszystko. Trend schodzi na drugi plan,
-                    // bo to liczba wzgledna, a zawodnik chce najpierw wiedziec ILE spal.
-                    const slH = d.sleep.srednioGodzin, slReg = d.sleep.regularnoscH;
-                    const trendTxt = slTrend == null ? t('lab.sleep.last7')
-                        : (slTrend > 0 ? '▲ +' + slTrend : (slTrend < 0 ? '▼ ' + slTrend : t('lab.sleep.same')));
-                    const sub = slH != null
-                        ? slH.toString().replace('.', ',') + ' h'
-                          + (slReg != null ? ' · ' + t('lab.sleep.reg') + ' ±' + slReg.toString().replace('.', ',') + ' h' : '')
-                        : trendTxt;
-                    ringCards.push(_labRingCard('velm Sleep Score', s, sub, col, 'lab-ring-sleep'));
-                } else {
-                    ringCards.push(_labRingCard('velm Sleep Score', null, t('lab.sleep.nodata'), null, 'lab-ring-sleep'));
-                }
-
-                // ── Obciążenie: skala na pełną szerokość ──
-                const loadHtml = _labLoadGauge(d.load);
-
-                // ── Forma: wykres trendu (fallback: pierścień) + 4 kafelki wspierające ──
-                const formaHtml = _labFormaCard(d);
-
-                // ── Przewidywany czas wyścigu: wykres trendu pod Formą ──
-                const raceHtml = _labRacePredictionCard(d.racePrediction);
-
-                const effHtml = _labEfficiencyCard(d.trends && d.trends.efficiency);
-
-                el.innerHTML =
-                    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' + ringCards.join('') + '</div>'
-                    + loadHtml + effHtml + formaHtml + raceHtml;
-
-                // Wypełnienie pierścieni i wjazd wskaźnika na skali — osobno od
-                // fade-in kart poniżej, żeby liczby/kreska ożywały PO tym jak karta
-                // jest już widoczna, a nie w tej samej klatce
-                setTimeout(() => {
-                    if (gen !== _labLoadGen) return;
-                    if (d.readiness) _labAnimateRing('lab-ring-readiness', d.readiness.score);
-                    if (d.sleep && d.sleep.score != null) _labAnimateRing('lab-ring-sleep', d.sleep.score);
-                    _labAnimateGauge(d.load);
-
-                    const formaPoints = _labFormaChartPoints(d.formaHistory, d);
-                    const formaScore = _labFormaScore(d);
-                    if (formaPoints.filter(p => p.y != null).length >= 3) {
-                        _labAnimateTrendChart('lab-forma-line', 'lab-forma-num', formaScore);
-                    } else if (formaScore != null) {
-                        _labAnimateRing('lab-ring-forma', formaScore);
-                    }
-
-                    if (d.racePrediction && d.racePrediction.current) {
-                        const rpPoints = (d.racePrediction.history || []).map(h => ({ y: h.predictedSec }));
-                        rpPoints.push({ y: d.racePrediction.current.predictedSec });
-                        if (rpPoints.filter(p => p.y != null).length >= 3) {
-                            _labAnimateTrendChart('lab-race-line', 'lab-race-num', d.racePrediction.current.predictedSec, _labFmtRaceTime);
-                        } else {
-                            const numEl = document.getElementById('lab-race-num');
-                            if (numEl) numEl.textContent = _labFmtRaceTime(d.racePrediction.current.predictedSec);
-                        }
-                    }
-                }, 200);
-
-                // Wejście kart: fade + rise, stagger 50ms
-                el.querySelectorAll('.lab-card').forEach((c, i) => {
-                    c.style.opacity = '0';
-                    c.style.transform = 'translate3d(0,8px,0)';
-                    c.style.transition = 'opacity 350ms cubic-bezier(0.23,1,0.32,1) ' + (i * 50) + 'ms, transform 350ms cubic-bezier(0.23,1,0.32,1) ' + (i * 50) + 'ms';
-                    requestAnimationFrame(() => requestAnimationFrame(() => {
-                        c.style.opacity = '1';
-                        c.style.transform = 'translate3d(0,0,0)';
-                    }));
-                });
+                const forma = _labFormaScore(d);
+                if (_labFormaChartPoints(d.formaHistory, d).filter(p => p.y != null).length >= 3) _labAnimateTrendChart('lab-forma-line', 'lab-forma-num', forma);
+                else if (forma != null) _labAnimateRing('lab-ring-forma', forma);
+                _labAnimateTrendChart('lab-race-line');
             } catch (e) {
                 if (gen !== _labLoadGen) return;
-                el.innerHTML = '<div style="background:#fff;border:1px solid #EBEBEB;border-radius:20px;padding:20px;text-align:center;">' +
-                    '<div style="font-size:14px;font-weight:600;color:#1A1A1A;margin-bottom:4px;">' + t('lab.err.title') + '</div>' +
-                    '<div style="font-size:13px;color:#6B6B6B;margin-bottom:12px;">' + t('lab.err.desc') + '</div>' +
-                    '<button onclick="loadLab()" style="padding:10px 20px;min-height:44px;background:transparent;border:1px solid #1A1A1A;border-radius:12px;font-size:14px;font-weight:600;color:#1A1A1A;cursor:pointer;font-family:Inter,sans-serif;touch-action:manipulation;">' + t('lab.err.retry') + '</button></div>';
+                el.innerHTML = `<section class="n-karta n-lab"><h2>${t('lab.err.title')}</h2><p class="n-szary">${t('lab.err.desc')}</p><button type="button" class="n-drugi obrys" onclick="loadLab()">${t('com.retry')}</button></section>`;
                 console.error('loadLab błąd:', e.message);
             }
         }
-
