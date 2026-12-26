@@ -13,13 +13,14 @@ aspireflow/                — frontend repo (this one)
   css/dashboard.css       — dashboard stylesheet   (~2 640 lines)
   css/index.css           — onboarding stylesheet  (~600 lines)
   js/index.js             — onboarding wizard      (~2 570 lines)
-  js/dashboard/           — dashboard app, split into 22 files loaded IN ORDER:
+  js/dashboard/           — dashboard app, split into 23 files loaded IN ORDER:
       00-jednostki.js     — km/mi: dyst(), dystTxt(), tempo(), tekstJedn(), doKm()
       01-core.js          — auth guard, sanitizeHTML, tokens, apiFetch
       02-profil.js  03-rozmowy.js  04-home.js  05-kalendarz.js
       06-statystyki-wspolne.js  07-laboratorium.js  08-statystyki.js
       09-nawigacja.js  10-kreator-celu.js  11-ustawienia.js
       12-i18n.js (largest, ~1 700)  13-subskrypcja.js  14-integracje.js
+      14b-powiadomienia.js — reminders: permission, hour, sync; Play app schedules them locally
       15-historia.js  16-narada.js  17-czat.js  18-dzis.js
       19-konto.js         — API_BASE, VELM_BUILD, login, bootstrap IIFE
       20-checkin.js (~1 350)  21-start.js — runs last
@@ -86,6 +87,9 @@ cd velm-backend && node server.js
   Home strip, Lab card and the after-save bubble all take their sentence from `_dysZdanie()` in `07-laboratorium.js`.
   Effort and sleep ratings never change it, so honesty is free. "Nie licz tego dnia" (`_dysNieLicz()`) must keep working without Premium,
   and a user with no coach messages left must not be sent to the paywalled chat from this card.
+- Notifications: what and when is decided only by the backend (`lib/powiadomienia.js`). Ask for permission only from a tap (iPhone requires it),
+  never on load. In the Play app `LocalNotifications` plans them from `calendarPlan`; keep `isExactNotification: false`,
+  otherwise Android opens a system screen on every schedule. `sw.js` shows them (`push`, `notificationclick`).
 - Home, Coach and Lab use the `.n-*` classes at the end of `css/dashboard.css`: white card, radius 20,
   54px black button with radius 14, Outfit for numbers and titles, Inter for text.
 - `js/dashboard/*` are **classic scripts, loaded in numbered order, sharing one

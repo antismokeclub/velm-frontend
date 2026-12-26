@@ -19,7 +19,7 @@
 
         // Stempel buildu â€” dowĂłd na urzÄ…dzeniu, ĹĽe dziaĹ‚a Ĺ›wieĹĽy kod (trzymaÄ‡
         // w zgodzie z CACHE_VERSION w sw.js; bump przy kaĹĽdym deployu frontendu)
-        const VELM_BUILD = 'v127';
+        const VELM_BUILD = 'v128';
         console.log('velm build', VELM_BUILD, navigator.userAgent);
 
         async function hardReloadApp() {
@@ -160,6 +160,7 @@
         async function doLogout() {
             if (!confirm(t('acc.logout.confirm'))) return;
             // Best-effort backend invalidation (bumps token_version) â€” never block logout on failure
+            await odepnijPowiadomienia();
             try {
                 await authFetch(`${API_BASE}/api/logout`, { method: 'POST', headers: authHeaders() });
             } catch (e) { /* network down â€” local cleanup still happens */ }
@@ -216,6 +217,7 @@
                     alert(apiErr(data, 'err.server') + ` (${res.status})`);
                     return;
                 }
+                await odepnijPowiadomienia();
                 alert(t('acc.delete.done'));
                 localStorage.clear();
                 window.location.href = 'index.html';
@@ -376,6 +378,7 @@
                     if (_zgody && !_zgody.regulamin && await ekranZgod()) { loadUserProfile(); checkAndRedirectCheckin(); }
                 });
                 loadSubscriptionStatus();
+                synchronizujPowiadomienia();
                 // Narada (brak planu / plan wygasł) lub okno powrotne ma priorytet nad
                 // porannym check-inem — poranny otwieramy dopiero gdy narada niczego nie przejęła.
                 return checkWeeklyNarada()

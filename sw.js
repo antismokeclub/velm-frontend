@@ -6,7 +6,7 @@
 // - Static assets (icons, manifest): cache-first
 // - API calls: network-first z fallback do offline page
 
-const CACHE_VERSION = 'velm-v127';
+const CACHE_VERSION = 'velm-v128';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -36,6 +36,7 @@ const STATIC_ASSETS = [
   '/js/dashboard/12-i18n.js',
   '/js/dashboard/13-subskrypcja.js',
   '/js/dashboard/14-integracje.js',
+  '/js/dashboard/14b-powiadomienia.js',
   '/js/dashboard/15-historia.js',
   '/js/dashboard/16-narada.js',
   '/js/dashboard/17-czat.js',
@@ -124,3 +125,23 @@ async function networkFirst(request, cacheName) {
     return cached || new Response('Offline', { status: 503 });
   }
 }
+
+// POWIADOMIENIA. Tresc sklada serwer (velm-backend/lib/powiadomienia.js), tu tylko ja pokazujemy.
+// Ten sam `tag` zastepuje poprzednie powiadomienie, wiec dwa naraz nigdy nie wisza.
+self.addEventListener('push', (event) => {
+  let d = {};
+  try { d = event.data ? event.data.json() : {}; } catch (e) { /* pusta tresc pokaze samo "velm" */ }
+  event.waitUntil(self.registration.showNotification(d.title || 'velm', {
+    body: d.body || '', icon: '/icon-192.png', badge: '/ikony/powiadomienie.png', tag: d.tag || 'velm-dzis'
+  }));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((okna) => {
+    const okno = okna.find((o) => new URL(o.url).pathname.startsWith('/dashboard'));
+    if (!okno) return self.clients.openWindow('/dashboard.html');
+    okno.postMessage({ typ: 'powiadomienie' });
+    return okno.focus();
+  }));
+});

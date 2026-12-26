@@ -26,6 +26,10 @@
       "splashFullScreen": true,
       "splashImmersive": true
     },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_velm",
+      "iconColor": "#111111"
+    },
     "App": {
       "deepLinkScheme": "velm"
     }
