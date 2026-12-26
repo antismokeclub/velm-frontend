@@ -43,44 +43,44 @@ const MIXED_STATUS={
 };
 // Etykiety wierszy w podsumowaniu profilu (bReady).
 const READY_LABELS={
-  pl:{goal:'Cel',dist:'Dystans',pb:'Obecny rekord',target:'Cel czasowy',raceDate:'Data startu',
+  pl:{goal:'Cel',none:'Jeszcze nie mam',goalDate:'Termin celu',dayWk:'dzień',dist:'Dystans',pb:'Obecny rekord',target:'Cel czasowy',raceDate:'Data startu',
       longest:'Najdłuższy bieg',form:'Forma treningu',vol:'Tygodniowa objętość',perWeek:'/ tydzień',
       intervals:'Interwały',run:'bieg',walk:'marsz',comeback:'Powrót',cbInjury:'Po kontuzji',
       cbIllness:'Po chorobie',cbBreak:'Po dłuższej przerwie',run15:'15 min biegu bez przerwy',yes:'Tak, dam radę',
       notYet:'Jeszcze nie',level:'Poziom',adv:'Zaawansowany',beg:'Początkujący',
-      days:'Dni treningowe',daysWk:'dni',mileage:'Obecny kilometraż',age:'Wiek',
+      days:'Dni treningowe',daysWk:'dni',age:'Wiek',
       years:'lat',weight:'Waga',height:'Wzrost',half:'Półmaraton',marathon:'Maraton',
       twalkrun:'Marsz-bieg',teasy:'Spokojne bieganie',tmixed:'Mieszany tydzień'},
-  en:{goal:'Goal',dist:'Distance',pb:'Current PB',target:'Target time',raceDate:'Race date',
+  en:{goal:'Goal',none:'None yet',goalDate:'Goal date',dayWk:'day',dist:'Distance',pb:'Current PB',target:'Target time',raceDate:'Race date',
       longest:'Longest run',form:'Training form',vol:'Weekly volume',perWeek:'/ week',
       intervals:'Intervals',run:'run',walk:'walk',comeback:'Comeback',cbInjury:'After injury',
       cbIllness:'After illness',cbBreak:'After a break',run15:'15 min non-stop run',yes:'Yes',
       notYet:'Not yet',level:'Level',adv:'Advanced',beg:'Beginner',
-      days:'Training days',daysWk:'days',mileage:'Current mileage',age:'Age',
+      days:'Training days',daysWk:'days',age:'Age',
       years:'y/o',weight:'Weight',height:'Height',half:'Half Marathon',marathon:'Marathon',
       twalkrun:'Walk-run',teasy:'Easy running',tmixed:'Mixed week'},
-  fr:{goal:'Objectif',dist:'Distance',pb:'Record actuel',target:'Temps visé',raceDate:'Date de course',
+  fr:{goal:'Objectif',none:'Pas encore',goalDate:'Date de l\'objectif',dayWk:'jour',dist:'Distance',pb:'Record actuel',target:'Temps visé',raceDate:'Date de course',
       longest:'Plus longue sortie',form:"Type d'entraînement",vol:'Volume hebdomadaire',perWeek:'/ semaine',
       intervals:'Fractionné',run:'course',walk:'marche',comeback:'Retour',cbInjury:'Après blessure',
       cbIllness:'Après maladie',cbBreak:'Après une longue pause',run15:'15 min de course sans arrêt',yes:'Oui, je peux',
       notYet:'Pas encore',level:'Niveau',adv:'Expérimenté',beg:'Débutant',
-      days:"Jours d'entraînement",daysWk:'jours',mileage:'Volume actuel',age:'Âge',
+      days:"Jours d'entraînement",daysWk:'jours',age:'Âge',
       years:'ans',weight:'Poids',height:'Taille',half:'Semi-marathon',marathon:'Marathon',
       twalkrun:'Marche-course',teasy:'Course facile',tmixed:'Semaine mixte'},
-  es:{goal:'Objetivo',dist:'Distancia',pb:'Marca actual',target:'Tiempo objetivo',raceDate:'Fecha de carrera',
+  es:{goal:'Objetivo',none:'Todavía no',goalDate:'Fecha del objetivo',dayWk:'día',dist:'Distancia',pb:'Marca actual',target:'Tiempo objetivo',raceDate:'Fecha de carrera',
       longest:'Tirada más larga',form:'Tipo de entrenamiento',vol:'Volumen semanal',perWeek:'/ semana',
       intervals:'Series',run:'carrera',walk:'caminata',comeback:'Regreso',cbInjury:'Tras lesión',
       cbIllness:'Tras enfermedad',cbBreak:'Tras un parón largo',run15:'15 min corriendo sin parar',yes:'Sí, puedo',
       notYet:'Todavía no',level:'Nivel',adv:'Experimentado',beg:'Principiante',
-      days:'Días de entrenamiento',daysWk:'días',mileage:'Volumen actual',age:'Edad',
+      days:'Días de entrenamiento',daysWk:'días',age:'Edad',
       years:'años',weight:'Peso',height:'Altura',half:'Media maratón',marathon:'Maratón',
       twalkrun:'Caminar-correr',teasy:'Carrera suave',tmixed:'Semana mixta'},
-  de:{goal:'Ziel',dist:'Distanz',pb:'Aktuelle Bestzeit',target:'Zielzeit',raceDate:'Wettkampftag',
+  de:{goal:'Ziel',none:'Noch keine',goalDate:'Zieldatum',dayWk:'Tag',dist:'Distanz',pb:'Aktuelle Bestzeit',target:'Zielzeit',raceDate:'Wettkampftag',
       longest:'Längster Lauf',form:'Trainingsform',vol:'Wochenumfang',perWeek:'/ Woche',
       intervals:'Intervalle',run:'Laufen',walk:'Gehen',comeback:'Comeback',cbInjury:'Nach Verletzung',
       cbIllness:'Nach Krankheit',cbBreak:'Nach längerer Pause',run15:'15 Min ohne Pause laufen',yes:'Ja, schaffe ich',
       notYet:'Noch nicht',level:'Niveau',adv:'Erfahren',beg:'Anfänger',
-      days:'Trainingstage',daysWk:'Tage',mileage:'Aktueller Umfang',age:'Alter',
+      days:'Trainingstage',daysWk:'Tage',age:'Alter',
       years:'Jahre',weight:'Gewicht',height:'Größe',half:'Halbmarathon',marathon:'Marathon',
       twalkrun:'Geh-Lauf',teasy:'Ruhiges Laufen',tmixed:'Gemischte Woche'}
 };
@@ -108,10 +108,10 @@ const D={
   daysPerWeek:3,selectedDays:[],sport_history:[],sport_other:'',
   walkrun_run_min:1,walkrun_walk_min:2,walkrun_series:5,walkrun_warmup:5,walkrun_rpe:null,
   health_train_type:null,health_easy_pace_min:6,health_easy_pace_sec:0,health_weekly_km:20,health_rpe:null,health_week_plan:{},
+  consents:null,
   comeback_reason:null,comeback_injury_area:null,comeback_injury_type:null,comeback_injury_notes:'',
   comeback_doctor:null,comeback_recovery:null,comeback_severity:null,comeback_last_train:null,
   comeback_train_type:null,comeback_week_plan:{},
-  current_weekly_mileage:null,workouts_per_week:null,easy_pace_min:null,easy_pace_sec:null,is_structured:null,
   endurance_dist:null,customDist:10,dist_longest_run:null,dist_has_race:null,dist_goal_date:null,dist_cal_month:null,dist_cal_year:null,
   time_distance:null,time_custom_dist:null,time_pb_hours:null,time_pb_mins:null,time_pb_secs:null,
   time_target_hours:null,time_target_mins:null,time_target_secs:null,distance_time_none:null,time_has_race:null,time_goal_date:null,time_cal_month:null,time_cal_year:null
@@ -800,8 +800,8 @@ const velmFinale = (() => {
       '<div id="fin-env-act">' +
         '<div id="env-scene"><div class="dshadow"></div><div id="env">' +
           '<div id="flap"></div><div class="env-back"></div>' +
-          '<div id="letter"><div class="lh">velm</div></div>' +
-          '<div class="env-front"></div><div id="seal-ring"></div><div id="seal">v</div>' +
+          '<div id="letter"><div class="lh"><svg class="velm-logo" aria-hidden="true"><use href="#velm-logo"/></svg></div></div>' +
+          '<div class="env-front"></div><div id="seal-ring"></div><div id="seal"><svg class="velm-znak" aria-hidden="true"><use href="#velm-znak"/></svg></div>' +
           '<div id="stamp"><i style="background:#5B8DB8"></i><i style="background:#6B8F71"></i><i style="background:#C9924E"></i><i style="background:#111111"></i></div>' +
           '<div id="addr"><div class="a1">' + FT.to + '</div><div class="a2">' + FT.staffName + '</div></div>' +
         '</div></div>' +
@@ -995,7 +995,7 @@ async function done() {
     // Serwer rozumiał tylko polskie i angielskie, więc po niemiecku, francusku
     // i hiszpańsku nie dało się założyć konta.
     const _mies = (Array.isArray(c('months')) ? c('months').indexOf(S.data.dob_m) : -1) + 1 || parseInt(S.data.dob_m) || null;
-    const ladunek = { ...S.data, dob_m: _mies ?? S.data.dob_m };
+    const ladunek = { ...S.data, dob_m: _mies ?? S.data.dob_m, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
 
     // Compute actual age from DOB (was hardcoded 25 in initial state)
     if (S.data.dob_y && _mies && S.data.dob_d) {
@@ -1005,6 +1005,29 @@ async function done() {
       const m = today.getMonth() - birth.getMonth();
       if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) age--;
       if (age >= 8 && age <= 120) ladunek.age = age;
+    }
+    // Waga i wzrost lecą zawsze w kg i cm: tak liczy serwer i tak pokazuje je profil.
+    // Cale (69) nie mieściły się w dozwolonych 120-230 i konto z milami nie powstawało.
+    if (S.data.unit === 'mi') {
+      if (ladunek.weight) ladunek.weight = Math.round(ladunek.weight * KG_W_LB);
+      if (ladunek.height) ladunek.height = Math.round(ladunek.height * 2.54);
+      delete ladunek.height_ft; delete ladunek.height_in;
+      // Dystanse i tempo tak samo: w apce i w planie są tylko kilometry, więc konto zapisuje
+      // się w kilometrach. `unit: 'mi'` w profilu kazałoby serwerowi mnożyć je drugi raz.
+      const wKm=(v,dz)=>Math.round(v*KM_W_MILI*dz)/dz;
+      for(const p of ['health_weekly_km','time_weekly_km','distance_weekly_km','dist_longest_run'])
+        if(ladunek[p]) ladunek[p]=wKm(ladunek[p],1);
+      for(const p of ['easy_session_distance','time_custom_dist','distance_custom_dist','customDist'])
+        if(ladunek[p]) ladunek[p]=wKm(ladunek[p],10);
+      if(ladunek.distance_pb_km){
+        const m=Math.round(ladunek.distance_pb_km*KM_W_MILI*10)*100;
+        ladunek.distance_pb_km=Math.floor(m/1000); ladunek.distance_pb_m=m%1000;
+      }
+      for(const p of ['health','time','distance']) if(ladunek[p+'_easy_pace_min']){
+        const s=Math.round((ladunek[p+'_easy_pace_min']*60+(ladunek[p+'_easy_pace_sec']||0))/KM_W_MILI);
+        ladunek[p+'_easy_pace_min']=Math.floor(s/60); ladunek[p+'_easy_pace_sec']=s%60;
+      }
+      ladunek.unit='km';
     }
 
     // Finał: koperta + narada grają RÓWNOLEGLE z prawdziwym generowaniem
@@ -1102,13 +1125,16 @@ function render(scrollTop=false){
   const isCta = typeof step.cta==='function'?step.cta(S.data):step.cta;
   ctaf.style.display=isCta?'block':'none';
   const ctab=document.getElementById('ctab');
-  if(ctab){ctab.textContent=step.id==='ready'?c('qgenerate'):c('cont');ctab.disabled=cant(step.id);}
+  if(ctab)ctab.textContent=step.id==='ready'?c('qgenerate'):c('cont');
 
   // Save scroll position before re-render
   const appEl=document.getElementById('app');
   const prevScroll=scrollTop?0:appEl.scrollTop;
 
   appEl.innerHTML=`<div class="screen">${bld(step.id)}</div>`;
+  // Dopiero teraz: krok wpisuje w dane wartości, które pokazuje. Liczone wcześniej blokowało
+  // „Dalej" przy czasie widocznym na ekranie.
+  if(ctab)ctab.disabled=cant(step.id);
 
   if(scrollTop){
     appEl.scrollTop=0;
@@ -1128,6 +1154,10 @@ function cant(id){
   if(id==='training_history')return S.data.sport_history.length===0||(S.data.sport_history.includes('other')&&!S.data.sport_other.trim());
   if(id==='body_units')return !S.data.weight||!S.data.height;
   if(id==='availability')return S.data.selectedDays.length!==S.data.daysPerWeek;
+  // „Mam zawody" bez daty zostawiało plan bez startu i bez taperu.
+  if(id==='time_race_date')return !!S.data.time_has_race&&!S.data.time_race_target;
+  if(id==='distance_race_date')return !!S.data.distance_has_race&&!S.data.distance_race_target;
+  if(id==='time_pb')return !S.data.time_pb_none&&!((S.data.time_pb_hours||0)*3600+(S.data.time_pb_mins||0)*60+(S.data.time_pb_secs||0));
   if(id==='comeback_injury_details')return !S.data.comeback_injury_area?.trim()||!S.data.comeback_injury_type?.trim();
   if(id==='time_target'){
     const t=(S.data.time_target_hours||0)*3600+(S.data.time_target_mins||0)*60+(S.data.time_target_secs||0);
@@ -1385,11 +1415,25 @@ function bLang(){
 function selLang(code){S.data.language=code;try{localStorage.setItem('velm_lang',code);}catch(x){}setTimeout(next,170);}
 
 // ── UNITS ──
+const KM_W_MILI=1.609344, KG_W_LB=0.45359237;
+// Przełączenie jednostek PRZELICZA to, co już jest w danych. Wcześniej 75 kg zostawało
+// jako „75 lb", a 175 cm robiło się 103 calami i serwer odrzucał rejestrację.
 function pickUnit(u){
-  S.data.unit=u;
-  if(!S.data.current_weekly_mileage)S.data.current_weekly_mileage=u==='mi'?35:60;
-  if(!S.data.easy_pace_min)S.data.easy_pace_min=u==='mi'?9:6;
-  if(!S.data.easy_pace_sec)S.data.easy_pace_sec=0;
+  const d=S.data, bylo=d.unit||'km';
+  d.unit=u;
+  if(u!==bylo){
+    const mi=u==='mi', k=mi?1/KM_W_MILI:KM_W_MILI;
+    if(d.weight)d.weight=Math.round(mi?d.weight/KG_W_LB:d.weight*KG_W_LB);
+    if(d.height)d.height=Math.round(mi?d.height/2.54:d.height*2.54);
+    if(mi&&d.height){d.height_ft=Math.floor(d.height/12);d.height_in=d.height%12;}
+    for(const pole of ['health','time','distance']){
+      if(d[pole+'_weekly_km'])d[pole+'_weekly_km']=Math.max(5,Math.round(d[pole+'_weekly_km']*k/5)*5);
+      if(d[pole+'_easy_pace_min']){
+        const s=Math.round((d[pole+'_easy_pace_min']*60+(d[pole+'_easy_pace_sec']||0))/k/5)*5;
+        d[pole+'_easy_pace_min']=Math.floor(s/60);d[pole+'_easy_pace_sec']=s%60;
+      }
+    }
+  }
   // Re-render body_units with new unit (pickers change)
   render(false);
 }
@@ -1418,8 +1462,8 @@ function bBodyUnits(){
 
   const pickers = isImp
     ? `<div class="pk-row">
-        ${picker(S.data.height_ft||5, 3, 8, 1, 'height_ft', 'ft')}
-        ${picker(S.data.height_in||7, 0, 11, 1, 'height_in', 'in')}
+        ${picker(S.data.height_ft??5, 3, 8, 1, 'height_ft', 'ft')}
+        ${picker(S.data.height_in??9, 0, 11, 1, 'height_in', 'in')}
         <div class="pk-col-wrap" style="flex:1.8">${picker(S.data.weight||160, 66, 440, 1, 'weight', 'lb').replace('<div class="pk-col-wrap">','')}</div>
       </div>`
     : `<div class="pk-row">
@@ -1529,7 +1573,7 @@ function bGoal(){
   const ids=S.data.goal_category==='advanced'?['time','distance','health','comeback']:['start','walkrun','health','comeback'];
   const cards=ids.map((id,i)=>{
     const g=cg(id);
-    const selMark=S.data.goalId===id?`<div class="gc-sel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Selected</div>`:`<div class="gc-hint">Tap to select</div>`;
+    const selMark=S.data.goalId===id?`<div class="gc-sel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> ${({en:'Selected',pl:'Wybrane',fr:'Choisi',es:'Elegido',de:'Ausgewählt'})[S.data.language]||'Selected'}</div>`:`<div class="gc-hint">Tap to select</div>`;
     return`<div class="gc ${S.data.goalId===id?'s':''}" onclick="pickGoal('${id}')">
       <div class="gico">${GI[id]||''}</div>
       <div class="gtit">${e(g.title)}</div>
@@ -1674,7 +1718,7 @@ function bEasySession(isComeback=false){
   const lang=S.data.language||'en';
   if(!S.data.easy_sessions_per_week) S.data.easy_sessions_per_week=3;
   if(!S.data.easy_session_duration)  S.data.easy_session_duration=40;
-  if(!S.data.easy_session_distance)  S.data.easy_session_distance=5;
+  if(!S.data.easy_session_distance)  S.data.easy_session_distance=S.data.unit==='mi'?3:5;
   const ses=S.data.easy_sessions_per_week, dur=S.data.easy_session_duration, dist=S.data.easy_session_distance;
   const u=S.data.unit==='mi'?'mi':'km';
   let h = {en:'How do your easy runs look?',pl:'Jak wyglądają Twoje spokojne biegi?',fr:'À quoi ressemblent tes sorties faciles ?',es:'¿Cómo son tus carreras tranquilas?',de:'Wie sehen deine lockeren Läufe aus?'}[lang]||'How do your easy runs look?';
@@ -1830,8 +1874,8 @@ function bMixedVolume(isComeback=false, prefix='health'){
   const u=S.data.unit==='mi'?'mi':'km';const pu=S.data.unit==='mi'?c('paceUnit_mi'):c('paceUnit_km');
   const lang=S.data.language||'en';
   if(!S.data[`${prefix}_sessions_per_week`])S.data[`${prefix}_sessions_per_week`]=3;
-  if(!S.data[`${prefix}_weekly_km`])S.data[`${prefix}_weekly_km`]=40;
-  if(!S.data[`${prefix}_easy_pace_min`])S.data[`${prefix}_easy_pace_min`]=6;
+  if(!S.data[`${prefix}_weekly_km`])S.data[`${prefix}_weekly_km`]=u==='mi'?25:40;
+  if(!S.data[`${prefix}_easy_pace_min`]){S.data[`${prefix}_easy_pace_min`]=u==='mi'?9:6;if(u==='mi')S.data[`${prefix}_easy_pace_sec`]=40;}   // 6:00 na MILĘ to tempo 3:44/km
   if(!S.data[`${prefix}_easy_pace_sec`])S.data[`${prefix}_easy_pace_sec`]=0;
   const ses=S.data[`${prefix}_sessions_per_week`], v=S.data[`${prefix}_weekly_km`],pm=S.data[`${prefix}_easy_pace_min`],ps=S.data[`${prefix}_easy_pace_sec`];
   const sesLbl={en:'Sessions / week',pl:'Sesje / tydzień',fr:'Séances / sem.',es:'Sesiones / sem.',de:'Einheiten / Woche'}[lang]||'Sessions / week';
@@ -1878,7 +1922,10 @@ function bMixedVolume(isComeback=false, prefix='health'){
 }
 
 function mixVolAdj(key,dir,mn,mx){
-  const v=Math.max(mn,Math.min(mx,(S.data[key]||mn)+dir));
+  const teraz=S.data[key]||0;
+  // Kilometry skaczą po piątkach: wcześniej z 5 schodziło na 1, a w górę szło 6, 11, 16.
+  const cel=key.endsWith('_weekly_km')?(dir>0?Math.floor(teraz/5)*5+5:Math.max(5,Math.ceil(teraz/5)*5-5)):(teraz||mn)+dir;
+  const v=Math.max(mn,Math.min(mx,cel));
   S.data[key]=v;
   let kpfx = 'health';
   if(key.startsWith('time_')) kpfx='time';
@@ -2023,13 +2070,25 @@ function pickTimeDist(id){
     }, 50);
   } else {
     S.data.time_distance=id;
-    const def={time_pb_hours:0,time_pb_mins:25,time_pb_secs:0,time_target_hours:0,time_target_mins:23,time_target_secs:0};
-    if(id==='10k'){def.time_pb_mins=52;def.time_target_mins=48;}
-    else if(id==='half'){def.time_pb_hours=1;def.time_pb_mins=55;def.time_target_hours=1;def.time_target_mins=50;}
-    else if(id==='marathon'){def.time_pb_hours=4;def.time_pb_mins=10;def.time_target_hours=3;def.time_target_mins=55;}
-    Object.assign(S.data,def);
     setTimeout(next,190);
   }
+}
+
+// Wartości startowe na kółkach czasu, dobrane do dystansu. Wpisywane RAZ na dystans, więc
+// „wstecz" i „dalej" nie kasują tego, co zawodnik ustawił (3:00:00 wracało jako 3:23:00),
+// a maraton nie startuje od 1:45:00, a własne 10 km od 25:00.
+function czasyStartowe(galaz){
+  const d=S.data, dyst=d[galaz+'_distance'], wlasny=d[galaz==='time'?'time_custom_dist':'distance_custom_dist']||10;
+  const klucz=[galaz,dyst,dyst==='other'?wlasny:'',d.unit].join('|');
+  if(S.czasyDla===klucz)return; S.czasyDla=klucz;
+  const km={'5k':5,'10k':10,half:21.1,marathon:42.2,ultra:50}[dyst]||wlasny*(d.unit==='mi'?KM_W_MILI:1);
+  const wpisz=(pole,min)=>{const m=Math.max(1,Math.round(min));d[`time_${pole}_hours`]=Math.floor(m/60);d[`time_${pole}_mins`]=m%60;d[`time_${pole}_secs`]=0;};
+  const [pb,cel]=galaz==='time'
+    ? ({'5k':[25,23],'10k':[52,48],half:[115,110],marathon:[250,235]}[dyst]||[52*Math.pow(km/10,1.06),49*Math.pow(km/10,1.06)])
+    : [0,{'10k':60,half:130,marathon:270,ultra:360}[dyst]||60*Math.pow(km/10,1.06)];
+  if(galaz==='time'){wpisz('pb',pb);d.time_pb_none=false;}
+  else d.distance_time_none=false;
+  wpisz('target',cel);
 }
 
 // Zwraca FRAGMENT wstawiany w zdanie ("...rekord na dystansie X?"), wiec musi
@@ -2133,6 +2192,7 @@ function stopAdj() {
 
 function timeAdj(pbt, component, dir, mn, mx) {
   if (pbt === 'pb') S.data.time_pb_none = false;
+  else S.data.distance_time_none = false;   // po cofnięciu z „nie wiem" wybrany czas ma się liczyć
   const key = `time_${pbt}_${component}`;
   const v = Math.max(mn, Math.min(mx, (S.data[key]||0)+dir));
   S.data[key] = v;
@@ -2153,14 +2213,12 @@ function timeAdj(pbt, component, dir, mn, mx) {
   if(errEl) errEl.style.display = (pbOk>0 && tgOk>pbOk && pbt==='target') ? 'block' : 'none';
 
   const ctab=document.getElementById('ctab');
-  if(ctab) ctab.disabled = cant(S.step === STEPS.findIndex(st=>st.id==='time_target') ? 'time_target' : '');
+  if(ctab) ctab.disabled = cant(STEPS[S.step].id);
 }
 
 function bTimePb(){
   const lang=S.data.language||'en';
-  if(!S.data.time_pb_hours)S.data.time_pb_hours=0;
-  if(S.data.time_pb_mins===undefined||S.data.time_pb_mins===null)S.data.time_pb_mins=25;
-  if(!S.data.time_pb_secs)S.data.time_pb_secs=0;
+  czasyStartowe('time');
   const dStr = formatTimeDistTitle();
   const h={en:`What is your best time for ${dStr}?`,pl:`Ile wynosi Twój rekord na dystansie ${dStr} (PB)?`,fr:`Quel est ton meilleur temps sur ${dStr} ?`,es:`¿Cuál es tu mejor tiempo en ${dStr}?`,de:`Was ist deine Bestzeit über ${dStr}?`}[lang]||'Your best time';
   const noLbl = ({pl:'Nie mam rekordu / Pierwszy start',en:'I do not have a record yet',fr:"Je n'ai pas encore de record",es:'Todavía no tengo marca',de:'Ich habe noch keine Bestzeit'})[lang]||'I do not have a record yet';
@@ -2179,9 +2237,7 @@ function noTimePb() {
 
 function bTimeTarget(){
   const lang=S.data.language||'en';
-  if(!S.data.time_target_hours)S.data.time_target_hours=0;
-  if(!S.data.time_target_mins)S.data.time_target_mins=23;
-  if(!S.data.time_target_secs)S.data.time_target_secs=0;
+  czasyStartowe('time');
   const dStr = formatTimeDistTitle();
   const h={en:`What time do you want to achieve for ${dStr}?`,pl:`W jaki czas celujesz na dystansie ${dStr}?`,fr:`Quel temps veux-tu atteindre sur ${dStr} ?`,es:`¿Qué tiempo quieres conseguir en ${dStr}?`,de:`Welche Zeit möchtest du über ${dStr} erreichen?`}[lang]||'Target time';
   const pbOk=S.data.time_pb_hours*3600+S.data.time_pb_mins*60+S.data.time_pb_secs;
@@ -2205,7 +2261,7 @@ function pickTimeRace(v){S.data.time_has_race=v;setTimeout(next, 190);}
 function bCalendar(dk,mk,yk,title,subtitle){
   const lang=S.data.language||'en';
   const months=c('months');const now=new Date();
-  if(!S.data[mk])S.data[mk]=now.getMonth();
+  if(S.data[mk]==null)S.data[mk]=now.getMonth();   // == null, bo styczeń to 0: „!0" przerzucało z grudnia na następny grudzień
   if(!S.data[yk])S.data[yk]=now.getFullYear();
   const cm=S.data[mk],cy=S.data[yk];
   const first=new Date(cy,cm,1).getDay();const days=new Date(cy,cm+1,0).getDate();
@@ -2232,22 +2288,25 @@ ${subtitle?`<p class="sh">${e(subtitle)}</p>`:''}
   <div class="cal-head">${(CAL_SHORT[lang]||CAL_SHORT.en).map(d=>`<div>${d}</div>`).join('')}</div>
   <div class="cal-grid">${cells}</div>
 </div>
-${sel?`<div class="sel-date">${c('seldate')}: ${sel}</div>`:''}`;
+<div class="sel-date" id="sel-date"${sel?'':' hidden'}>${c('seldate')}: <span>${sel?dataZapis(sel):''}</span></div>`;
 }
+function dataZapis(iso){try{return new Date(iso+'T12:00:00').toLocaleDateString(S.data.language||'en',{day:'numeric',month:'long',year:'numeric'});}catch(x){return iso;}}
 function pickDate(dk,mk,yk,iso, el){
   S.data[dk]=iso;
+  const sd=document.getElementById('sel-date');
+  if(sd){sd.hidden=false;const s=sd.querySelector('span');if(s)s.textContent=dataZapis(iso);}
   const cals = document.querySelectorAll('.cal-day');
   cals.forEach(c => c.classList.remove('sel'));
   if (el) el.classList.add('sel');
   const ctab=document.getElementById('ctab');
-  if(ctab) ctab.disabled = cant(S.step === STEPS.findIndex(st=>st.id==='time_race_date'||st.id==='dist_race_date') ? STEPS[S.step].id : '');
+  if(ctab) ctab.disabled = cant(STEPS[S.step].id);
 }
 function shiftCal(mk,yk,d){let m=S.data[mk]+d,y=S.data[yk];while(m<0){m+=12;y--;}while(m>11){m-=12;y++;}S.data[mk]=m;S.data[yk]=y;render(false);}
 // ── DISTANCE GOAL ──
 function bDistanceDist(){
   const lang=S.data.language||'en';
   const qh={en:'What distance do you want to achieve?',pl:'Jaki docelowy dystans chcesz osiągnąć?',fr:'Quelle distance veux-tu atteindre ?',es:'¿Qué distancia quieres lograr?',de:'Welche Distanz möchtest du erreichen?'}[lang]||'What distance do you want to achieve?';
-  const opts=[['10k',c('dist10k')||'10k'],['half',c('disthalf')||'Half Marathon'],['marathon',c('distmarathon')||'Marathon'],['ultra','Ultramaraton 50km'],['other',c('distother')||'Other']];
+  const opts=[['10k',c('dist10k')||'10k'],['half',c('disthalf')||'Half Marathon'],['marathon',c('distmarathon')||'Marathon'],['ultra',({en:'Ultramarathon 50 km',pl:'Ultramaraton 50 km',fr:'Ultra 50 km',es:'Ultramaratón 50 km',de:'Ultramarathon 50 km'}[lang]||'Ultra 50 km')],['other',c('distother')||'Other']];
   const cards=opts.map(([id,title])=>`<div class="cc ${S.data.distance_distance===id?'s':''}" onclick="pickDistanceDist('${id}')">
     <div class="ci">${I.gt}</div>
     <div class="cp"><div class="ct">${e(title)}</div></div>
@@ -2373,9 +2432,7 @@ function distAdj(pbt, component, dir, mn, mx) {
 // Wymuszanie liczby dawaloby wartosc zmyslona, gorsza niz jej brak.
 function bDistanceTime(){
   const lang=S.data.language||'en';
-  if(!S.data.time_target_hours)S.data.time_target_hours=1;
-  if(!S.data.time_target_mins)S.data.time_target_mins=45;
-  if(!S.data.time_target_secs)S.data.time_target_secs=0;
+  czasyStartowe('distance');
   // Etykieta dystansu: TIME_DIST_TITLE trzyma nazwy dla obu galezi (te same
   // dystanse), wiec czytamy ja kluczem z galezi dystansowej zamiast dublowac slownik.
   const T = TIME_DIST_TITLE[lang] || TIME_DIST_TITLE.en;
@@ -2451,13 +2508,31 @@ function pickDistanceRace(v){S.data.distance_has_race=v;setTimeout(next, 190);}
 
 // ── COMEBACK ──
 function bComebackReason(){
+  // Kontuzja bez zgody zdrowotnej: najpierw pytamy, dopiero potem prosimy o szczegóły.
+  if(S.data.comeback_reason==='injury'&&!S.data.consents?.health){
+    const at=_authT();
+    return`<h1 class="hl">${e(at.zgInjT)}</h1><p class="sub">${e(at.zgInjS)}</p>
+<div class="clist" style="margin-top:8px">
+  ${card(I.inj,at.zgInjY,at.zgInjYs,false,"setInjZgoda(true)")}
+  ${card(I.life,at.zgInjN,at.zgInjNs,false,"setInjZgoda(false)")}
+</div>`;
+  }
   return`<h1 class="hl">${e(c('qcbreason'))}</h1>
 <div class="clist" style="margin-top:8px">
   ${card(I.inj,c('cbinj'),c('cbinjs'),S.data.comeback_reason==='injury',"setCbReason('injury')")}
   ${card(I.life,c('cblife'),c('cblifes'),S.data.comeback_reason==='burnout',"setCbReason('burnout')")}
 </div>`;
 }
-function setCbReason(v){S.data.comeback_reason=v;setTimeout(next,190);}
+function setCbReason(v){
+  S.data.comeback_reason=v;
+  if(v==='injury'&&!S.data.consents?.health){setTimeout(render,190);return;}
+  setTimeout(next,190);
+}
+function setInjZgoda(tak){
+  if(tak)S.data.consents={...(S.data.consents||{}),health:true};
+  else S.data.comeback_reason='break';
+  setTimeout(next,190);
+}
 
 function bInjuryDetails(){
   const hd = c('qcbdetails')||'Injury details';
@@ -2625,40 +2700,46 @@ function bReady(){
   const wd=c('wdays');
   const selShort=(d.selectedDays||[]).map(n=>{const i=WDAYS.indexOf(n);return i>=0?(wd[i]||n.slice(0,2)):n;});
   const DIST={'5k':'5 km','10k':'10 km','half':L.half,'marathon':L.marathon,'ultra50':'Ultra 50 km','ultra':'Ultra 50 km'};
+  const dataTxt=iso=>{try{return new Date(iso+'T12:00:00').toLocaleDateString(lang,{day:'numeric',month:'long',year:'numeric'});}catch(x){return iso;}};
   const fmtT=(h,m,s)=>{const p=[];if(h)p.push(h);p.push(String(m??0).padStart(h?2:1,'0'));p.push(String(s??0).padStart(2,'0'));return p.join(':');};
   const rows=[];
   const add=(lb,vl,small)=>{if(vl!==null&&vl!==undefined&&vl!=='')rows.push({lb,vl:String(vl),small:small||''});};
 
+  // Tylko to, o co naprawdę pytaliśmy. Wcześniej czytało inne pola niż te, które zapisuje kreator,
+  // więc maratończyk widział „Dystans: 10 km", a każdy „60 km / tydzień" i „25 lat".
   add(L.goal, cg(d.goalId||'start').title||'');
+  const objetosc=pole=>{if(d[pole])add(L.vol,d[pole]+' '+u,L.perWeek);};
   if(d.goalId==='time'){
     add(L.dist, DIST[d.time_distance]||(d.time_custom_dist?d.time_custom_dist+' '+u:null));
-    if(d.time_pb_hours!=null||d.time_pb_mins!=null)add(L.pb,fmtT(d.time_pb_hours,d.time_pb_mins,d.time_pb_secs));
-    if(d.time_target_hours!=null||d.time_target_mins!=null)add(L.target,fmtT(d.time_target_hours,d.time_target_mins,d.time_target_secs));
-    if(d.time_has_race&&d.time_goal_date)add(L.raceDate,d.time_goal_date);
+    add(L.pb,d.time_pb_none?L.none:fmtT(d.time_pb_hours,d.time_pb_mins,d.time_pb_secs));
+    add(L.target,fmtT(d.time_target_hours,d.time_target_mins,d.time_target_secs));
+    if(d.time_race_target)add(d.time_has_race?L.raceDate:L.goalDate,dataTxt(d.time_race_target));
+    objetosc('time_weekly_km');
   }
   if(d.goalId==='distance'){
-    add(L.dist, DIST[d.endurance_dist]||(d.customDist?d.customDist+' '+u:null));
-    if(d.dist_longest_run!=null)add(L.longest,d.dist_longest_run+' '+u);
-    if(d.dist_has_race&&d.dist_goal_date)add(L.raceDate,d.dist_goal_date);
+    add(L.dist, DIST[d.distance_distance]||(d.distance_custom_dist?d.distance_custom_dist+' '+u:null));
+    if(!d.distance_pb_none&&(d.distance_pb_km||d.distance_pb_m))add(L.longest,(d.distance_pb_km||0)+(d.unit!=='mi'&&d.distance_pb_m?'.'+d.distance_pb_m/100:'')+' '+u);
+    if(!d.distance_time_none)add(L.target,fmtT(d.time_target_hours,d.time_target_mins,d.time_target_secs));
+    if(d.distance_race_target)add(d.distance_has_race?L.raceDate:L.goalDate,dataTxt(d.distance_race_target));
+    objetosc('distance_weekly_km');
   }
-  if(d.goalId==='health'){
-    add(L.form,{walkrun:L.twalkrun,easy:L.teasy,mixed:L.tmixed}[d.health_train_type]||null);
-    if(d.health_weekly_km)add(L.vol,d.health_weekly_km+' '+u,L.perWeek);
+  const typ=d.goalId==='health'?d.health_train_type:d.goalId==='comeback'?d.comeback_train_type:null;
+  if(d.goalId==='comeback')add(L.comeback,{injury:L.cbInjury,illness:L.cbIllness}[d.comeback_reason]||L.cbBreak);
+  if(typ){
+    add(L.form,{walkrun:L.twalkrun,easy:L.teasy,mixed:L.tmixed}[typ]);
+    if(typ==='mixed')objetosc('health_weekly_km');
+    if(typ==='easy'&&d.easy_sessions_per_week)add(L.vol,d.easy_sessions_per_week+' × '+d.easy_session_duration+' min',L.perWeek);
   }
-  if(d.goalId==='walkrun'){
+  if(d.goalId==='walkrun'||typ==='walkrun'){
     add(L.intervals,L.run+' '+d.walkrun_run_min+' min / '+L.walk+' '+d.walkrun_walk_min+' min × '+d.walkrun_series);
-  }
-  if(d.goalId==='comeback'){
-    add(L.comeback,{injury:L.cbInjury,illness:L.cbIllness}[d.comeback_reason]||L.cbBreak);
-    if(d.comeback_train_type)add(L.form,{walkrun:L.twalkrun,easy:L.teasy,mixed:L.tmixed}[d.comeback_train_type]||null);
   }
   if(d.goalId==='start'&&d.run_15min!=null)add(L.run15,d.run_15min?L.yes:L.notYet);
   add(L.level, d.goal_category==='advanced'?L.adv:L.beg);
-  if(d.daysPerWeek)add(L.days, d.daysPerWeek+' '+L.daysWk, selShort.join(', '));
-  if(d.current_weekly_mileage!=null)add(L.mileage,d.current_weekly_mileage+' '+u,L.perWeek);
-  if(d.age)add(L.age,d.age+' '+L.years);
+  if(d.daysPerWeek)add(L.days, d.daysPerWeek+' '+(d.daysPerWeek===1?L.dayWk:L.daysWk), selShort.join(', '));
+  const wiek=wiekZDob(d);
+  if(wiek)add(L.age,wiek+' '+L.years);
   if(d.weight)add(L.weight,d.weight+(d.unit==='mi'?' lb':' kg'));
-  if(d.height)add(L.height,d.height+(d.unit==='mi'?' in':' cm'));
+  if(d.height)add(L.height,d.unit==='mi'?Math.floor(d.height/12)+' ft '+d.height%12+' in':d.height+' cm');
 
   return`<h1 class="hl">${e(c('qready'))}</h1>
 <p class="sh">${e(c('qreadymsg'))}</p>
@@ -2771,7 +2852,7 @@ const AUTH_T = {
         errNoServer:'Serwer nie odpowiada — sprawdź połączenie', errConn:'Błąd połączenia: ', errServer:'Błąd serwera', errConnServer:'Błąd połączenia z serwerem',
         pmTitle:'Utwórz hasło', pmSub:'Będziesz go używać przy następnym logowaniu', pmBtn:'Utwórz konto i wygeneruj plan', pmLoading:'Generuję plan…',
         errDup:'Konto z tym emailem już istnieje. Zaloguj się, by kontynuować.', errTimeout:'Połączenie trwało zbyt długo. Sprawdź internet i spróbuj ponownie.',
-        errOffline:'Brak połączenia z serwerem ({err}). Sprawdź internet i spróbuj ponownie.', errUnknown:'nieznany błąd', errDob:"Podaj pełną datę urodzenia", errMlody:"velm jest dla osób od 16 lat", errWiele:"Za dużo prób. Odczekaj chwilę i spróbuj ponownie.", errServerCode:'Błąd serwera ({code})' },
+        errOffline:'Brak połączenia z serwerem ({err}). Sprawdź internet i spróbuj ponownie.', errUnknown:'nieznany błąd', errDob:"Podaj pełną datę urodzenia", errMlody:"velm jest dla osób od 16 lat", errWiele:"Za dużo prób. Odczekaj chwilę i spróbuj ponownie.", zgReg:"Akceptuję {r} i {p}.", zgRegL:"regulamin", zgPolL:"politykę prywatności", zgZdr:"Zgadzam się, żeby velm przetwarzał moje dane o zdrowiu (sen, samopoczucie, tętno, ból, kontuzje) do układania treningów, także przez dostawcę AI, firmę Anthropic w USA.", zgZdrH:"Dobrowolne, możesz to cofnąć w Opcjach. Bez tej zgody plan i Trener działają, ale nie ma porannego check-inu, Fizjo ani danych z zegarka.", errZgoda:"Zaznacz akceptację regulaminu, żeby założyć konto", zgInjT:"Zapisać kontuzję?", zgInjS:"Kontuzja to dane o zdrowiu. Żeby Fizjo i Trener brali ją pod uwagę, potrzebna jest Twoja zgoda. Możesz ją cofnąć w Opcjach.", zgInjY:"Zgadzam się", zgInjYs:"Opiszesz kontuzję w następnym kroku", zgInjN:"Nie zapisuj", zgInjNs:"Plan ułożymy jak po zwykłej przerwie", errServerCode:'Błąd serwera ({code})' },
   en: { tag:'Your AI coaching staff', title:'Start training', subtitle:'Create an account or sign in to an existing one.', create:'Create account', haveAccount:'I have an account',
         regTitle:'Create account', regSubtitle:'Enter email and password — you\'ll use them to sign in.',
         namePh:'Full name', errName:'Enter your name', emailPh:'Your email', pwdPh:'Password (min. 8 chars)', pwd2Ph:'Repeat password', next:'Next →',
@@ -2782,7 +2863,7 @@ const AUTH_T = {
         errNoServer:'The server is not responding — check your connection', errConn:'Connection error: ', errServer:'Server error', errConnServer:'Could not reach the server',
         pmTitle:'Create a password', pmSub:'You\'ll use it the next time you sign in', pmBtn:'Create account and build my plan', pmLoading:'Building your plan…',
         errDup:'An account with this email already exists. Sign in to continue.', errTimeout:'The connection took too long. Check your internet and try again.',
-        errOffline:'Could not reach the server ({err}). Check your internet and try again.', errUnknown:'unknown error', errDob:"Enter your full date of birth", errMlody:"velm is for people aged 16 and over", errWiele:"Too many attempts. Wait a while and try again.", errServerCode:'Server error ({code})' },
+        errOffline:'Could not reach the server ({err}). Check your internet and try again.', errUnknown:'unknown error', errDob:"Enter your full date of birth", errMlody:"velm is for people aged 16 and over", errWiele:"Too many attempts. Wait a while and try again.", zgReg:"I accept the {r} and the {p}.", zgRegL:"Terms of Service", zgPolL:"Privacy Policy", zgZdr:"I agree that velm may process my health data (sleep, how I feel, heart rate, pain, injuries) to build my training, including through its AI provider, Anthropic, in the USA.", zgZdrH:"Optional, and you can withdraw it in Settings. Without it your plan and Coach still work, but there is no morning check-in, no Physio and no watch data.", errZgoda:"Accept the Terms of Service to create an account", zgInjT:"Save the injury?", zgInjS:"An injury is health data. The Physio and the Coach can only take it into account with your consent. You can withdraw it in Settings.", zgInjY:"I agree", zgInjYs:"You will describe the injury in the next step", zgInjN:"Don't save it", zgInjNs:"We'll build the plan as after an ordinary break", errServerCode:'Server error ({code})' },
   fr: { tag:'Ton staff de coachs IA', title:'Commencer à courir', subtitle:'Crée un compte ou connecte-toi à un compte existant.', create:'Créer un compte', haveAccount:'J\'ai déjà un compte',
         regTitle:'Créer un compte', regSubtitle:'Saisis ton email et ton mot de passe — tu les utiliseras pour te connecter.',
         namePh:'Nom et prénom', errName:'Saisis ton nom', emailPh:'Ton email', pwdPh:'Mot de passe (min. 8 car.)', pwd2Ph:'Répéter le mot de passe', next:'Suivant →',
@@ -2793,7 +2874,7 @@ const AUTH_T = {
         errNoServer:'Le serveur ne répond pas — vérifie ta connexion', errConn:'Erreur de connexion : ', errServer:'Erreur du serveur', errConnServer:'Impossible de joindre le serveur',
         pmTitle:'Crée un mot de passe', pmSub:'Tu l\'utiliseras lors de ta prochaine connexion', pmBtn:'Créer le compte et générer mon plan', pmLoading:'Génération du plan…',
         errDup:'Un compte avec cet email existe déjà. Connecte-toi pour continuer.', errTimeout:'La connexion a pris trop de temps. Vérifie ton internet et réessaie.',
-        errOffline:'Impossible de joindre le serveur ({err}). Vérifie ton internet et réessaie.', errUnknown:'erreur inconnue', errDob:"Indique ta date de naissance complète", errMlody:"velm est réservé aux personnes de 16 ans et plus", errWiele:"Trop de tentatives. Attends un peu et réessaie.", errServerCode:'Erreur du serveur ({code})' },
+        errOffline:'Impossible de joindre le serveur ({err}). Vérifie ton internet et réessaie.', errUnknown:'erreur inconnue', errDob:"Indique ta date de naissance complète", errMlody:"velm est réservé aux personnes de 16 ans et plus", errWiele:"Trop de tentatives. Attends un peu et réessaie.", zgReg:"J'accepte les {r} et la {p}.", zgRegL:"conditions d'utilisation", zgPolL:"politique de confidentialité", zgZdr:"J'accepte que velm traite mes données de santé (sommeil, forme du moment, fréquence cardiaque, douleurs, blessures) pour construire mes entraînements, y compris via son fournisseur d'IA, Anthropic, aux États-Unis.", zgZdrH:"Facultatif, tu peux retirer cet accord dans Options. Sans lui, le plan et le Coach fonctionnent, mais sans bilan du matin, sans Kiné et sans données de montre.", errZgoda:"Accepte les conditions d'utilisation pour créer un compte", zgInjT:"Enregistrer la blessure ?", zgInjS:"Une blessure est une donnée de santé. Le Kiné et le Coach ne peuvent en tenir compte qu'avec ton accord. Tu peux le retirer dans Options.", zgInjY:"J'accepte", zgInjYs:"Tu décriras la blessure à l'étape suivante", zgInjN:"Ne pas l'enregistrer", zgInjNs:"Le plan sera construit comme après une simple pause", errServerCode:'Erreur du serveur ({code})' },
   es: { tag:'Tu equipo de entrenadores IA', title:'Empieza a entrenar', subtitle:'Crea una cuenta o inicia sesión en una existente.', create:'Crear cuenta', haveAccount:'Ya tengo cuenta',
         regTitle:'Crear cuenta', regSubtitle:'Introduce email y contraseña — los usarás para iniciar sesión.',
         namePh:'Nombre y apellido', errName:'Introduce tu nombre', emailPh:'Tu email', pwdPh:'Contraseña (mín. 8 caracteres)', pwd2Ph:'Repite la contraseña', next:'Siguiente →',
@@ -2804,7 +2885,7 @@ const AUTH_T = {
         errNoServer:'El servidor no responde — comprueba tu conexión', errConn:'Error de conexión: ', errServer:'Error del servidor', errConnServer:'No se pudo conectar con el servidor',
         pmTitle:'Crea una contraseña', pmSub:'La usarás la próxima vez que inicies sesión', pmBtn:'Crear cuenta y generar mi plan', pmLoading:'Generando tu plan…',
         errDup:'Ya existe una cuenta con este email. Inicia sesión para continuar.', errTimeout:'La conexión tardó demasiado. Comprueba tu internet e inténtalo de nuevo.',
-        errOffline:'No se pudo conectar con el servidor ({err}). Comprueba tu internet e inténtalo de nuevo.', errUnknown:'error desconocido', errDob:"Indica tu fecha de nacimiento completa", errMlody:"velm es para mayores de 16 años", errWiele:"Demasiados intentos. Espera un poco y vuelve a intentarlo.", errServerCode:'Error del servidor ({code})' },
+        errOffline:'No se pudo conectar con el servidor ({err}). Comprueba tu internet e inténtalo de nuevo.', errUnknown:'error desconocido', errDob:"Indica tu fecha de nacimiento completa", errMlody:"velm es para mayores de 16 años", errWiele:"Demasiados intentos. Espera un poco y vuelve a intentarlo.", zgReg:"Acepto los {r} y la {p}.", zgRegL:"términos del servicio", zgPolL:"política de privacidad", zgZdr:"Acepto que velm trate mis datos de salud (sueño, cómo me siento, frecuencia cardíaca, dolor, lesiones) para preparar mis entrenamientos, también a través de su proveedor de IA, Anthropic, en EE. UU.", zgZdrH:"Opcional, puedes retirarlo en Opciones. Sin este permiso el plan y el Coach funcionan, pero sin check-in matinal, sin Fisio y sin datos del reloj.", errZgoda:"Acepta los términos del servicio para crear la cuenta", zgInjT:"¿Guardar la lesión?", zgInjS:"Una lesión es un dato de salud. El Fisio y el Coach solo pueden tenerla en cuenta con tu consentimiento. Puedes retirarlo en Opciones.", zgInjY:"Acepto", zgInjYs:"Describirás la lesión en el siguiente paso", zgInjN:"No guardarla", zgInjNs:"Prepararemos el plan como tras una pausa normal", errServerCode:'Error del servidor ({code})' },
   de: { tag:'Dein KI-Trainerteam', title:'Mit dem Training beginnen', subtitle:'Erstelle ein Konto oder melde dich bei einem bestehenden an.', create:'Konto erstellen', haveAccount:'Ich habe bereits ein Konto',
         regTitle:'Konto erstellen', regSubtitle:'Gib E-Mail und Passwort ein — damit meldest du dich an.',
         namePh:'Vor- und Nachname', errName:'Gib deinen Namen ein', emailPh:'Deine E-Mail', pwdPh:'Passwort (mind. 8 Zeichen)', pwd2Ph:'Passwort wiederholen', next:'Weiter →',
@@ -2815,7 +2896,7 @@ const AUTH_T = {
         errNoServer:'Der Server antwortet nicht — prüfe deine Verbindung', errConn:'Verbindungsfehler: ', errServer:'Serverfehler', errConnServer:'Server nicht erreichbar',
         pmTitle:'Erstelle ein Passwort', pmSub:'Damit meldest du dich beim nächsten Mal an', pmBtn:'Konto erstellen und Plan generieren', pmLoading:'Dein Plan wird erstellt…',
         errDup:'Ein Konto mit dieser E-Mail existiert bereits. Melde dich an, um fortzufahren.', errTimeout:'Die Verbindung hat zu lange gedauert. Prüfe dein Internet und versuche es erneut.',
-        errOffline:'Server nicht erreichbar ({err}). Prüfe dein Internet und versuche es erneut.', errUnknown:'unbekannter Fehler', errDob:"Gib dein vollständiges Geburtsdatum an", errMlody:"velm ist ab 16 Jahren", errWiele:"Zu viele Versuche. Warte kurz und versuche es erneut.", errServerCode:'Serverfehler ({code})' }
+        errOffline:'Server nicht erreichbar ({err}). Prüfe dein Internet und versuche es erneut.', errUnknown:'unbekannter Fehler', errDob:"Gib dein vollständiges Geburtsdatum an", errMlody:"velm ist ab 16 Jahren", errWiele:"Zu viele Versuche. Warte kurz und versuche es erneut.", zgReg:"Ich akzeptiere die {r} und die {p}.", zgRegL:"Nutzungsbedingungen", zgPolL:"Datenschutzerklärung", zgZdr:"Ich bin einverstanden, dass velm meine Gesundheitsdaten (Schlaf, Befinden, Herzfrequenz, Schmerzen, Verletzungen) für mein Training verarbeitet, auch über den KI-Anbieter Anthropic in den USA.", zgZdrH:"Freiwillig, du kannst das unter Optionen widerrufen. Ohne diese Einwilligung funktionieren Plan und Coach, aber ohne Morgen-Check-in, Physio und Uhrdaten.", errZgoda:"Akzeptiere die Nutzungsbedingungen, um ein Konto zu erstellen", zgInjT:"Verletzung speichern?", zgInjS:"Eine Verletzung gehört zu den Gesundheitsdaten. Physio und Coach können sie nur mit deiner Einwilligung berücksichtigen. Du kannst sie unter Optionen widerrufen.", zgInjY:"Ich stimme zu", zgInjYs:"Im nächsten Schritt beschreibst du die Verletzung", zgInjN:"Nicht speichern", zgInjNs:"Wir planen wie nach einer normalen Pause", errServerCode:'Serverfehler ({code})' }
 };
 function _authT() {
   const at = AUTH_T[S.data.language] || AUTH_T.en, tag = document.querySelector('.auth-tag');
@@ -2837,6 +2918,7 @@ const API_CODE_KEY = {
   password_too_short: 'errPwd',
   bad_name:        'errName',
   dob_required:    'errDob',
+  terms_required:  'errZgoda',
   too_young:       'errMlody',
   too_many_signups: 'errWiele',
   too_many_requests: 'errWiele',
@@ -2860,6 +2942,13 @@ function _renderAuthChoice() {
     </div>`;
 }
 
+// Regulamin i polityka istnieją po polsku i po angielsku. Reszta języków dostaje angielski.
+function _zgodaRegulaminHtml(t) {
+  const q = S.data.language === 'pl' ? '?lang=pl' : '?lang=en';
+  return t.zgReg.replace('{r}', `<a href="/terms.html${q}" target="_blank" rel="noopener">${t.zgRegL}</a>`)
+                .replace('{p}', `<a href="/privacy.html${q}" target="_blank" rel="noopener">${t.zgPolL}</a>`);
+}
+
 function showRegisterForm() {
   const t = _authT();
   document.getElementById('auth-card').innerHTML = `
@@ -2869,6 +2958,8 @@ function showRegisterForm() {
     <input class="auth-inp" id="reg-email" type="email" placeholder="${t.emailPh}" autocomplete="email" onkeydown="if(event.key==='Enter')document.getElementById('reg-pwd').focus()"/>
     <input class="auth-inp" id="reg-pwd" type="password" placeholder="${t.pwdPh}" autocomplete="new-password" onkeydown="if(event.key==='Enter')document.getElementById('reg-pwd2').focus()"/>
     <input class="auth-inp" id="reg-pwd2" type="password" placeholder="${t.pwd2Ph}" autocomplete="new-password" onkeydown="if(event.key==='Enter')_confirmRegister()"/>
+    <label class="auth-zg"><input type="checkbox" id="reg-terms" ${S.data.consents?.terms ? 'checked' : ''}><span>${_zgodaRegulaminHtml(t)}</span></label>
+    <label class="auth-zg"><input type="checkbox" id="reg-health" ${S.data.consents?.health ? 'checked' : ''}><span>${t.zgZdr}<small>${t.zgZdrH}</small></span></label>
     <button class="btn-p" id="reg-btn" onclick="_confirmRegister()" style="margin-top:4px;">${t.next}</button>
     <div class="auth-err" id="reg-err"></div>
     <span class="auth-link" onclick="_renderAuthChoice()">${t.back}</span>`;
@@ -2888,7 +2979,10 @@ function _confirmRegister() {
   if (!email || !email.includes('@')) { err.textContent = t.errEmail; return; }
   if (p1.length < 8) { err.textContent = t.errPwd; return; }
   if (p1 !== p2)     { err.textContent = t.errMatch; return; }
+  if (!document.getElementById('reg-terms')?.checked) { err.textContent = t.errZgoda; return; }
   btn.disabled = true;
+  // Zgoda zdrowotna jest dobrowolna i nigdy nie jest zaznaczona z góry (RODO art. 7 i 9).
+  S.data.consents = { terms: true, health: !!document.getElementById('reg-health')?.checked };
   S.data.name     = name;
   S.data.email    = email;
   S.data.password = p1;

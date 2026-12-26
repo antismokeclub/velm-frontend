@@ -44,11 +44,23 @@
             const tileIntF = document.getElementById('home-tile-intensity-fill');
             const tileZone = document.getElementById('home-tile-hrzone');
             const tileBpm  = document.getElementById('home-tile-hrbpm');
+            // Kafelki tylko dla biegu. W dzień wolny stały tu cztery kreski, a po zmianie planu
+            // z biegu na wolne zostawały liczby starego treningu.
+            const kafelki = document.getElementById('home-main-tiles');
+            const bezBiegu = opis => {
+                if (kafelki) kafelki.style.display = 'none';
+                if (descEl) { descEl.textContent = opis || ''; descEl.style.display = opis ? '' : 'none'; }
+                [tileDist, tilePace, tileInt, tileZone, tileBpm].forEach(el => { if (el) el.textContent = '—'; });
+                window._todayPace = '';
+            };
+            if (kafelki) kafelki.style.display = 'grid';
+            if (descEl) descEl.style.display = 'none';
             // Domyślnie kafelek prowadzi do kalendarza; stany "brak/wygasły plan" nadpiszą to niżej.
             if (mainCard) mainCard.onclick = () => switchView('calendar');
 
             if (!dni?.length) {
                 if (nameEl) nameEl.textContent = t('today.noplan');
+                bezBiegu('');
                 if (mainCard) mainCard.onclick = (e) => { e.stopPropagation(); generateNewPlan(); };
                 return;
             }
@@ -70,6 +82,7 @@
                 if (lastDay && todayIso > lastDay) {
                     window._todayTyp = 'rest'; window._todayKm = 0; window._todayStruktura = null;
                     if (nameEl)  nameEl.textContent = t('today.planexpired');
+                    bezBiegu('');
                     if (badgeEl) badgeEl.innerHTML = velmIkona('odpoczynek', 15);
                     // Awaryjny ręczny spust narady (gdyby auto-narada nie ruszyła) — kafelek
                     // staje się przyciskiem generującym nowy plan (niezamykalne okno narady).
@@ -87,6 +100,7 @@
                 window._todayKm  = 0;
                 window._todayStruktura = null;
                 if (nameEl)  nameEl.textContent = t('wtype.rest');
+                bezBiegu(day?.opis || t('cal.rest.a'));
                 if (badgeEl) badgeEl.innerHTML = velmIkona('odpoczynek', 15);
                 updatePostCheckinBanner();
                 return;
@@ -226,14 +240,22 @@
             } catch(e) { console.error('updateRaceCountdown error:', e); }
 
             const _fmt = d => {
-                const dt = new Date(d);
-                return dt.toLocaleDateString(_appLang, { day:'numeric', month:'short', year:'numeric' });
+                return dzienLokalny(d).toLocaleDateString(_appLang, { day:'numeric', month:'short', year:'numeric' });
             };
 
             if (raceDate) {
                 const now       = new Date(); now.setHours(0,0,0,0);
-                const target    = new Date(raceDate); target.setHours(0,0,0,0);
-                const daysLeft  = Math.ceil((target - now) / (1000*60*60*24));
+                const target    = dzienLokalny(raceDate);
+                const daysLeft  = Math.round((target - now) / (1000*60*60*24));   // round: zmiana czasu daje dobę 23 albo 25 h
+
+                // W dniu startu stało tu „Brak startu. Dodaj datę zawodów".
+                if (daysLeft === 0) {
+                    card.innerHTML = `
+                        <div style="margin-bottom:8px;color:#1A1A1A;">${velmIkona('zawody', 24)}</div>
+                        <div style="font-size:22px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1.1;margin-bottom:6px;">${t('race.today')}</div>
+                        <div style="font-size:12px;color:#6B6B6B;line-height:1.4;">${t('race.today.sub')}</div>`;
+                    return;
+                }
 
                 if (daysLeft > 0) {
                     // totalDays: from today (approximate — use 180d if unknown)

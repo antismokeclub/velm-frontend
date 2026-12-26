@@ -39,6 +39,20 @@
         // a miejsca, które ją czytały, miały cztery różne kolejności. Tu jest ta sama
         // co w backendzie (resolveRaceDate w lib/racePrediction.js): `time_race_target`
         // aktualizuje każda późniejsza zmiana, `distance_race_target` tylko rejestracja.
+        // „2027-01-24" z bazy → ten dzień w strefie zawodnika. Samo new Date('2027-01-24')
+        // to północ UTC, czyli na zachód od Greenwich wciąż 23 stycznia.
+        function dzienLokalny(iso) { return new Date(String(iso).slice(0, 10) + 'T00:00:00'); }
+
+        // Pełne lata z daty urodzenia. Sama różnica roczników zawyżała wiek każdemu,
+        // kto urodzin w tym roku jeszcze nie miał.
+        function wiekZProfilu(onb) {
+            const o = onb || {}, rok = parseInt(o.dob_y);
+            if (!rok) return null;
+            const dzis = new Date(), m = parseInt(o.dob_m), d = parseInt(o.dob_d);
+            const przed = m && (dzis.getMonth() + 1 < m || (dzis.getMonth() + 1 === m && d && dzis.getDate() < d));
+            return dzis.getFullYear() - rok - (przed ? 1 : 0);
+        }
+
         function dataStartu(onb) {
             const o = onb || {};
             return o.time_race_target || o.time_race_date || o.dist_goal_date || o.distance_race_target || null;
@@ -110,13 +124,19 @@
                 if (res.status === 401) { forceReauth(t('err.session.relogin')); return; }
                 const data = await res.json();
                 const u = data?.user;
+                zapiszStanZgod(data?.zgody);
                 // Onboarding globalnie — check-in musi wiedzieć, czy DZIŚ jest dzień
                 // startu, a _settingsOnb zapełnia się dopiero po wejściu w ustawienia.
                 window._userOnb = u?.onboarding_data ?? null;
+                // Strefa z telefonu. Serwer poznawał ją dopiero przy pierwszej rozmowie z Trenerem,
+                // a do tego czasu liczył „dziś" według Warszawy, także komuś w Nowym Jorku.
+                const strefa = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                if (u && strefa && u.timezone !== strefa) {
+                    authFetch(`${API_BASE}/api/user/${currentUserId}`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify({ timezone: strefa }) }).catch(() => {});
+                }
                 // dob_y przechowywane w onboarding_data, nie na poziomie wiersza
-                const dob_y = u?.onboarding_data?.dob_y ?? u?.dob_y;
-                if (dob_y) {
-                    const age = new Date().getFullYear() - parseInt(dob_y);
+                const age = wiekZProfilu(u?.onboarding_data);
+                if (age) {
                     userAge = age;
                     localStorage.setItem('velm_age', String(age));
                 }

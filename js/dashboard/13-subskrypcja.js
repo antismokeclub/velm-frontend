@@ -47,7 +47,7 @@
                     container.innerHTML =
                         '<div class="sd-hero">' +
                             '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">' +
-                                '<div style="font-family:Outfit,sans-serif;font-weight:800;font-size:24px;">VELM Pro</div>' +
+                                '<div class="velm-plan" style="font-size:24px;"><svg class="velm-logo" role="img" aria-label="velm"><use href="#velm-logo"/></svg><span>Premium</span></div>' +
                                 '<span style="background:' + (pillOk ? '#2E4636' : '#4A2E2A') + ';color:' + (pillOk ? '#9FC7A9' : '#D9A79F') + ';font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap;">' + statusPill + '</span>' +
                             '</div>' +
                             (expiry ? '<div style="font-size:12px;color:#9A948C;">' + t('sub.nextpay') + ' ' + expiry + '</div>' : '') +
@@ -102,7 +102,7 @@
             modal.id = 'paywall-modal';
             modal.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,0.5);z-index:9999;display:flex;align-items:flex-end;justify-content:center;padding:16px;';
             modal.innerHTML = '<div style="background:#FFFFFF;border-radius:20px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));width:100%;max-width:480px;">' +
-                '<div style="font-family:Outfit,sans-serif;font-size:22px;font-weight:800;color:#1A1A1A;letter-spacing:-0.02em;margin-bottom:6px;">velm Premium</div>' +
+                '<div class="velm-plan" style="font-size:22px;color:#1A1A1A;letter-spacing:-0.02em;margin-bottom:6px;"><svg class="velm-logo" role="img" aria-label="velm"><use href="#velm-logo"/></svg><span>Premium</span></div>' +
                 '<div style="font-size:14px;color:#6B6B6B;line-height:1.45;margin-bottom:20px;">' + (message ? _escHtml(message) : t('pw.default')) + '</div>' +
                 '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">' +
                     '<button onclick="startCheckout(\'monthly\')" style="border:1px solid #EBEBEB;background:#FFFFFF;border-radius:12px;padding:16px 12px;cursor:pointer;text-align:left;min-height:44px;touch-action:manipulation;font-family:Inter,sans-serif;">' +

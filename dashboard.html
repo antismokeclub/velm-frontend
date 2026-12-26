@@ -33,8 +33,43 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="velm">
-    <link rel="apple-touch-icon" href="/icon-192.png">
-    <link rel="icon" type="image/png" href="/icon-192.png">
+    <link rel="apple-touch-icon" href="/ikony/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="/ikony/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/ikony/favicon-32.png">
+    <!-- Ekran startowy na iPhonie: bez dokładnego rozmiaru telefonu iOS pokazuje pusty ekran. -->
+    <link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/ikony/start-750x1334.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/ikony/start-828x1792.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1125x2436.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1242x2208.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1242x2688.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1170x2532.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1179x2556.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1206x2622.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1260x2736.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1284x2778.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1290x2796.png">
+    <link rel="apple-touch-startup-image" media="screen and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1320x2868.png">
+    <!-- Ekran startowy w środku apki: przejmuje czarny ekran od systemu i trzyma go,
+         aż widok będzie gotowy (klasę zdejmuje 21-start.js). W zwykłej karcie
+         przeglądarki się nie pokazuje. Style są tutaj, bo mają zadziałać przed plikiem CSS. -->
+    <style>
+        /* Sam znak, bez napisu. Tło zawsze leży POD widokiem apki. */
+        html.ekran-startowy {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='46 80 420 349'%3E%3Cpath fill='%23fff' d='M46,128L194,97.6C211,214 231,326 260.1,425.7Q262,432 256.7,428C166,360 94,250 46,128ZM466,80L358,102.2C341,206 319,304 292.9,391.7Q291,398 295.7,393.4C373,318 433,208 466,80Z'/%3E%3C/svg%3E") center / min(38.5vw, 170px) auto no-repeat,
+                #111111 !important;
+            height: 100%;
+        }
+        html.ekran-startowy body:not(.loaded) { opacity: 0; }
+    </style>
+    <script>
+        (function () {
+            try {
+                var apka = navigator.standalone === true || window.Capacitor ||
+                    (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+                if (apka) document.documentElement.classList.add('ekran-startowy');
+            } catch (e) { /* bez ekranu startowego, apka działa dalej */ }
+        })();
+    </script>
     <!-- Use same fonts and styles as onboarding for consistency -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
@@ -44,12 +79,14 @@
 </head>
 
 <body>
+    <!-- Znak velm i pełne logo, w którym znak jest literą „v". Źródła: ikony/znak.svg, ikony/logo.svg -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="velm-znak" viewBox="46 80 420 349"><path fill="currentColor" d="M46,128L194,97.6C211,214 231,326 260.1,425.7Q262,432 256.7,428C166,360 94,250 46,128ZM466,80L358,102.2C341,206 319,304 292.9,391.7Q291,398 295.7,393.4C373,318 433,208 466,80Z"/></symbol><symbol id="velm-logo" viewBox="0 5.2 953.7 294.3"><path fill="currentColor" d="M0 45.6 124.6 20C138.9 118 155.7 212.3 180.2 296.2Q181.8 301.5 177.4 298.2C101 240.9 40.4 148.3 0 45.6ZM353.6 5.2 262.7 23.9C248.4 111.3 229.8 193.8 207.9 267.6Q206.3 272.9 210.2 269C275.3 205.6 325.8 112.9 353.6 5.2ZM527.6 196.5C531.6 130 495.6 89 436.6 89C373.6 89 331.6 135 331.6 197C331.6 258 373.6 297 438.6 297C477.6 297 507.6 279 523.6 243C494.6 254 472.6 256 452.6 252C424.6 247 408.6 236 404.6 221.8L527.6 196.5ZM401.6 187.5C401.6 151 414.6 130 434.6 130C452.6 130 463.6 146 463.6 174.8L401.6 187.5ZM541.6 35.6 617.6 20C618.6 120 616.6 210 611.6 291.6H548.6C542.6 210 541.6 120 541.6 35.6ZM706.4 183.5C705.7 221 704.3 256 702.6 291.6H641.6C635.6 230 634.6 170 634.6 111.2L706.6 96C706.8 108.1 706.8 119.9 706.9 131.4C721.5 104.4 744.6 89 770.6 89C800.8 89 820.7 104.4 828.2 132.5C842.8 104.8 866.3 89 892.6 89C932.6 89 954.6 116 953.6 164C952.6 210 950.6 252 946.6 291.6H883.6C879.6 250 878.6 212 878.6 174C878.6 152 871.6 142 859.6 142C847.6 142 838.1 152 831.4 172.7C830.3 215.3 828.3 254.5 824.6 291.6H761.6C757.6 250 756.6 212 756.6 174C756.6 152 749.6 142 737.6 142C723.7 142 713.1 155.5 706.4 183.5Z"/></symbol></svg>
 
     <!-- Login overlay — startuje UKRYTY; JS zdejmuje `hidden` tylko gdy brakuje
          userId albo gdy sesja wygasła (forceReauth / 401 w 01-core.js).
          Bez `hidden` w markupie ta nakładka jest pełnoekranowa i z z-index 99999. -->
     <div id="login-overlay" class="hidden">
-        <div class="login-logo">VELM</div>
+        <div class="login-logo" aria-label="velm"><svg class="velm-logo" aria-hidden="true"><use href="#velm-logo"/></svg></div>
         <div class="login-tagline" data-i18n="login.tagline">Twój AI trener biegowy</div>
         <div class="login-card">
             <h2 data-i18n="login.title">Zaloguj się</h2>
@@ -94,11 +131,9 @@
 
             <!-- Center: Animated VELM Logo -->
             <div class="header-center">
-                <!-- Sama sygnatura. Kostka z V stała tu przez jedną wersję i
-                     wyleciała: w pasku, który ma 44 px wysokości, dokładała
-                     drugi element do czegoś, co nazywa jeden ekran. -->
+                <!-- Jedno logo: znak jest literą „v". Nie dokładać znaku obok napisu. -->
                 <div class="velm-anim-wrap" aria-label="velm">
-                    <span class="velm-slowo" aria-hidden="true">velm</span>
+                    <svg class="velm-logo" aria-hidden="true"><use href="#velm-logo"/></svg>
                 </div>
             </div>
 
@@ -126,11 +161,11 @@
                 <div class="card home-anim" id="home-main-workout-card" onclick="switchView('calendar')" style="border: 1px solid rgba(235,235,235,0.6); border-radius: 20px; margin-bottom: 16px; cursor: pointer; background: #FFFFFF; box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04); animation-delay: 0.05s;">
                     <!-- hidden for JS compat -->
                     <div id="home-main-workout-badge" style="display:none;"></div>
-                    <div id="home-main-workout-desc" style="display:none;"></div>
                     <!-- placeholder neutralny jezykowo: element wypelnia JS, wiec NIE moze miec
                          data-i18n, a twardy polski napis migal kazdemu userowi do czasu renderu -->
                     <div id="home-main-workout-name" style="font-size:24px;font-weight:800;color:#111;font-family:'Outfit',sans-serif;letter-spacing:-0.02em;margin-bottom:12px;">…</div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+                    <div id="home-main-workout-desc" style="display:none;font-size:14px;line-height:1.55;color:#4A4A4A;margin:-4px 0 16px;"></div>
+                    <div id="home-main-tiles" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
                         <!-- Dystans -->
                         <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
                             <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.dist">Dystans</div>
@@ -364,7 +399,7 @@
                 <!-- Messages -->
                 <div id="coach-messages">
                     <div id="coach-intro">
-                        <div id="coach-intro-monogram"><span>V</span></div>
+                        <div id="coach-intro-monogram"><svg class="velm-znak" aria-hidden="true"><use href="#velm-znak"/></svg></div>
                         <div id="coach-intro-title">Trener</div>
                         <div id="coach-intro-desc">Twój prywatny sztab AI. Trener, analityk, fizjoterapeuta i psycholog sportowy — wszystko w jednym miejscu. Zapytaj o cokolwiek.</div>
                     </div>
@@ -593,13 +628,6 @@
                             <button class="sd-choice" data-lang-opt="de" onclick="selectSettingsLang('de')"><span>Deutsch <span style="color:#A69C8E;font-weight:600;">· DE</span></span><svg class="sd-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F8368" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
                         </div>
                     </div>
-                    <div class="home-anim sd-card" style="animation-delay:0.09s;">
-                        <div class="sd-seclabel" data-i18n="prof.units">Jednostki</div>
-                        <div style="display:flex;flex-direction:column;gap:8px;">
-                            <button class="sd-choice" data-unit-opt="km" onclick="selectSettingsUnit('km')"><span data-i18n="prof.units.km">Kilometry</span><svg class="sd-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F8368" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
-                            <button class="sd-choice" data-unit-opt="mi" onclick="selectSettingsUnit('mi')"><span data-i18n="prof.units.mi">Mile</span><svg class="sd-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F8368" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
-                        </div>
-                    </div>
                     <button onclick="saveProfileSettings()" class="s-btn-primary" style="min-height:54px;font-size:15px;" data-i18n="com.save">Zapisz zmiany</button>
                     <div class="s-msg" id="settings-profile-msg-jezyk"></div>
                     <div class="home-anim sd-card" style="animation-delay:0.13s;margin-top:16px;">
@@ -703,7 +731,7 @@
                 <div class="s-pane" id="s-pane-cel-edit" style="display:none;">
                     <div class="s-back-header">
                         <button class="s-back-btn" onclick="goalWizBack()" aria-label="Wróć" data-i18n-aria="com.back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-                        <div class="s-pane-title" id="goal-wiz-title">Zmień cel</div>
+                        <div class="s-pane-title" id="goal-wiz-title"></div>
                     </div>
                     <div id="goal-wiz"></div>
                 </div>
@@ -845,6 +873,17 @@
                         <div id="settings-pwd-msg" class="s-msg"></div>
                     </div>
 
+                    <!-- Zgody -->
+                    <button class="sd-acc-row" onclick="otworzZgody()">
+                        <span class="sd-action-icon" style="width:42px;height:42px;background:#F1ECE3;">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A7A5C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+                        </span>
+                        <span style="flex:1;min-width:0;">
+                            <span class="sd-acc-lbl" data-i18n="zg.row">Zgody</span>
+                            <span class="sd-acc-val" id="profil-row-zgody"></span>
+                        </span>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C4C4C4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;"><path d="M9 18l6-6-6-6"/></svg>
+                    </button>
                     <!-- Dane aplikacji -->
                     <button class="sd-acc-row" onclick="exportMyData()">
                         <span class="sd-action-icon" style="width:42px;height:42px;background:#E9F0EA;">
@@ -894,7 +933,7 @@
             <div id="view-details" class="view">
                 <div style="display: flex; align-items: center; margin-bottom: 8px; position: relative;">
                     <button onclick="switchView('home')"
-                        style="background: rgba(255,255,255,0.1); border: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; position: absolute; left: 0;">
+                        aria-label="Wstecz" data-i18n-aria="com.back" style="background: #FFFFFF; border: 1px solid #EBEBEB; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #1A1A1A; cursor: pointer; position: absolute; left: 0;">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M15 18l-6-6 6-6" />
@@ -1391,7 +1430,7 @@
 
             </div><!-- /steps-outer -->
 
-            <div class="footer" data-i18n="ci.footer">velm · sztab AI</div>
+            <div class="footer"><svg class="velm-logo" role="img" aria-label="velm"><use href="#velm-logo"/></svg><span data-i18n="ci.footer">sztab AI</span></div>
 
         </div><!-- /ci-inner -->
     </div><!-- /ci-card -->

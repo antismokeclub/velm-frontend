@@ -28,7 +28,7 @@ const FILES = [
     'index.html', 'dashboard.html', 'privacy.html', 'terms.html',
     'sw.js', 'manifest.json', 'icon-192.png', 'icon-512.png'
 ];
-const DIRS = ['css', 'js'];
+const DIRS = ['css', 'js', 'ikony'];
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(DIST, { recursive: true });

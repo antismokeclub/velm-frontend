@@ -42,6 +42,14 @@
         // wymaga min. 4 treningów rozciągniętych na 14+ dni zanim w ogóle zwróci
         // load — bez tego 1-2 pierwsze biegi na świeżym koncie potrafiły podbić
         // ACWR do absurdalnych wartości (np. 4.0) i pokazać fałszywe "przeciążenie".
+        // Etykieta z serwera jest po polsku („półmaraton"), więc nazwę bierzemy z kilometrów.
+        function _labDystans(rp) {
+            const km = Number(rp?.goalDistanceKm);
+            if (Math.abs(km - 21.0975) < 0.1) return t('dist.half');
+            if (Math.abs(km - 42.195) < 0.1) return t('dist.marathon');
+            return km ? (Math.round(km * 10) / 10) + ' km' : '';
+        }
+
         function _labLoadGauge(load) {
             const STATUS_PL  = { low: t('lab.load.low'), optimal: t('lab.load.optimal'), elevated: t('lab.load.elevated'), high: t('lab.load.high') };
             const STATUS_COL = { low: '#6B6B6B', optimal: '#6B8F71', elevated: '#C4A35A', high: '#C07264' };
@@ -474,7 +482,7 @@
             const header = '<div style="margin-top:20px;">' +
                 '<div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px;">' +
                     '<div style="font-family:Outfit,sans-serif;font-size:18px;font-weight:800;color:#1A1A1A;letter-spacing:-0.01em;">' + t('lab.race.title') + '</div>' +
-                    '<div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;">' + (rp.goalLabel || '') + '</div>' +
+                    '<div style="font-size:10px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;">' + _labDystans(rp) + '</div>' +
                 '</div>' +
                 '<div style="font-size:12px;color:#6B6B6B;margin-bottom:10px;line-height:1.4;">' + t('lab.race.sub') + '</div>';
 

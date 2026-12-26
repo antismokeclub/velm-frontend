@@ -324,6 +324,7 @@
                 showVelmToast(t('int.watch.pwa'), false);
                 return;
             }
+            if (!maZgodeZdrowie() && !(await poprosOZgodeZdrowie('zg.po.zegarek'))) return;
             const Health = _healthPlugin();
             if (!Health) { showVelmToast(t('int.watch.err'), true); return; }
 
@@ -371,6 +372,7 @@
         // Bez komunikatów: to tło, a nie akcja usera. Wołane z 21-start.js.
         async function watchAutoSync() {
             if (!_isNativeApp()) return;
+            if (!maZgodeZdrowie()) return;
             const Health = _healthPlugin();
             if (!Health) return;
             if (!localStorage.getItem('velm_user_id')) return;
@@ -451,6 +453,7 @@
             const userId = localStorage.getItem('velm_user_id');
             const token = localStorage.getItem('velm_token');
             if (!userId || !token) return;
+            if (!maZgodeZdrowie() && !(await poprosOZgodeZdrowie('zg.po.zegarek'))) return;
             try {
                 const res = await authFetch('/api/polar/connect/' + userId, {
                     headers: { 'Authorization': 'Bearer ' + token }
@@ -526,6 +529,7 @@
                 return;
             }
 
+            if (!maZgodeZdrowie() && !(await poprosOZgodeZdrowie('zg.po.zegarek'))) return;
             showFitStatus(t('int.fit.uploading'), 'loading');
 
             const formData = new FormData();

@@ -19,7 +19,7 @@
 
         // Stempel buildu â€” dowĂłd na urzÄ…dzeniu, ĹĽe dziaĹ‚a Ĺ›wieĹĽy kod (trzymaÄ‡
         // w zgodzie z CACHE_VERSION w sw.js; bump przy kaĹĽdym deployu frontendu)
-        const VELM_BUILD = 'v121';
+        const VELM_BUILD = 'v123';
         console.log('velm build', VELM_BUILD, navigator.userAgent);
 
         async function hardReloadApp() {
@@ -234,8 +234,16 @@
             return toDateStr(new Date());
         }
 
+        // Doba zawodnika zaczyna się o 4 rano. Kto zajrzał do apki pół godziny po północy,
+        // dostawał pytanie, ile spał, zanim poszedł spać.
+        const _juzRano = () => new Date().getHours() >= 4;
+
         function checkAndRedirectCheckin() {
-            if (!currentUserId) return;
+            if (!currentUserId || !_juzRano()) return;
+            // Konto bez aktualnego regulaminu najpierw widzi ekran zgód. Bez zgody zdrowotnej
+            // poranny check-in nie wyskakuje sam: zapytamy, gdy zawodnik sam w niego kliknie.
+            if (_zgody && !_zgody.regulamin) return;
+            if (!maZgodeZdrowie()) return;
             const today = todayStr();
             const morningDone = localStorage.getItem('velm_checkin_morning_done');
             if (morningDone !== today) {
@@ -249,25 +257,31 @@
             const box = document.getElementById('home-checkin'), label = document.getElementById('home-checkin-label');
             if (!box || !label) return;
             const today = todayStr();
-            const rano = localStorage.getItem('velm_checkin_morning_done') !== today;
-            const trening = window._todayTyp && window._todayTyp !== 'rest' && new Date().getHours() >= 7
+            const rano = _juzRano() && localStorage.getItem('velm_checkin_morning_done') !== today;
+            const trening = window._todayTyp && window._todayTyp !== 'rest' && _juzRano()
                 && localStorage.getItem('velm_checkin_post_done') !== today;
             box.style.display = rano || trening ? 'block' : 'none';
             label.textContent = t(rano ? 'home.fillin.morning' : 'home.fillin');
         }
 
         document.addEventListener('DOMContentLoaded', () => {
-            // Check if came from onboarding
+            // `?userId=` z adresu już nie ustawia konta: link z cudzym id psuł sesję zalogowanego.
             const urlParams = new URLSearchParams(window.location.search);
-            const newUser = urlParams.get('userId');
-            if (newUser) {
-                currentUserId = newUser;
-                localStorage.setItem('velm_user_id', newUser);
-            }
 
             // Powrót z logowania do Polara. To osobne połączenie i może istnieć
             // niezależnie od zgody Health Connect.
             const polarResult = urlParams.get('polar');
+            // Polar oddaje kod do przeglądarki, a połączenie kończy zalogowany zawodnik.
+            // Dzięki temu cudzy link nie podepnie obcego Polara pod to konto.
+            if (polarResult === 'finish') {
+                const code = urlParams.get('code'), state = urlParams.get('state');
+                history.replaceState({}, '', window.location.pathname);
+                if (currentUserId && code && state) {
+                    apiFetch('/api/polar/finish/' + currentUserId, { method: 'POST', body: { code, state } })
+                        .then(() => { switchView('settings'); showVelmToast(t('int.polar.ok')); loadPolarStatus(); })
+                        .catch(e => showVelmToast(apiErr(e?.data, 'int.polar.err'), true));
+                }
+            }
             if (polarResult === 'connected' || polarResult === 'error') {
                 const udane = polarResult === 'connected';
                 const powod = urlParams.get('reason') || '';
@@ -348,7 +362,8 @@
 
             // Initial Rolling Counters
             const tickers = document.querySelectorAll('.ticker');
-            tickers.forEach(t => initPremiumCounter(t));
+            // „—" znaczy brak danych. Licznik robił z tego „0", czyli gotowość zerową, każdemu nowemu.
+            tickers.forEach(t => { if (t.textContent.trim() !== '—') initPremiumCounter(t); });
 
             // Dane ładujemy DOPIERO po upewnieniu się, że access token jest świeży.
             // Wcześniej wszystkie żądania startowe leciały równolegle ze starym
@@ -367,12 +382,17 @@
                 if (!currentUserId) return;
                 switchView('home');
                 loadUserMemory();
-                loadUserProfile();
+                const profil = loadUserProfile();
+                // Zgody idą przed wszystkim innym, ale nie wstrzymują startu dłużej niż 4 s.
+                const zgodyZnane = Promise.race([profil, new Promise(r => setTimeout(r, 4000))]);
+                profil.then(async () => {
+                    if (_zgody && !_zgody.regulamin && await ekranZgod()) { loadUserProfile(); checkAndRedirectCheckin(); }
+                });
                 loadSubscriptionStatus();
                 // Narada (brak planu / plan wygasł) lub okno powrotne ma priorytet nad
                 // porannym check-inem — poranny otwieramy dopiero gdy narada niczego nie przejęła.
                 return checkWeeklyNarada()
-                    .then((tookOver) => { if (!tookOver) checkAndRedirectCheckin(); })
+                    .then(async (tookOver) => { await zgodyZnane; if (!tookOver) checkAndRedirectCheckin(); })
                     .catch(() => checkAndRedirectCheckin());
             });
 

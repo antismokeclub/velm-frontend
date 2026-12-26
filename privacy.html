@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="/ikony/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/ikony/favicon-32.png">
 <title>Privacy Policy — velm</title>
 <style>
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Inter,Helvetica,Arial,sans-serif;color:#1A1A1A;background:#F5F3F0;margin:0;padding:32px 20px;line-height:1.6;}
@@ -38,7 +40,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
 <!-- ══════════════════ ENGLISH ══════════════════ -->
 <section id="doc-en">
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: 25 December 2026</p>
+  <p class="updated">Version of 26 December 2026, in force from that day</p>
 
   <h2>1. Who is responsible for your data</h2>
   <p>The controller of personal data processed in the <strong>velm</strong> app is:</p>
@@ -54,10 +56,11 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <ul>
     <li><strong>Account:</strong> email address, first name and password. The password is stored only as a bcrypt hash — we do not know it and cannot read it. You sign in with email and password only — there is no sign-in through Google, Apple or Facebook.</li>
     <li><strong>Correspondence:</strong> when you write to us, we process the content of your message and your address in order to reply.</li>
-    <li><strong>Training profile:</strong> what you enter at registration and in Settings: date of birth, gender, weight, height, maximum heart rate, your running goal and its date, experience and current fitness (for example how long you can run without stopping), sports you did before, past injuries, days available for training, weekly distance, time zone, language and units.</li>
-    <li><strong>Workouts:</strong> date, distance, duration, pace, workout type, average heart rate, perceived effort (RPE), whether you followed the plan, and your notes. You can log a workout by hand or it can arrive from an external source (see below).</li>
-    <li><strong>Daily check-in and health data:</strong> sleep (hours and quality), energy, readiness, resting heart rate, heart rate variability (HRV), muscle soreness (where and since when) and recovery. Section 4 covers these in detail.</li>
-    <li><strong>AI conversations:</strong> your chat with the Head Coach, Analyst, Physio and Psychologist, your weekly plans, evening reports and the notes the agents keep about your training (for example "runs better in the morning" or "left knee after long runs").</li>
+    <li><strong>Training profile:</strong> what you enter at registration and in Settings: date of birth, gender, weight, height, your running goal and its date, experience and current fitness (for example how long you can run without stopping), sports you did before, days available for training, weekly distance, time zone, language and units.</li>
+    <li><strong>Workouts:</strong> date, distance, duration, pace, workout type, perceived effort (RPE), whether you followed the plan, and your notes. You can log a workout by hand or it can arrive from an external source (see below).</li>
+    <li><strong>Health data, only with your separate consent:</strong> sleep (hours and quality), energy, readiness, heart rate, heart rate variability (HRV), soreness (where and since when), recovery, pain and injuries. Section 4 covers these in detail.</li>
+    <li><strong>AI conversations:</strong> your chat with the Coach, Analyst, Physio and Psychologist, your weekly plans, evening reports and the notes the agents keep about your training (for example "runs better in the morning" or "left knee after long runs").</li>
+    <li><strong>Consents:</strong> which version of the terms you accepted and when, and when you gave or withdrew consent to health data. We need this to prove that we act on your decision.</li>
     <li><strong>Survey (optional):</strong> how you heard about velm, whether you pay for other apps, what you would pay, and what you feel is missing.</li>
     <li><strong>Payments:</strong> handled by Stripe. We store only your Stripe customer and subscription identifiers, the subscription status and its expiry date. <strong>Your card number never reaches us.</strong></li>
     <li><strong>Technical data:</strong> your IP address is used on the server only to limit the number of requests (protection against abuse) and is not written to our database. Our hosting providers keep their own technical logs under their own terms.</li>
@@ -69,7 +72,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
     <li><strong>Garmin <code>.fit</code> files</strong> (Premium) — a file you upload yourself. We read the workout summary from it (date, distance, duration, pace, heart rate).</li>
   </ul>
   <p><strong>After you disconnect a source</strong> we delete its access tokens and identifiers. Workouts and measurements already imported stay in velm as your history — if you want them removed, write to us or delete your account.</p>
-  <p><strong>What is required and what is optional.</strong> An email address and a password are needed to create an account. Everything else is voluntary: velm works without check-ins and without a watch, but the coach sees less.</p>
+  <p><strong>What is required and what is optional.</strong> To create an account you need to give a first name, an email address, a password and a date of birth, and accept the terms. The answers about your goal, fitness and training days are needed to build a plan. Everything else is voluntary: velm works without check-ins and without a watch, but the Coach sees less.</p>
   <p><strong>What we do not collect.</strong> We do not ask for access to your phone's location and we do not track where you are. We have no access to your contacts, photos or microphone. We do not use advertising identifiers. The app contains no third-party analytics or crash-reporting tools.</p>
 
   <h2>3. Why we use your data and on what legal basis</h2>
@@ -77,13 +80,13 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <table>
     <tr><th>Purpose</th><th>Legal basis (GDPR)</th></tr>
     <tr><td>Running your account and the app itself: generating and adjusting your training plan, analysing workouts, answering in chat, calendar, statistics.</td><td>Performance of a contract — Art. 6(1)(b).</td></tr>
-    <tr><td>Processing health data from check-ins and from your watch: heart rate zones, recovery, training load, injury warnings, the Form trend.</td><td>Your explicit consent — Art. 9(2)(a). Check-ins and watch connections are voluntary.</td></tr>
-    <tr><td>Importing data from Health Connect and Polar.</td><td>Consent — Art. 6(1)(a), and for health data Art. 9(2)(a).</td></tr>
+    <tr><td>Processing health data from check-ins, chats and your watch: heart rate zones, recovery, training load, injuries, the Form trend.</td><td>Your explicit consent — Art. 9(2)(a), given with a separate checkbox. It is voluntary.</td></tr>
+    <tr><td>Importing data from Health Connect, Polar and <code>.fit</code> files.</td><td>Consent — Art. 6(1)(a), and for health data Art. 9(2)(a).</td></tr>
     <tr><td>Transactional email: address verification, password reset.</td><td>Performance of a contract — Art. 6(1)(b).</td></tr>
     <tr><td>Payments and subscription management.</td><td>Performance of a contract — Art. 6(1)(b).</td></tr>
     <tr><td>Security: request limits, sessions, detecting abuse.</td><td>Our legitimate interest in keeping the service secure — Art. 6(1)(f).</td></tr>
     <tr><td>The survey: understanding, in aggregate, who velm is for and how to price it.</td><td>Consent — Art. 6(1)(a). Answers are never used to target ads.</td></tr>
-    <tr><td>Responding to your requests about your data, and other legal duties.</td><td>Legal obligation — Art. 6(1)(c).</td></tr>
+    <tr><td>Responding to your requests about your data, keeping a record of consents, complaints, and other legal duties.</td><td>Legal obligation — Art. 6(1)(c).</td></tr>
   </table>
   </div>
   <p>We do not profile you for advertising and we do not sell personal data.</p>
@@ -92,18 +95,21 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <h2>4. Health data — special rules</h2>
   <p>velm is a training app, so health data is central to what it does. Under the GDPR it is a special category of data, so we are precise about it.</p>
   <ul>
-    <li><strong>Your consent.</strong> You give it by entering data in a check-in, by granting the permission in Health Connect, or by signing in to Polar. You can withdraw it at any time: stop filling in check-ins, revoke the permission in your phone's settings, disconnect the watch in velm Settings, or write to us and we will delete the health data. Withdrawal does not affect the lawfulness of processing before it.</li>
-    <li><strong>Why we need it.</strong> To set your heart rate zones, estimate recovery and readiness, adjust training load, show the Form trend in the Lab, and let the Physio agent warn you before an injury develops.</li>
+    <li><strong>Your consent.</strong> You give it with a separate checkbox when you sign up, or later when you first use a feature that needs it. The checkbox is never ticked for you. Connecting a watch also needs your permission in Health Connect or a sign-in to Polar.</li>
+    <li><strong>Without consent velm still works.</strong> You keep your account, plan, calendar, workout logging and the Coach. There is no morning check-in, no Physio and no watch data, and we do not store heart rate or injuries. If you mention pain in a chat with another agent, that message stays in the conversation, but we do not turn it into a health record.</li>
+    <li><strong>Withdrawing consent.</strong> At any time in <strong>Settings → Account → Consents</strong>, or by writing to us. We then delete at once: morning check-ins, sleep, energy, HRV, heart rate (also from past workouts), injuries, chats with the Physio, the working notes of all agents, daily reports, the comments from your post-workout check-ins, and the connection to Polar. Workouts (distance, time, pace), plans and chats with the other agents stay; you can delete a conversation yourself. Withdrawal does not affect the lawfulness of processing before it.</li>
+    <li><strong>Why we need it.</strong> To set your heart rate zones, estimate recovery and readiness, adjust training load, show the Form trend in the Lab, and let the Physio agent take pain and injuries into account.</li>
+    <li><strong>Alarming symptoms.</strong> If you write about chest pain, fainting or suicidal thoughts, the reply is written by our program, not by AI: it tells you to stop exercising or gives helpline numbers. After chest pain or fainting we take hard sessions out of your plan until you tell us a doctor has cleared you. If you have given consent, we also save a note about it for 30 days.</li>
     <li><strong>Who sees it.</strong> The controller and the processors listed in section 6, only as far as needed. Fragments go to the AI provider so the agents can answer — section 5 explains exactly what.</li>
     <li><strong>What we never do.</strong> We do not sell health data. We do not use it for advertising and do not share it with advertising networks. We do not link it to advertising identifiers. We do not pass it to data brokers.</li>
-    <li><strong>Deletion.</strong> Health data already collected is removed when you delete your account, or earlier at your request.</li>
+    <li><strong>Deletion.</strong> Health data is removed when you withdraw consent or delete your account.</li>
   </ul>
 
   <h2>5. Artificial intelligence</h2>
   <ul>
-    <li>Plans, analyses and agent replies are generated by the Claude model from <strong>Anthropic</strong>. To get an answer we send it the data needed for that answer: your training profile, workouts, check-ins, watch data, the conversation so far and the agents' notes.</li>
-    <li><strong>What we strip before sending:</strong> your email address, your account identifiers, and your subscription status. The coach does not need them, so they never leave our server.</li>
-    <li>Under Anthropic's commercial terms, data sent through the API is not used to train its models.</li>
+    <li>Plans, analyses and agent replies are generated by the Claude model from <strong>Anthropic</strong>. To get an answer we send it the data needed for that answer: your first name, training profile, workouts, the conversation so far, the agents' notes and, with your consent, health data.</li>
+    <li><strong>What we strip before sending:</strong> your email address, account identifiers, subscription status and the record of your consents. The coach does not need them, so they never leave our server.</li>
+    <li>Under Anthropic's commercial terms, data sent through the API is not used to train its models and is deleted within 30 days. Anthropic may keep content longer if it breaks its usage policy or if the law requires it.</li>
     <li>A training plan is a recommendation, not a decision with legal effects. You can change or ignore it at any time. velm makes no automated decisions that produce legal or similarly significant effects for you (Art. 22 GDPR).</li>
     <li>Anthropic is based in the USA — see section 6 on transfers.</li>
   </ul>
@@ -127,12 +133,13 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <p>We do not sell personal data and we do not use it for advertising.</p>
 
   <h2>7. Where we store data and for how long</h2>
-  <p>Our database is in the European Union (Ireland). velm is aimed at users in Poland and the EU; if you use it from elsewhere, your data is still processed in the EU on the terms of this policy.</p>
+  <p>Our database is in the European Union (Ireland). velm is aimed at users in Poland and the EU; if you use it from elsewhere, your data is still stored in the EU on the terms of this policy.</p>
   <ul>
-    <li><strong>Account, profile, workouts, check-ins, watch data, conversations, plans and agent notes:</strong> for as long as your account exists. The coach needs your full history, so we do not shorten it.</li>
-    <li><strong>Short-term agent notes</strong> (for example "knee hurt this week"): expire on their own after 7–14 days. More important observations stay until the account is deleted.</li>
+    <li><strong>Account, profile, workouts, conversations, plans, agent notes and the record of consents:</strong> for as long as your account exists. The Coach needs your full history, so we do not shorten it.</li>
+    <li><strong>Health data:</strong> until you withdraw consent or delete your account.</li>
+    <li><strong>Short-term agent notes</strong> (for example "knee hurt this week"): stop being used after 7 to 90 days, depending on the topic. More important observations stay until the account is deleted.</li>
     <li><strong>Raw payloads from external sources</strong> (a file or server response exactly as it arrived) <strong>and the watch sync log:</strong> at most 12 months from the moment they were fetched. A weekly cleanup removes anything older.</li>
-    <li><strong>Session tokens:</strong> access token 1 hour, refresh token 30 days.</li>
+    <li><strong>Session tokens:</strong> access token 1 hour, refresh token 30 days. We keep the identifiers of used refresh tokens for up to 30 days to detect a stolen session.</li>
     <li><strong>Survey answers:</strong> for as long as your account exists.</li>
   </ul>
   <p><strong>Deleting your account</strong> (Settings → Account → Delete account) immediately and irreversibly removes everything listed above from our live database. We keep no separate long-term archives of user data; any short-lived copies our hosting provider holds as part of normal database operation are overwritten in its ordinary rotation. Stripe keeps records of payments already made, as payment regulations require it to.</p>
@@ -141,10 +148,10 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <ul>
     <li><strong>Access and a copy of your data:</strong> Settings → Account → Export data. The JSON file contains your profile, workouts, check-ins, watch data, plans, conversations, agent notes and survey answers. If you need something that is not in the file, write to us.</li>
     <li><strong>Rectification:</strong> edit your profile in Settings, or write to us.</li>
-    <li><strong>Erasure:</strong> Settings → Account → Delete account. Immediate and irreversible. A single conversation with an agent can be deleted in the app; to remove individual workouts or health entries, write to us.</li>
+    <li><strong>Erasure:</strong> Settings → Account → Delete account. Immediate and irreversible. A single conversation with an agent can be deleted in the app; health data is removed when you withdraw consent; to remove an individual workout, write to us.</li>
     <li><strong>Restriction of processing and objection:</strong> write to us.</li>
     <li><strong>Data portability:</strong> the export file is in a machine-readable format (JSON).</li>
-    <li><strong>Withdrawing consent:</strong> at any time, as described in section 4, without affecting earlier processing.</li>
+    <li><strong>Withdrawing consent:</strong> Settings → Account → Consents, at any time, as described in section 4.</li>
     <li><strong>Complaint:</strong> if you are in the EU/EEA you may complain to your national data protection authority. In Poland this is the President of the Personal Data Protection Office (uodo.gov.pl).</li>
   </ul>
   <p>We handle every request within one month at the latest. Write to the address in section 1.</p>
@@ -153,7 +160,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <ul>
     <li>All traffic is encrypted in transit (HTTPS / TLS).</li>
     <li>Passwords are hashed with bcrypt (cost factor 12).</li>
-    <li>Access tokens expire after 1 hour; refresh tokens after 30 days. Changing your password invalidates every active session on all devices.</li>
+    <li>Access tokens expire after 1 hour; refresh tokens after 30 days, and each works only once. Changing your password invalidates every active session on all devices.</li>
     <li>Every endpoint that returns personal data verifies that the requester owns that data.</li>
     <li>Request limits protect login, password reset and chat against abuse.</li>
     <li>Your email address and account identifiers are stripped from data before it is sent to the AI provider.</li>
@@ -162,25 +169,25 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <p><strong>If a breach happens.</strong> Should a security incident put your rights at high risk, we will inform you without undue delay and report it to the supervisory authority within 72 hours, as Articles 33 and 34 GDPR require.</p>
 
   <h2>10. Cookies and local storage</h2>
-  <p>velm uses no tracking cookies and no third-party analytics. Your browser's <code>localStorage</code> holds: session tokens, your user id and first name, language and theme, your age and maximum heart rate (so heart rate zones can be computed without asking the server), and flags such as "check-in done today", "watch connected" and the time of the last sync. The service worker caches the app's own files so it can open offline — those files contain no personal data.</p>
+  <p>velm uses no tracking cookies and no third-party analytics. Your browser's <code>localStorage</code> holds: session tokens, your user id and first name, language, your age and heart rate zones (so the app can show them straight away), and flags such as "check-in done today", "watch connected" and the time of the last sync. The service worker caches the app's own files so it can open offline — those files contain no personal data.</p>
 
   <h2>11. Age</h2>
   <p>velm is for people aged 16 and over. We ask for your date of birth at registration; if it shows you are under 16, the account is not created. If you are a parent and believe your child has given us data anyway, write to <a href="mailto:prywatne.wojcik@gmail.com">prywatne.wojcik@gmail.com</a> and we will delete it.</p>
 
   <h2>12. Changes to this policy</h2>
-  <p>We may update this policy. If a change materially affects you, we will tell you in the app or by email before it takes effect.</p>
+  <p>We may update this policy. If a change materially affects you, we will tell you in the app or by email before it takes effect. If it concerns health data, we will ask for your consent again.</p>
 
   <h2>13. Contact</h2>
   <p>Questions? Write to <a href="mailto:prywatne.wojcik@gmail.com">prywatne.wojcik@gmail.com</a>.</p>
 
-  <p>See also: <a href="/terms.html">Terms of Service</a></p>
+  <p>See also: <a href="/terms.html?lang=en">Terms of Service</a></p>
   <a href="/index.html" class="back">← Back to the app</a>
 </section>
 
 <!-- ══════════════════ POLSKI ══════════════════ -->
 <section id="doc-pl" hidden>
   <h1>Polityka prywatności</h1>
-  <p class="updated">Ostatnia aktualizacja: 25 grudnia 2026</p>
+  <p class="updated">Wersja z 26 grudnia 2026, obowiązuje od tego dnia</p>
 
   <h2>1. Kto odpowiada za Twoje dane</h2>
   <p>Administratorem danych osobowych przetwarzanych w aplikacji <strong>velm</strong> jest:</p>
@@ -196,22 +203,23 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <ul>
     <li><strong>Konto:</strong> adres e-mail, imię i hasło. Hasło zapisujemy wyłącznie jako skrót (bcrypt) — nie znamy go i nie możemy go odczytać. Logujesz się tylko e-mailem i hasłem — nie ma logowania przez Google, Apple ani Facebooka.</li>
     <li><strong>Korespondencja:</strong> gdy do nas napiszesz, przetwarzamy treść wiadomości i Twój adres, żeby odpowiedzieć.</li>
-    <li><strong>Profil treningowy:</strong> to, co podajesz przy rejestracji i w Ustawieniach: data urodzenia, płeć, waga, wzrost, tętno maksymalne, cel biegowy i jego termin, doświadczenie i obecna forma (np. ile potrafisz przebiec bez zatrzymania), uprawiane wcześniej sporty, przebyte kontuzje, dni na trening, tygodniowy kilometraż, strefa czasowa, język i jednostki.</li>
-    <li><strong>Treningi:</strong> data, dystans, czas, tempo, rodzaj treningu, średnie tętno, odczuwany wysiłek (RPE), czy trening był zgodny z planem, oraz Twoje notatki. Trening możesz wpisać ręcznie albo może przyjść ze źródła zewnętrznego (patrz niżej).</li>
-    <li><strong>Codzienny check-in i dane zdrowotne:</strong> sen (długość i jakość), energia, gotowość, tętno spoczynkowe, zmienność rytmu serca (HRV), obolałość mięśni (gdzie i od kiedy) oraz regeneracja. Szczegóły w punkcie 4.</li>
-    <li><strong>Rozmowy z agentami AI:</strong> czat z Szefem Sztabu, Analitykiem, Fizjo i Psychologiem, plany tygodniowe, wieczorne raporty oraz notatki, które agenci prowadzą o Twoim treningu (np. „lepiej biega rano" albo „lewe kolano po długim wybieganiu").</li>
+    <li><strong>Profil treningowy:</strong> to, co podajesz przy rejestracji i w Opcjach: data urodzenia, płeć, waga, wzrost, cel biegowy i jego termin, doświadczenie i obecna forma (np. ile potrafisz przebiec bez zatrzymania), uprawiane wcześniej sporty, dni na trening, tygodniowy kilometraż, strefa czasowa, język i jednostki.</li>
+    <li><strong>Treningi:</strong> data, dystans, czas, tempo, rodzaj treningu, odczuwany wysiłek (RPE), czy trening był zgodny z planem, oraz Twoje notatki. Trening możesz wpisać ręcznie albo może przyjść ze źródła zewnętrznego (patrz niżej).</li>
+    <li><strong>Dane o zdrowiu, tylko za Twoją osobną zgodą:</strong> sen (długość i jakość), energia, gotowość, tętno, zmienność rytmu serca (HRV), obolałość (gdzie i od kiedy), regeneracja, ból i kontuzje. Szczegóły w punkcie 4.</li>
+    <li><strong>Rozmowy z agentami AI:</strong> czat z Trenerem, Analitykiem, Fizjo i Psychologiem, plany tygodniowe, wieczorne raporty oraz notatki, które agenci prowadzą o Twoim treningu (np. „lepiej biega rano" albo „lewe kolano po długim wybieganiu").</li>
+    <li><strong>Zgody:</strong> którą wersję regulaminu masz zaakceptowaną i od kiedy oraz daty wyrażenia i wycofania zgody na dane o zdrowiu. Potrzebujemy tego, żeby wykazać, że działamy zgodnie z Twoją decyzją.</li>
     <li><strong>Ankieta (opcjonalnie):</strong> skąd wiesz o velm, czy płacisz za inne aplikacje, ile byłbyś skłonny zapłacić i czego Ci brakuje.</li>
     <li><strong>Płatności:</strong> obsługuje je Stripe. My zapisujemy tylko identyfikator klienta i subskrypcji w Stripe, jej status i datę wygaśnięcia. <strong>Numer karty nigdy do nas nie trafia.</strong></li>
     <li><strong>Dane techniczne:</strong> adres IP służy na serwerze wyłącznie do ograniczania liczby żądań (ochrona przed nadużyciami) i nie jest zapisywany w naszej bazie. Nasi dostawcy hostingu prowadzą własne dzienniki techniczne na swoich warunkach.</li>
   </ul>
-  <p><strong>Źródła zewnętrzne.</strong> Każde wymaga Twojego osobnego, wyraźnego działania i każde możesz odłączyć w Ustawieniach:</p>
+  <p><strong>Źródła zewnętrzne.</strong> Każde wymaga Twojego osobnego, wyraźnego działania i każde możesz odłączyć w Opcjach:</p>
   <ul>
     <li><strong>Health Connect (Android)</strong> — tylko w aplikacji mobilnej. Odczytujemy cztery rzeczy: zmienność rytmu serca, tętno spoczynkowe, sen oraz treningi biegowe i marszowe (rodzaj, godzina startu, czas, dystans, średnie tętno, kalorie i nazwę aplikacji, która trening zapisała). Tą drogą trafiają do velm dane z Garmina, Samsunga, COROS-a i innych zegarków, które zapisują dane do Health Connect. Innych typów danych (kroki, waga, rower, joga itd.) nie odczytujemy.</li>
     <li><strong>Polar</strong> — po zalogowaniu do Polar Flow pobieramy nocną regenerację (HRV, tętno), sen oraz podsumowania treningów (data, dystans, czas, średnie tętno, dyscyplina).</li>
     <li><strong>Pliki <code>.fit</code> z Garmina</strong> (Premium) — plik, który sam przesyłasz. Odczytujemy z niego podsumowanie treningu (data, dystans, czas, tempo, tętno).</li>
   </ul>
   <p><strong>Po odłączeniu źródła</strong> usuwamy jego tokeny dostępu i identyfikatory. Treningi i pomiary już zaimportowane zostają w velm jako Twoja historia — jeśli chcesz je usunąć, napisz do nas albo usuń konto.</p>
-  <p><strong>Co jest niezbędne, a co dobrowolne.</strong> Do założenia konta potrzebne są adres e-mail i hasło. Cała reszta jest dobrowolna: velm działa bez check-inów i bez zegarka, ale trener widzi wtedy mniej.</p>
+  <p><strong>Co jest niezbędne, a co dobrowolne.</strong> Do założenia konta potrzebne są imię, adres e-mail, hasło, data urodzenia i akceptacja regulaminu. Odpowiedzi o celu, formie i dniach treningowych są potrzebne do ułożenia planu. Cała reszta jest dobrowolna: velm działa bez check-inów i bez zegarka, ale Trener widzi wtedy mniej.</p>
   <p><strong>Czego nie zbieramy.</strong> Nie prosimy o dostęp do lokalizacji telefonu i nie śledzimy, gdzie jesteś. Nie mamy dostępu do kontaktów, zdjęć ani mikrofonu. Nie używamy identyfikatorów reklamowych. W aplikacji nie ma narzędzi analitycznych ani raportowania awarii firm trzecich.</p>
 
   <h2>3. Po co używamy danych i na jakiej podstawie</h2>
@@ -219,13 +227,13 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <table>
     <tr><th>Cel</th><th>Podstawa prawna (RODO)</th></tr>
     <tr><td>Prowadzenie konta i działanie aplikacji: układanie i korygowanie planu, analiza treningów, odpowiedzi na czacie, kalendarz, statystyki.</td><td>Wykonanie umowy — art. 6 ust. 1 lit. b.</td></tr>
-    <tr><td>Przetwarzanie danych zdrowotnych z check-inów i z zegarka: strefy tętna, regeneracja, obciążenie, ostrzeżenia o kontuzji, trend Formy.</td><td>Twoja wyraźna zgoda — art. 9 ust. 2 lit. a. Check-iny i podłączenie zegarka są dobrowolne.</td></tr>
-    <tr><td>Import danych z Health Connect i Polara.</td><td>Zgoda — art. 6 ust. 1 lit. a, a przy danych zdrowotnych art. 9 ust. 2 lit. a.</td></tr>
+    <tr><td>Przetwarzanie danych o zdrowiu z check-inów, rozmów i zegarka: strefy tętna, regeneracja, obciążenie, kontuzje, trend Formy.</td><td>Twoja wyraźna zgoda — art. 9 ust. 2 lit. a, wyrażona osobnym polem. Jest dobrowolna.</td></tr>
+    <tr><td>Import danych z Health Connect, Polara i plików <code>.fit</code>.</td><td>Zgoda — art. 6 ust. 1 lit. a, a przy danych zdrowotnych art. 9 ust. 2 lit. a.</td></tr>
     <tr><td>E-maile transakcyjne: weryfikacja adresu, reset hasła.</td><td>Wykonanie umowy — art. 6 ust. 1 lit. b.</td></tr>
     <tr><td>Płatności i obsługa subskrypcji.</td><td>Wykonanie umowy — art. 6 ust. 1 lit. b.</td></tr>
     <tr><td>Bezpieczeństwo: limity żądań, sesje, wykrywanie nadużyć.</td><td>Nasz prawnie uzasadniony interes w utrzymaniu bezpiecznej usługi — art. 6 ust. 1 lit. f.</td></tr>
     <tr><td>Ankieta: zbiorcze zrozumienie, dla kogo jest velm i jak go wycenić.</td><td>Zgoda — art. 6 ust. 1 lit. a. Odpowiedzi nigdy nie służą do kierowania reklam.</td></tr>
-    <tr><td>Odpowiadanie na Twoje wnioski dotyczące danych i inne obowiązki prawne.</td><td>Obowiązek prawny — art. 6 ust. 1 lit. c.</td></tr>
+    <tr><td>Odpowiadanie na Twoje wnioski dotyczące danych, ewidencja zgód, reklamacje i inne obowiązki prawne.</td><td>Obowiązek prawny — art. 6 ust. 1 lit. c.</td></tr>
   </table>
   </div>
   <p>Nie profilujemy Cię pod reklamy i nie sprzedajemy danych osobowych.</p>
@@ -234,18 +242,21 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <h2>4. Dane zdrowotne — zasady szczególne</h2>
   <p>velm jest aplikacją treningową, więc dane zdrowotne są w niej kluczowe. W RODO to dane szczególnej kategorii, dlatego opisujemy je precyzyjnie.</p>
   <ul>
-    <li><strong>Twoja zgoda.</strong> Wyrażasz ją, wpisując dane w check-inie, udzielając uprawnienia w Health Connect albo logując się do Polara. Możesz ją cofnąć w każdej chwili: przestać wypełniać check-iny, cofnąć uprawnienie w ustawieniach telefonu, odłączyć zegarek w Ustawieniach velm albo napisać do nas — wtedy usuniemy dane zdrowotne. Cofnięcie zgody nie wpływa na zgodność z prawem wcześniejszego przetwarzania.</li>
-    <li><strong>Po co ich potrzebujemy.</strong> Żeby wyznaczyć Twoje strefy tętna, oszacować regenerację i gotowość, dobrać obciążenie, pokazać trend Formy w Laboratorium i pozwolić agentowi Fizjo ostrzec Cię, zanim rozwinie się kontuzja.</li>
+    <li><strong>Twoja zgoda.</strong> Wyrażasz ją osobnym polem przy rejestracji albo później, gdy pierwszy raz użyjesz funkcji, która jej wymaga. Pole nigdy nie jest zaznaczone z góry. Podłączenie zegarka wymaga dodatkowo uprawnienia w Health Connect albo logowania do Polara.</li>
+    <li><strong>Bez zgody velm też działa.</strong> Masz konto, plan, kalendarz, zapisywanie treningów i Trenera. Nie ma porannego check-inu, Fizjo ani danych z zegarka, a tętna i kontuzji nie zapisujemy. Jeśli wspomnisz o bólu w rozmowie z innym agentem, wiadomość zostaje w tej rozmowie, ale nie robimy z niej wpisu o zdrowiu.</li>
+    <li><strong>Wycofanie zgody.</strong> W każdej chwili w <strong>Opcje → Konto → Zgody</strong> albo pisząc do nas. Od razu usuwamy wtedy: poranne check-iny, sen, energię, HRV, tętno (także z dawnych treningów), kontuzje, rozmowy z Fizjo, notatki robocze wszystkich agentów, raporty dzienne, uwagi z check-inów po treningu oraz połączenie z Polarem. Treningi (dystans, czas, tempo), plany i rozmowy z pozostałymi agentami zostają, a pojedynczą rozmowę możesz usunąć sam. Wycofanie nie wpływa na zgodność z prawem wcześniejszego przetwarzania.</li>
+    <li><strong>Po co ich potrzebujemy.</strong> Żeby wyznaczyć Twoje strefy tętna, oszacować regenerację i gotowość, dobrać obciążenie, pokazać trend Formy w Laboratorium i pozwolić agentowi Fizjo brać pod uwagę ból i kontuzje.</li>
+    <li><strong>Objawy alarmowe.</strong> Gdy napiszesz o bólu w klatce piersiowej, omdleniu albo myślach samobójczych, odpowiada nasz program, a nie AI: każe przerwać wysiłek albo podaje telefony pomocowe. Po bólu w klatce lub omdleniu zdejmujemy z planu mocne sesje, dopóki nie napiszesz, że lekarz pozwolił Ci trenować. Jeśli mamy Twoją zgodę, zapisujemy też notatkę o tym na 30 dni.</li>
     <li><strong>Kto je widzi.</strong> Administrator oraz dostawcy z punktu 6, tylko w potrzebnym zakresie. Fragmenty trafiają do dostawcy AI, żeby agenci mogli odpowiedzieć — punkt 5 opisuje dokładnie, które.</li>
     <li><strong>Czego nigdy nie robimy.</strong> Nie sprzedajemy danych zdrowotnych. Nie używamy ich do reklam i nie udostępniamy sieciom reklamowym. Nie wiążemy ich z identyfikatorami reklamowymi. Nie przekazujemy ich brokerom danych.</li>
-    <li><strong>Usunięcie.</strong> Zebrane dane zdrowotne znikają wraz z usunięciem konta albo wcześniej — na Twoją prośbę.</li>
+    <li><strong>Usunięcie.</strong> Dane o zdrowiu znikają, gdy wycofasz zgodę albo usuniesz konto.</li>
   </ul>
 
   <h2>5. Sztuczna inteligencja</h2>
   <ul>
-    <li>Plany, analizy i odpowiedzi agentów generuje model Claude firmy <strong>Anthropic</strong>. Żeby uzyskać odpowiedź, wysyłamy mu dane potrzebne do tej odpowiedzi: profil treningowy, treningi, check-iny, dane z zegarka, dotychczasową rozmowę i notatki agentów.</li>
-    <li><strong>Co usuwamy przed wysyłką:</strong> Twój adres e-mail, identyfikatory konta i status subskrypcji. Trener ich nie potrzebuje, więc nigdy nie opuszczają naszego serwera.</li>
-    <li>Zgodnie z warunkami komercyjnymi Anthropic dane przesłane przez API nie są używane do trenowania jego modeli.</li>
+    <li>Plany, analizy i odpowiedzi agentów generuje model Claude firmy <strong>Anthropic</strong>. Żeby uzyskać odpowiedź, wysyłamy mu dane potrzebne do tej odpowiedzi: Twoje imię, profil treningowy, treningi, dotychczasową rozmowę, notatki agentów i, za Twoją zgodą, dane o zdrowiu.</li>
+    <li><strong>Co usuwamy przed wysyłką:</strong> Twój adres e-mail, identyfikatory konta, status subskrypcji i zapis Twoich zgód. Trener ich nie potrzebuje, więc nigdy nie opuszczają naszego serwera.</li>
+    <li>Zgodnie z warunkami komercyjnymi Anthropic dane przesłane przez API nie są używane do trenowania jego modeli i są usuwane w ciągu 30 dni. Dłużej Anthropic może przechować treści, które łamią jego zasady użytkowania, albo gdy wymaga tego prawo.</li>
     <li>Plan treningowy to rekomendacja, nie decyzja ze skutkiem prawnym. Możesz go w każdej chwili zmienić albo zignorować. velm nie podejmuje zautomatyzowanych decyzji wywołujących wobec Ciebie skutki prawne ani podobnie istotne (art. 22 RODO).</li>
     <li>Anthropic ma siedzibę w USA — patrz punkt 6 o przekazywaniu danych.</li>
   </ul>
@@ -269,24 +280,25 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <p>Nie sprzedajemy danych osobowych i nie używamy ich do reklam.</p>
 
   <h2>7. Gdzie przechowujemy dane i jak długo</h2>
-  <p>Nasza baza danych znajduje się w Unii Europejskiej (Irlandia). velm jest kierowany do użytkowników w Polsce i UE; jeśli korzystasz z niego z innego kraju, Twoje dane i tak są przetwarzane w UE na zasadach tej polityki.</p>
+  <p>Nasza baza danych znajduje się w Unii Europejskiej (Irlandia). velm jest kierowany do użytkowników w Polsce i UE; jeśli korzystasz z niego z innego kraju, Twoje dane i tak są przechowywane w UE na zasadach tej polityki.</p>
   <ul>
-    <li><strong>Konto, profil, treningi, check-iny, dane z zegarka, rozmowy, plany i notatki agentów:</strong> dopóki istnieje Twoje konto. Trener potrzebuje pełnej historii, więc jej nie skracamy.</li>
-    <li><strong>Krótkie notatki robocze agentów</strong> (np. „w tym tygodniu bolało kolano"): wygasają same po 7–14 dniach. Ważniejsze spostrzeżenia zostają do usunięcia konta.</li>
+    <li><strong>Konto, profil, treningi, rozmowy, plany, notatki agentów i zapis zgód:</strong> dopóki istnieje Twoje konto. Trener potrzebuje pełnej historii, więc jej nie skracamy.</li>
+    <li><strong>Dane o zdrowiu:</strong> do wycofania zgody albo usunięcia konta.</li>
+    <li><strong>Krótkie notatki robocze agentów</strong> (np. „w tym tygodniu bolało kolano"): przestają być używane po 7 do 90 dniach, zależnie od tematu. Ważniejsze spostrzeżenia zostają do usunięcia konta.</li>
     <li><strong>Surowe ładunki ze źródeł zewnętrznych</strong> (plik albo odpowiedź serwera dokładnie w takiej postaci, w jakiej przyszła) <strong>oraz dziennik synchronizacji zegarka:</strong> najwyżej 12 miesięcy od chwili pobrania. Cotygodniowe sprzątanie usuwa wszystko starsze.</li>
-    <li><strong>Tokeny sesji:</strong> token dostępu 1 godzina, token odświeżający 30 dni.</li>
+    <li><strong>Tokeny sesji:</strong> token dostępu 1 godzina, token odświeżający 30 dni. Identyfikatory zużytych tokenów trzymamy do 30 dni, żeby wykryć przejętą sesję.</li>
     <li><strong>Odpowiedzi z ankiety:</strong> dopóki istnieje konto.</li>
   </ul>
-  <p><strong>Usunięcie konta</strong> (Ustawienia → Konto → Usuń konto) natychmiast i nieodwracalnie kasuje z naszej działającej bazy wszystko, co wymieniono wyżej. Nie prowadzimy osobnych, długoterminowych archiwów danych użytkowników; krótkotrwałe kopie, które nasz dostawca hostingu utrzymuje w ramach normalnej pracy bazy, są nadpisywane w jego zwykłej rotacji. Stripe zachowuje zapisy o już wykonanych płatnościach, bo wymagają tego od niego przepisy o płatnościach.</p>
+  <p><strong>Usunięcie konta</strong> (Opcje → Konto → Usuń konto) natychmiast i nieodwracalnie kasuje z naszej działającej bazy wszystko, co wymieniono wyżej. Nie prowadzimy osobnych, długoterminowych archiwów danych użytkowników; krótkotrwałe kopie, które nasz dostawca hostingu utrzymuje w ramach normalnej pracy bazy, są nadpisywane w jego zwykłej rotacji. Stripe zachowuje zapisy o już wykonanych płatnościach, bo wymagają tego od niego przepisy o płatnościach.</p>
 
   <h2>8. Twoje prawa</h2>
   <ul>
-    <li><strong>Dostęp i kopia danych:</strong> Ustawienia → Konto → Eksport danych. Plik JSON zawiera profil, treningi, check-iny, dane z zegarka, plany, rozmowy, notatki agentów i odpowiedzi z ankiety. Jeśli potrzebujesz czegoś, czego w pliku nie ma, napisz do nas.</li>
-    <li><strong>Sprostowanie:</strong> profil edytujesz w Ustawieniach albo piszesz do nas.</li>
-    <li><strong>Usunięcie:</strong> Ustawienia → Konto → Usuń konto. Natychmiast i nieodwracalnie. Pojedynczą rozmowę z agentem usuniesz w aplikacji; o usunięcie pojedynczych treningów albo wpisów zdrowotnych napisz do nas.</li>
+    <li><strong>Dostęp i kopia danych:</strong> Opcje → Konto → Eksport danych. Plik JSON zawiera profil, treningi, check-iny, dane z zegarka, plany, rozmowy, notatki agentów i odpowiedzi z ankiety. Jeśli potrzebujesz czegoś, czego w pliku nie ma, napisz do nas.</li>
+    <li><strong>Sprostowanie:</strong> profil edytujesz w Opcjach albo piszesz do nas.</li>
+    <li><strong>Usunięcie:</strong> Opcje → Konto → Usuń konto. Natychmiast i nieodwracalnie. Pojedynczą rozmowę z agentem usuniesz w aplikacji; dane o zdrowiu usuwa wycofanie zgody; o usunięcie pojedynczego treningu napisz do nas.</li>
     <li><strong>Ograniczenie przetwarzania i sprzeciw:</strong> napisz do nas.</li>
     <li><strong>Przenoszenie danych:</strong> plik eksportu jest w formacie nadającym się do odczytu maszynowego (JSON).</li>
-    <li><strong>Cofnięcie zgody:</strong> w każdej chwili, jak opisano w punkcie 4, bez wpływu na wcześniejsze przetwarzanie.</li>
+    <li><strong>Wycofanie zgody:</strong> Opcje → Konto → Zgody, w każdej chwili, jak opisano w punkcie 4.</li>
     <li><strong>Skarga:</strong> jeśli jesteś w UE/EOG, możesz złożyć skargę do krajowego organu ochrony danych. W Polsce jest to Prezes Urzędu Ochrony Danych Osobowych (uodo.gov.pl).</li>
   </ul>
   <p>Każdy wniosek załatwiamy najpóźniej w ciągu miesiąca. Pisz na adres z punktu 1.</p>
@@ -295,7 +307,7 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <ul>
     <li>Cały ruch jest szyfrowany w tranzycie (HTTPS / TLS).</li>
     <li>Hasła są hashowane bcryptem (koszt 12).</li>
-    <li>Tokeny dostępu wygasają po 1 godzinie, tokeny odświeżające po 30 dniach. Zmiana hasła unieważnia wszystkie aktywne sesje na wszystkich urządzeniach.</li>
+    <li>Tokeny dostępu wygasają po 1 godzinie, tokeny odświeżające po 30 dniach, a każdy działa tylko raz. Zmiana hasła unieważnia wszystkie aktywne sesje na wszystkich urządzeniach.</li>
     <li>Każdy endpoint zwracający dane osobowe sprawdza, czy pytający jest ich właścicielem.</li>
     <li>Limity żądań chronią logowanie, reset hasła i czat przed nadużyciami.</li>
     <li>Adres e-mail i identyfikatory konta są usuwane z danych przed wysłaniem ich do dostawcy AI.</li>
@@ -304,18 +316,18 @@ th{font-weight:600;color:#1A1A1A;background:#FAF8F5;}
   <p><strong>Gdyby doszło do naruszenia.</strong> Jeśli incydent bezpieczeństwa stworzy wysokie ryzyko dla Twoich praw, poinformujemy Cię bez zbędnej zwłoki i zgłosimy go do organu nadzorczego w ciągu 72 godzin, jak wymagają art. 33 i 34 RODO.</p>
 
   <h2>10. Cookies i pamięć lokalna</h2>
-  <p>velm nie używa cookies śledzących ani analityki firm trzecich. W <code>localStorage</code> przeglądarki trzymamy: tokeny sesji, identyfikator i imię użytkownika, język i motyw, Twój wiek i tętno maksymalne (żeby liczyć strefy tętna bez pytania serwera) oraz znaczniki typu „check-in dziś zrobiony", „zegarek połączony" i czas ostatniej synchronizacji. Service worker zapisuje w pamięci podręcznej pliki samej aplikacji, żeby dało się ją otworzyć bez sieci — te pliki nie zawierają danych osobowych.</p>
+  <p>velm nie używa cookies śledzących ani analityki firm trzecich. W <code>localStorage</code> przeglądarki trzymamy: tokeny sesji, identyfikator i imię użytkownika, język, Twój wiek i strefy tętna (żeby pokazać je od razu) oraz znaczniki typu „check-in dziś zrobiony", „zegarek połączony" i czas ostatniej synchronizacji. Service worker zapisuje w pamięci podręcznej pliki samej aplikacji, żeby dało się ją otworzyć bez sieci — te pliki nie zawierają danych osobowych.</p>
 
   <h2>11. Wiek</h2>
   <p>velm jest dla osób, które mają co najmniej 16 lat. Przy rejestracji pytamy o datę urodzenia; jeśli wynika z niej, że masz mniej niż 16 lat, konto nie zostanie założone. Jeśli jesteś rodzicem i sądzisz, że Twoje dziecko mimo to przekazało nam dane, napisz na <a href="mailto:prywatne.wojcik@gmail.com">prywatne.wojcik@gmail.com</a>, a je usuniemy.</p>
 
   <h2>12. Zmiany polityki</h2>
-  <p>Możemy aktualizować tę politykę. O zmianie, która istotnie Cię dotyczy, poinformujemy w aplikacji albo mailem, zanim wejdzie w życie.</p>
+  <p>Możemy aktualizować tę politykę. O zmianie, która istotnie Cię dotyczy, poinformujemy w aplikacji albo mailem, zanim wejdzie w życie. Jeśli będzie dotyczyć danych o zdrowiu, zapytamy o zgodę jeszcze raz.</p>
 
   <h2>13. Kontakt</h2>
   <p>Pytania? Napisz na <a href="mailto:prywatne.wojcik@gmail.com">prywatne.wojcik@gmail.com</a>.</p>
 
-  <p>Zobacz też: <a href="/terms.html">Regulamin</a></p>
+  <p>Zobacz też: <a href="/terms.html?lang=pl">Regulamin</a></p>
   <a href="/index.html" class="back">← Wróć do aplikacji</a>
 </section>
 
@@ -327,7 +339,7 @@ function setLang(l){
   document.getElementById('btn-en').setAttribute('aria-current', String(l === 'en'));
   document.getElementById('btn-pl').setAttribute('aria-current', String(l === 'pl'));
   document.documentElement.lang = l;
-  try { history.replaceState(null, '', l === 'en' ? location.pathname : location.pathname + '?lang=pl'); } catch(e){}
+  try { history.replaceState(null, '', location.pathname + '?lang=' + l); } catch(e){}
 }
 (function(){
   var q = new URLSearchParams(location.search).get('lang');

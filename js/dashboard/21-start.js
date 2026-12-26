@@ -12,6 +12,9 @@
         });
         // Dodaj też natychmiast po init dla szybkich połączeń
         document.body.classList.add('loaded');
+        // Ekran startowy (style w <head>): widok wjeżdża na czarne tło, dopiero
+        // potem znika tło. Odwrotnie byłoby białe mignięcie między nimi.
+        setTimeout(() => document.documentElement.classList.remove('ekran-startowy'), 450);
         makeSliderTouchFriendly('energySlider', updateSlider);
         makeSliderTouchFriendly('rpeSlider', updateRpeSlider);
 

@@ -12,8 +12,44 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="velm">
-  <link rel="apple-touch-icon" href="/icon-192.png">
-  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/ikony/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/ikony/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/ikony/favicon-32.png">
+  <!-- Ekran startowy na iPhonie: bez dokładnego rozmiaru telefonu iOS pokazuje pusty ekran. -->
+  <link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/ikony/start-750x1334.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/ikony/start-828x1792.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1125x2436.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1242x2208.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1242x2688.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1170x2532.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1179x2556.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1206x2622.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1260x2736.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1284x2778.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1290x2796.png">
+  <link rel="apple-touch-startup-image" media="screen and (device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/ikony/start-1320x2868.png">
+  <!-- Ekran startowy w środku apki: przejmuje czarny ekran od systemu i trzyma go,
+       aż widok będzie gotowy (klasę zdejmuje 21-start.js). W zwykłej karcie
+       przeglądarki się nie pokazuje. Style są tutaj, bo mają zadziałać przed plikiem CSS. -->
+  <style>
+      /* Sam znak, bez napisu. Tło zawsze leży POD widokiem apki. */
+      html.ekran-startowy {
+          background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='46 80 420 349'%3E%3Cpath fill='%23fff' d='M46,128L194,97.6C211,214 231,326 260.1,425.7Q262,432 256.7,428C166,360 94,250 46,128ZM466,80L358,102.2C341,206 319,304 292.9,391.7Q291,398 295.7,393.4C373,318 433,208 466,80Z'/%3E%3C/svg%3E") center / min(38.5vw, 170px) auto no-repeat,
+              #111111 !important;
+          height: 100%;
+      }
+      html.ekran-startowy body:not(.loaded) { opacity: 0; }
+  </style>
+  <script>
+      (function () {
+          try {
+              var apka = navigator.standalone === true || window.Capacitor ||
+                  (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+              // Zalogowany zaraz przejdzie do dashboard.html, więc nie pokazujemy mu kremowego mignięcia.
+              if (apka && localStorage.getItem('velm_user_id')) document.documentElement.classList.add('ekran-startowy');
+          } catch (e) { /* bez ekranu startowego, apka działa dalej */ }
+      })();
+  </script>
   <script>
     // Service Worker — wymagany dla TWA / Play Store
     if ('serviceWorker' in navigator) {
@@ -30,16 +66,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
-  <!-- Outfit 800 — TYLKO na sygnaturę „velm", tę samą co w nagłówku aplikacji.
-       Bez tego napis spadłby na font zastępczy i logo na pierwszym ekranie
-       wyglądałoby inaczej niż logo w środku apki. -->
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/index.css">
   <script>
     // Force light mode on Samsung WebView and all Android browsers
     (function(){
       var s = document.documentElement.style;
-      s.setProperty('background-color','#F8F5EE','important');
+      if (!document.documentElement.classList.contains('ekran-startowy'))
+        s.setProperty('background-color','#F8F5EE','important');
       s.setProperty('color','#0F1F3D','important');
       s.setProperty('color-scheme','light','important');
       document.documentElement.setAttribute('data-theme','light');
@@ -48,6 +81,8 @@
 </head>
 <body data-theme="default" style="background:#F8F5EE!important;color:var(--navy)" onload="forceLight()">
 
+<!-- Znak velm i pełne logo, w którym znak jest literą „v". Źródła: ikony/znak.svg, ikony/logo.svg -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="velm-znak" viewBox="46 80 420 349"><path fill="currentColor" d="M46,128L194,97.6C211,214 231,326 260.1,425.7Q262,432 256.7,428C166,360 94,250 46,128ZM466,80L358,102.2C341,206 319,304 292.9,391.7Q291,398 295.7,393.4C373,318 433,208 466,80Z"/></symbol><symbol id="velm-logo" viewBox="0 5.2 953.7 294.3"><path fill="currentColor" d="M0 45.6 124.6 20C138.9 118 155.7 212.3 180.2 296.2Q181.8 301.5 177.4 298.2C101 240.9 40.4 148.3 0 45.6ZM353.6 5.2 262.7 23.9C248.4 111.3 229.8 193.8 207.9 267.6Q206.3 272.9 210.2 269C275.3 205.6 325.8 112.9 353.6 5.2ZM527.6 196.5C531.6 130 495.6 89 436.6 89C373.6 89 331.6 135 331.6 197C331.6 258 373.6 297 438.6 297C477.6 297 507.6 279 523.6 243C494.6 254 472.6 256 452.6 252C424.6 247 408.6 236 404.6 221.8L527.6 196.5ZM401.6 187.5C401.6 151 414.6 130 434.6 130C452.6 130 463.6 146 463.6 174.8L401.6 187.5ZM541.6 35.6 617.6 20C618.6 120 616.6 210 611.6 291.6H548.6C542.6 210 541.6 120 541.6 35.6ZM706.4 183.5C705.7 221 704.3 256 702.6 291.6H641.6C635.6 230 634.6 170 634.6 111.2L706.6 96C706.8 108.1 706.8 119.9 706.9 131.4C721.5 104.4 744.6 89 770.6 89C800.8 89 820.7 104.4 828.2 132.5C842.8 104.8 866.3 89 892.6 89C932.6 89 954.6 116 953.6 164C952.6 210 950.6 252 946.6 291.6H883.6C879.6 250 878.6 212 878.6 174C878.6 152 871.6 142 859.6 142C847.6 142 838.1 152 831.4 172.7C830.3 215.3 828.3 254.5 824.6 291.6H761.6C757.6 250 756.6 212 756.6 174C756.6 152 749.6 142 737.6 142C723.7 142 713.1 155.5 706.4 183.5Z"/></symbol></svg>
 <div class="pw"><div class="pf" id="pf" style="width:0%"></div></div>
 <div class="tnav"><button class="bk h" id="bk" onclick="back()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg></button><div class="spill" id="spill" style="opacity:0">1 of 6</div><div class="ng"></div></div>
 <div id="app"></div>
@@ -55,11 +90,9 @@
 
 <!-- Auth overlay — shown when no userId in localStorage -->
 <div id="auth-overlay" style="display:none">
-  <!-- Sama sygnatura, tak samo jak w nagłówku aplikacji. Kostka wyleciała
-       z obu miejsc naraz — logo musi być identyczne na ekranie logowania
-       i w środku, inaczej apka wygląda na dwa różne produkty. -->
+  <!-- To samo logo co w nagłówku apki i na nakładce logowania (dashboard.html). -->
   <div class="auth-logo" aria-label="velm">
-    <span class="auth-slowo" aria-hidden="true">velm</span>
+    <svg class="velm-logo" aria-hidden="true"><use href="#velm-logo"/></svg>
   </div>
   <div class="auth-tag"></div>
   <div class="auth-card" id="auth-card">
