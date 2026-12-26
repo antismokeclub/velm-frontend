@@ -13,7 +13,8 @@ aspireflow/                — frontend repo (this one)
   css/dashboard.css       — dashboard stylesheet   (~2 640 lines)
   css/index.css           — onboarding stylesheet  (~600 lines)
   js/index.js             — onboarding wizard      (~2 570 lines)
-  js/dashboard/           — dashboard app, split into 21 files loaded IN ORDER:
+  js/dashboard/           — dashboard app, split into 22 files loaded IN ORDER:
+      00-jednostki.js     — km/mi: dyst(), dystTxt(), tempo(), tekstJedn(), doKm()
       01-core.js          — auth guard, sanitizeHTML, tokens, apiFetch
       02-profil.js  03-rozmowy.js  04-home.js  05-kalendarz.js
       06-statystyki-wspolne.js  07-laboratorium.js  08-statystyki.js
@@ -78,6 +79,10 @@ cd velm-backend && node server.js
 - Prefer editing existing files over creating new ones
 
 ### Frontend loading rules (breaking these takes the app down silently)
+- Distances and paces are ALWAYS km in data, API and agent text. Show them only through
+  `00-jednostki.js` and read typed numbers through `doKm()`. Never write "km" by hand in a view.
+- Home, Coach and Lab use the `.n-*` classes at the end of `css/dashboard.css`: white card, radius 20,
+  54px black button with radius 14, Outfit for numbers and titles, Inter for text.
 - `js/dashboard/*` are **classic scripts, loaded in numbered order, sharing one
   global scope**. Never add `defer` or `type="module"`: ~75 function names are
   called from inline `on*=""` attributes, and `defer` would move the auth guard
