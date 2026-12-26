@@ -621,7 +621,7 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             // Dom pokazuje gotowość, sen i serię z bazy. Bez tego zostawały stare liczby
             // do następnego otwarcia apki.
-            loadHomeForma(true); loadStreak();
+            loadHomeForma(true, true); loadStreak();
         }
 
         const _ciSekundy = () => ({ calosc: durH * 3600 + durM * 60 + durS, odcinek: workSegH * 3600 + workSegM * 60 + workSegS });
@@ -1070,7 +1070,7 @@
                 // Dopisany wczorajszy trening nie zamyka dzisiejszego check-inu ani nie liczy się do serii.
                 const zDzis = !_ciDzien;
                 if (zDzis) localStorage.setItem('velm_checkin_post_done', today);
-                Promise.resolve(sendPostCheckinToAI()).then(() => { if (!zDzis) { showVelmToast(t('com.saved')); renderCalendar(); } }).catch(err => {
+                Promise.resolve(sendPostCheckinToAI()).then(() => { loadHomeForma(true, zDzis ? true : 'wstecz'); if (!zDzis) { showVelmToast(t('com.saved')); renderCalendar(); } }).catch(err => {
                     if (zDzis) localStorage.removeItem('velm_checkin_post_done');
                     _checkinSending = false;
                     console.error('checkin: zapis treningu nieudany —', err?.message || err);
@@ -1473,7 +1473,7 @@
                     showVelmToast(t('home.saved'));
                     if (w?.komunikat) velmKomunikat(tekstJedn(w.komunikat));
                     if (w?.planChanged) _planZmienionyWCzacie();
-                    loadHomeForma(true);
+                    loadHomeForma(true, dzien === todayStr() ? true : 'wstecz');
                     if (document.getElementById('view-calendar')?.classList.contains('active')) { await loadCalendar(); switchCalView('day', dzien); }
                 } catch (err) { blad.textContent = apiErr(err?.data, 'com.error'); przycisk.disabled = false; }
             };

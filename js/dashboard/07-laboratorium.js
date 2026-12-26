@@ -1,40 +1,3 @@
-        function _labRing(score, color, id) {
-            const r = 40, C = 2 * Math.PI * r;
-            const has = score != null;
-            return '<div style="position:relative;width:96px;height:96px;margin:8px auto 0;">' +
-                '<svg width="96" height="96" viewBox="0 0 96 96" style="display:block;overflow:visible;">' +
-                    '<circle cx="48" cy="48" r="' + r + '" fill="none" stroke="#EDE8DF" stroke-width="8"/>' +
-                    (has ? '<circle id="' + id + '-arc" cx="48" cy="48" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="8" stroke-linecap="round" stroke-dasharray="' + C.toFixed(2) + '" stroke-dashoffset="' + C.toFixed(2) + '" transform="rotate(-90 48 48)" style="transition:stroke-dashoffset 1.1s cubic-bezier(0.22,1,0.36,1);"/>' : '') +
-                '</svg>' +
-                '<div id="' + id + '-num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Outfit,sans-serif;font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;color:' + (has ? '#1A1A1A' : '#C8C2B8') + ';">' + (has ? '0' : '—') + '</div>' +
-                '</div>';
-        }
-
-
-        // Liczy od 0 do docelowej wartości z ease-out, jednocześnie z wypełnianiem
-        // pierścienia (transition CSS na stroke-dashoffset robi samą kreskę).
-        function _labAnimateRing(id, score) {
-            const arc = document.getElementById(id + '-arc');
-            const num = document.getElementById(id + '-num');
-            if (!num || score == null) return;
-            const r = 40, C = 2 * Math.PI * r, target = Math.max(0, Math.min(100, score));
-            if (arc) requestAnimationFrame(() => requestAnimationFrame(() => {
-                arc.style.strokeDashoffset = (C * (1 - target / 100)).toFixed(2);
-            }));
-            const duration = 1100, start = performance.now(), ease = t => 1 - Math.pow(1 - t, 3);
-            (function tick(now) {
-                const t = Math.min((now - start) / duration, 1);
-                num.textContent = Math.round(target * ease(t));
-                if (t < 1) requestAnimationFrame(tick);
-            })(start);
-        }
-
-        // Obciążenie (ACWR) na pełną szerokość: pasek stref + trójkątny wskaźnik
-        // pozycji. Skala 0-2.0 — realny ACWR prawie zawsze mieści się w tym zakresie,
-        // progi 0.8/1.3/1.5 to te same wartości co status z backendu. Backend teraz
-        // wymaga min. 4 treningów rozciągniętych na 14+ dni zanim w ogóle zwróci
-        // load — bez tego 1-2 pierwsze biegi na świeżym koncie potrafiły podbić
-        // ACWR do absurdalnych wartości (np. 4.0) i pokazać fałszywe "przeciążenie".
         // Etykieta z serwera jest po polsku („półmaraton"), więc nazwę bierzemy z kilometrów.
         function _labDystans(rp) {
             const km = Number(rp?.goalDistanceKm);
@@ -53,7 +16,7 @@
         // tydzień bez wystarczających sygnałów to przerwa w linii (Sen/Tętno mają
         // zawsze komplet 7/7 dni), nigdy zmyślona/interpolowana wartość — ta sama
         // zasada co bramka ACWR dla obciążenia.
-        // invert=true: wyższa wartość wyżej na wykresie (Forma, 0-100 gdzie więcej=lepiej).
+        // invert=true: wyższa wartość wyżej na wykresie.
         // invert=false: wyższa wartość NIŻEJ (czas wyścigu, gdzie mniej=lepiej — ten sam
         // trik co w _buildPaceSVG, gdzie szybsze tempo/mniej sekund samo wypada wyżej).
         // opts.tipId: włącza tappable kropki (reużywa .stats-tooltip + showStatsTip()
@@ -186,30 +149,16 @@
             };
         }
 
-        // Rysuje linię (stroke-dashoffset, jak pace-chart w Statystykach) + liczy w górę
-        // wartość liczbową obok. formatFn opcjonalny — domyślnie zaokrąglona liczba
-        // całkowita (Forma), dla czasu wyścigu przekazujemy formatter mm:ss.
-        function _labAnimateTrendChart(lineId, numId, targetNum, formatFn) {
+        // Rysuje linię od lewej do prawej, tak jak wykres tempa w Statystykach.
+        function _labRysujLinie(lineId) {
             const line = document.getElementById(lineId + '-line');
-            if (line && typeof line.getTotalLength === 'function') {
-                const len = line.getTotalLength();
-                if (len > 0) {
-                    line.style.strokeDasharray = len;
-                    line.style.strokeDashoffset = len;
-                    line.style.transition = 'stroke-dashoffset 900ms cubic-bezier(0.4,0,0.2,1)';
-                    requestAnimationFrame(() => requestAnimationFrame(() => { line.style.strokeDashoffset = '0'; }));
-                }
-            }
-            const num = numId && document.getElementById(numId);
-            if (num && targetNum != null) {
-                const fmt = formatFn || (v => String(Math.round(v)));
-                const duration = 900, start = performance.now(), ease = t => 1 - Math.pow(1 - t, 3);
-                (function tick(now) {
-                    const t = Math.min((now - start) / duration, 1);
-                    num.textContent = fmt(targetNum * ease(t));
-                    if (t < 1) requestAnimationFrame(tick);
-                })(start);
-            }
+            if (!line || typeof line.getTotalLength !== 'function' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+            const len = line.getTotalLength();
+            if (!(len > 0)) return;
+            line.style.strokeDasharray = len;
+            line.style.strokeDashoffset = len;
+            line.style.transition = 'stroke-dashoffset 900ms cubic-bezier(0.4,0,0.2,1)';
+            requestAnimationFrame(() => requestAnimationFrame(() => { line.style.strokeDashoffset = '0'; }));
         }
 
         function _labFmtRaceTime(totalSec) {
@@ -219,199 +168,204 @@
             return h > 0 ? h + ':' + String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0') : m + ':' + String(sec).padStart(2, '0');
         }
 
-        // Forma: zastępuje surowy tekst AI ("Analiza AI") jedną policzoną wartością
-        // 0-100 (nie samym kierunkiem tempa) — ważona kompozycja kilku sygnałów,
-        // dokładnie jak Gotowość waży energię/sen/tętno. Wagi rozkładają się
-        // dynamicznie na to, co faktycznie mamy (bez zegarka Tętno wypada, reszta
-        // się przelicza) — ten sam wzorzec co backendowa formuła Gotowości.
-        // Dokładniejsza wersja (konkretne interwały tydzień do tygodnia z danych
-        // zegarka) czeka na rework trenerów — to jest v1 algorytmu na danych,
-        // które już mamy, do skalibrowania później.
-        function _labFormaScore(d) {
-            const tr = d.trends || {};
-            const parts = [];
-            // Tempo: najważniejszy, bezpośredni sygnał fitness. ±20s/km od zera
-            // to pełen zakres skali — szybciej niż -20s = 100, wolniej niż +20s = 0.
-            if (tr.paceDeltaSec != null) {
-                parts.push([clamp01(50 - tr.paceDeltaSec * 2.5), 0.35]);
-            }
-            // Tętno przy tym samym wysiłku: niższe = lepsza forma. Tylko z zegarka.
-            if (tr.hrDelta != null) {
-                parts.push([clamp01(50 - tr.hrDelta * 5), 0.20]);
-            }
-            // Obciążenie: kara za oddalenie od optymalnego ACWR (~1.05) w OBIE
-            // strony — zarówno za mało, jak i za dużo obciążenia szkodzi formie.
-            if (d.load && d.load.acwr != null) {
-                parts.push([clamp01(100 - Math.abs(d.load.acwr - 1.05) * 100), 0.20]);
-            }
-            // Sen: trend regeneracji wspierający progres.
-            if (d.sleep && d.sleep.trend != null) {
-                parts.push([clamp01(50 + d.sleep.trend * 5), 0.15]);
-            }
-            // Gotowość: stan z dzisiejszego rana, mniejsza waga (to migawka, nie trend).
-            if (d.readiness && d.readiness.score != null) {
-                parts.push([d.readiness.score, 0.10]);
-            }
-            if (!parts.length) return null;
-            const wSum = parts.reduce((s, [, w]) => s + w, 0);
-            return Math.round(parts.reduce((s, [v, w]) => s + v * w, 0) / wSum);
+        // ── PROGNOZA ──────────────────────────────────────────────────────────
+        const _labDzien = d => _i18nDate(dzienLokalny(d), { day: 'numeric', month: 'long' });
+
+        /** „zawody 10 km, 12 października i 3 mocne treningi, ostatni 22 grudnia" */
+        function _labPodstawa(p) {
+            return (p || []).map(x => x.rodzaj === 'zawody' ? t('lab.z.zawody').replace('{k}', dystTxt(x.km)).replace('{d}', _labDzien(x.data))
+                : x.rodzaj === 'rekord' ? t('lab.z.rekord').replace('{k}', _labDystans({ goalDistanceKm: x.km }))
+                : t('lab.z.ostatni').replace('{x}', tp('lab.z.sesje', x.ile)).replace('{d}', _labDzien(x.data))).join(' + ');
         }
 
-        function clamp01(v) { return Math.max(0, Math.min(100, v)); }
-
-        // Plakietka z przezroczystym tłem koloru tekstu (8-cyfrowy hex-alfa — wspierane
-        // od lat w Chrome/Safari mobile, cel PWA) — jedyne miejsce gdzie tło ma kolor,
-        // reszta karty zostaje monochromatyczna.
-        function _labPill(text, color) {
-            return '<span style="display:inline-flex;align-items:center;padding:5px 12px;border-radius:20px;background:' + color + '1F;color:' + color + ';font-size:13px;font-weight:700;line-height:1.2;">' + text + '</span>';
+        /** Ile uderzeń serca kosztuje kilometr, w jednym zdaniu. Tylko z zegarkiem i tylko przy wyraźnej zmianie. */
+        function _labSerce(eff) {
+            if (!eff?.beatsPerKm || !eff.delta || !['poprawa', 'pogorszenie'].includes(eff.kierunek)) return '';
+            const na = x => Math.round(Math.abs(x) * (wMilach() ? KM_NA_MILE : 1));
+            return `<p class="n-szary">${t(eff.kierunek === 'poprawa' ? 'lab.serce.mniej' : 'lab.serce.wiecej').replace('{n}', na(eff.beatsPerKm)).replace('{r}', na(eff.delta))}</p>`;
         }
 
-        function _labFormaTile(label, val, col, sub) {
-            return `<div><span>${label}</span><b style="color:${col}">${val}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
-        }
-
-        // ── EFEKTYWNOŚĆ BIEGU: ile uderzeń serca kosztuje kilometr ──────────
-        //
-        // Najczystszy sygnał, że trening działa — i jedyny, którego zawodnik nie
-        // złoży sam. Dostawał osobno „tempo −8 s" i „tętno +3" i miał z tego
-        // wywnioskować, że poprawa tempa została kupiona wyższym kosztem, więc
-        // forma stoi. Nie wywnioskuje. Stosunek tych dwóch liczb mówi to wprost.
-        //
-        // Karta pojawia się TYLKO z zegarkiem — bez tętna nie ma czego liczyć,
-        // a pusty kafelek z myślnikiem to gorsze niż jego brak.
-        function _labEfficiencyCard(eff) {
-            if (!eff || eff.beatsPerKm == null) return '';
-
-            const KIER = {
-                poprawa:     { col: '#4A6B50', txt: t('lab.eff.better'),  ikona: '▼' },
-                pogorszenie: { col: '#A4513F', txt: t('lab.eff.worse'),   ikona: '▲' },
-                stabilnie:   { col: '#6B6B6B', txt: t('lab.eff.stable'),  ikona: '—' }
-            };
-            const k = KIER[eff.kierunek] || KIER.stabilnie;
-            // Delta ujemna = mniej uderzeń na kilometr = lepiej. Pokazujemy wartość
-            // bezwzględną razem ze strzałką, żeby minus nie mylił się z „gorzej".
-            const delta = eff.delta != null && eff.delta !== 0
-                ? k.ikona + ' ' + Math.abs(wMilach() ? Math.round(eff.delta * 1.609344) : eff.delta) + ' ' + t('lab.eff.unit')
-                : t('lab.eff.nodelta');
-
-            return `<section class="lab-card n-karta n-lab"><div class="n-lab-glowa"><h2>${t('lab.eff.title')}</h2><em style="color:${k.col}">${delta}</em></div>
-                <div class="n-lab-czas n-mniejszy">${wMilach() ? Math.round(eff.beatsPerKm * 1.609344) : eff.beatsPerKm}</div><p class="n-szary">${tekstJedn(t('lab.eff.sub'))}${eff.kierunek ? ' ' + tekstJedn(k.txt) : ''}</p></section>`;
-        }
-
-        function _labFormaCard(d) {
-            const tr = d.trends || {};
-            const hasPace = tr.paceSec != null && tr.paceDeltaSec != null;
-
-            // Bez kilku tygodni biegania nie ma czego oceniać, a pusta karta tylko zajmuje miejsce.
-            if (!hasPace) return '';
-
-            const score = _labFormaScore(d);
-            const col = score >= 70 ? '#4A6B50' : (score >= 45 ? '#8A6A1F' : '#A4513F');
-            const verdict = score >= 70 ? t('lab.verdict.up') : (score >= 45 ? t('lab.verdict.stable') : t('lab.verdict.down'));
-
-            const dl = tr.paceDeltaSec;
-            const hasHr = tr.avgHr != null && tr.hrDelta != null;
-            const loadStatusPl = { low: t('lab.load.low.short'), optimal: t('lab.load.optimal'), elevated: t('lab.load.elevated'), high: t('lab.load.high.short') };
-            const loadCol = { low: '#6B6B6B', optimal: '#4A6B50', elevated: '#8A6A1F', high: '#A4513F' };
-            const sleepT = d.sleep && d.sleep.trend != null ? d.sleep.trend : null;
-
-            const tiles =
-                _labFormaTile(t('home.pace'), (dl < 0 ? '▲' : dl > 0 ? '▼' : '=') + ' ' + Math.round(Math.abs(dl) * (wMilach() ? 1.609344 : 1)) + ' s', dl <= 0 ? '#4A6B50' : '#A4513F', t('lab.sub.vs2w')) +
-                _labFormaTile(t('cal.hr'), hasHr ? (tr.hrDelta < 0 ? '▼' : tr.hrDelta > 0 ? '▲' : '=') + ' ' + Math.abs(tr.hrDelta) : '—',
-                    hasHr ? (tr.hrDelta <= 0 ? '#4A6B50' : '#A4513F') : '#C8C2B8', hasHr ? t('lab.sub.sameeffort') : t('lab.sub.nowatch')) +
-                _labFormaTile(t('lab.load.title'), d.load ? (loadStatusPl[d.load.status] || '—') : '—', d.load ? (loadCol[d.load.status] || '#6B6B6B') : '#C8C2B8', t('lab.sub.thisweek')) +
-                _labFormaTile(t('metric.sleep'), sleepT != null ? (sleepT > 0 ? '▲ ' + sleepT : sleepT < 0 ? '▼ ' + Math.abs(sleepT) : '= 0') : '—',
-                    sleepT != null ? (sleepT >= 0 ? '#4A6B50' : '#A4513F') : '#C8C2B8', t('lab.sub.vslastweek'));
-
-            // User odrzucił pojedynczy pierścień — chce widzieć TREND w czasie ("czy
-            // idzie w górę"). Wymóg ≥3 ważnych punktów (spośród 8 tyg. historii + dziś)
-            // zanim w ogóle pokażemy wykres — inaczej fallback do pierścienia, żeby nie
-            // pokazywać pewnie wyglądającej linii z 1-2 prawdziwych punktów.
-            const points = _labFormaChartPoints(d.formaHistory, d);
-            const validCount = points.filter(p => p.y != null).length;
-            let bodyHtml;
-            if (validCount >= 3) {
-                const chart = _labTrendSVG(points, {
-                    invert: true, color: '#1A1A1A', lineId: 'lab-forma-line', tipId: 'lab-forma',
-                    dotColorFor: v => v >= 70 ? '#4A6B50' : (v >= 45 ? '#8A6A1F' : '#A4513F')
-                });
-                const firstValid = points.find(p => p.y != null);
-                const delta = (firstValid && firstValid.y !== score) ? score - firstValid.y : null;
-                const deltaPill = delta != null
-                    ? _labPill((delta >= 0 ? '▲ +' : '▼ ') + Math.abs(delta), delta >= 0 ? '#4A6B50' : '#A4513F')
-                    : '';
-                bodyHtml =
-                    '<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;">' +
-                        '<span id="lab-forma-num" style="font-family:Outfit,sans-serif;font-size:38px;font-weight:800;color:' + col + ';font-variant-numeric:tabular-nums;line-height:1;">0</span>' +
-                        _labPill(verdict, col) + deltaPill +
-                    '</div>' +
-                    '<div style="font-size:12px;color:#6B6B6B;margin:8px 0 4px;">' + t('lab.chart.hint') + '</div>' +
-                    (chart ? chart.html : '') +
-                    '<div style="display:flex;justify-content:space-between;font-size:11px;color:#B0A89E;margin-top:4px;"><span>' + t('lab.chart.from') + '</span><span>' + t('lab.chart.today') + '</span></div>';
-            } else {
-                bodyHtml = _labRing(score, col, 'lab-ring-forma') +
-                    '<div style="margin-top:10px;">' + _labPill(verdict, col) + '</div>' +
-                    '<div style="font-size:11.5px;color:#B0A89E;margin-top:10px;">' + t('lab.chart.soon') + '</div>';
-            }
-
-            return `<section class="lab-card n-karta n-lab"><h2>${t('lab.forma.title')}</h2><p class="n-szary">${t('lab.forma.sub')}</p>
-                <div class="n-forma">${bodyHtml}</div><div class="n-kafelki n-forma-kafle">${tiles}</div></section>`;
-        }
-
-        // Surowe sygnały z backendu (formaHistory) → punkty wykresu, licząc KAŻDY
-        // tydzień przez _labFormaScore() — te same wagi co "dziś", jedno miejsce,
-        // bez ryzyka że backend i frontend policzą Formę inaczej. Tydzień bez
-        // wystarczających sygnałów → _labFormaScore zwraca null → przerwa w linii.
-        // label/sub zasilają tooltip po dotknięciu punktu (_labTrendSVG + showStatsTip).
-        function _labFormaChartPoints(history, d) {
-            const hist = history || [];
-            const pts = hist.map((h, i) => {
-                const y = _labFormaScore({
-                    trends: { paceDeltaSec: h.paceDeltaSec, hrDelta: h.hrDelta },
-                    load: h.acwr != null ? { acwr: h.acwr } : null,
-                    sleep: h.sleepTrend != null ? { trend: h.sleepTrend } : null,
-                    readiness: h.readiness != null ? { score: h.readiness } : null
-                });
-                const weeksAgo = hist.length - i;
-                return { y, label: weeksAgo === 1 ? t('lab.weekago1') : t('lab.weeksago').replace('{n}', weeksAgo), sub: y != null ? y + ' ' + t('lab.pts') : t('lab.nodata.short') };
-            });
-            const today = _labFormaScore(d);
-            pts.push({ y: today, label: t('lab.today'), sub: today != null ? today + ' ' + t('lab.pts') : '' });
-            return pts;
-        }
-
-        const _LAB_RODZAJ = { 'interwały': () => TYPE_LABEL('interval').toLowerCase(), 'tempo': () => TYPE_LABEL('tempo').toLowerCase(), 'zawody': () => t('lab.bt.race'), 'bieg': () => t('lab.bt.run') };
-
-        function _labBasedOnText(b) {
-            if (!b) return '';
-            const co = (_LAB_RODZAJ[b.type] || (() => sanitizeHTML(b.type || '')))();
-            return [co + ' ' + dystTxt(b.distanceKm), b.date ? _i18nDate(dzienLokalny(b.date), { day: 'numeric', month: 'long' }) : ''].filter(Boolean).join(', ') + (b.confidence === 'low' ? t('lab.basedon.lowconf') : '');
-        }
-
-        // Pierwsza karta w Laboratorium: po to człowiek tu wchodzi, „ile bym dziś pobiegł".
-        function _labRacePredictionCard(rp) {
+        function _labRacePredictionCard(rp, dys, eff) {
             if (!rp) return '';
-            const nazwa = _labDystans(rp), naglowek = `<h2>${_capFirst(t('lab.race.if').replace('{d}', nazwa))}</h2>`;
+            const naglowek = `<h2>${_capFirst(t('lab.race.if').replace('{d}', _labDystans(rp)))}</h2>`;
             if (!rp.current) return `<section class="lab-card n-karta n-lab">${naglowek}<p class="n-szary">${t('lab.race.nodata.desc')}</p></section>`;
 
-            const hist = rp.history || [], teraz = rp.current.predictedSec, cel = rp.goalTimeSec;
-            const opis = (s, b) => _labFmtRaceTime(s) + (b ? ' · ' + (_LAB_RODZAJ[b.type] || (() => b.type))() : '');
+            const hist = rp.history || [], c = rp.current, teraz = c.predictedSec, cel = rp.goalTimeSec, akapit = (s, k = 'n-szary') => (s ? `<p class="${k}">${s}</p>` : '');
             const punkty = hist.map((h, i) => {
                 const ile = hist.length - i;
-                return { y: h.predictedSec, label: ile === 1 ? t('lab.weekago1') : t('lab.weeksago').replace('{n}', ile), sub: h.predictedSec != null ? opis(h.predictedSec, h.basedOn) : t('lab.nodata.short') };
+                return { y: h.predictedSec, label: ile === 1 ? t('lab.weekago1') : t('lab.weeksago').replace('{n}', ile), sub: h.predictedSec != null ? _labFmtRaceTime(h.predictedSec) : t('lab.nodata.short') };
             });
-            punkty.push({ y: teraz, label: t('lab.today'), sub: opis(teraz, rp.current.basedOn) });
+            punkty.push({ y: teraz, label: t('lab.today'), sub: _labFmtRaceTime(teraz) });
 
-            const dawniej = hist.length >= 4 ? hist[hist.length - 4].predictedSec : null, roz = dawniej != null ? dawniej - teraz : null;
-            const zmiana = roz == null ? '' : Math.abs(roz) < 20 ? `<p class="n-roznica n-szara">${t('lab.race.same')}</p>`
-                : `<p class="n-roznica${roz < 0 ? ' brak' : ''}">${t(roz > 0 ? 'lab.race.faster' : 'lab.race.slower').replace('{t}', _labFmtRaceTime(Math.abs(roz)))}</p>`;
+            // Miesiąc temu z samego rekordu, dziś z treningów: to nie postęp, tylko inne źródło.
+            const dawniej = hist.length >= 4 && hist[hist.length - 4].pewna && c.pewna ? hist[hist.length - 4].predictedSec : null, roz = dawniej != null ? dawniej - teraz : null;
+            const zmiana = roz == null ? '' : Math.abs(roz) < Math.max(5, teraz * 0.003) ? akapit(t('lab.race.same'), 'n-roznica n-szara')
+                : akapit(t(roz > 0 ? 'lab.race.faster' : 'lab.race.slower').replace('{t}', _labFmtRaceTime(Math.abs(roz))), 'n-roznica' + (roz < 0 ? ' brak' : ''));
             const wykres = punkty.filter(p => p.y != null).length < 3 ? null : _labTrendSVG(punkty, {
                 invert: false, color: '#1A1A1A', lineId: 'lab-race-line', tipId: 'lab-race', yFmt: _labFmtRaceTime,
                 refLine: cel != null ? { value: cel, label: t('lab.race.goal') + ' ' + _labFmtRaceTime(cel) } : undefined
             });
-            return `<section class="lab-card n-karta n-lab">${naglowek}<div class="n-lab-czas">${_labFmtRaceTime(teraz)}</div>${zmiana}
-                ${wykres ? wykres.html + `<div class="n-os"><span>${t('lab.chart.from')}</span><span>${t('lab.chart.today')}</span></div>` : cel != null ? `<p class="n-szary">${t('lab.race.goal')}: ${_labFmtRaceTime(cel)}</p>` : ''}
-                <p class="n-szary">${t('lab.race.from').replace('{x}', _labBasedOnText(rp.current.basedOn))}</p></section>`;
+
+            let doCelu = '';
+            if (cel && teraz <= cel) doCelu = t('lab.cel.jest').replace('{c}', _labFmtRaceTime(cel)).replace('{t}', _labFmtRaceTime(cel - teraz));
+            else if (cel) {
+                const tyg = rp.doCelu?.tygodnie, masz = rp.doCelu?.masz;
+                doCelu = t('lab.cel.brak').replace('{c}', _labFmtRaceTime(cel)).replace('{t}', _labFmtRaceTime(teraz - cel));
+                if (tyg) doCelu += ' ' + (tyg > 52 ? t('lab.cel.rok') : tp('lab.cel.tyg', tyg)) + (masz ? ' ' + t(masz >= tyg * 1.2 ? 'lab.cel.starczy' : masz >= tyg ? 'lab.cel.styk' : 'lab.cel.malo').replace('{n}', masz) : '');
+            }
+            const skad = [t('lab.race.from').replace('{x}', _labPodstawa(c.podstawa)), c.pewnosc === 'wysoka' ? '' : t('lab.race.slabe'),
+                rp.goalDistanceKm > 21.2 && c.kmTydz ? t('lab.race.km').replace('{k}', dystTxt(c.kmTydz, 0)) : ''].filter(Boolean).join(' ');
+            return `<section class="lab-card n-karta n-lab">${naglowek}<div class="n-lab-czas">${_labFmtRaceTime(teraz)}</div>${zmiana}${roz != null && dys?.srednia28 != null ? akapit(t('lab.race.dys').replace('{n}', dys.srednia28)) : ''}
+                ${wykres ? wykres.html + `<div class="n-os"><span>${t('lab.chart.from')}</span><span>${t('lab.chart.today')}</span></div>` : ''}
+                ${akapit(doCelu, 'n-cel')}<details class="n-reszta"><summary>${t('lab.race.skad')}</summary>${akapit(skad)}${_labSerce(eff)}</details></section>`;
+        }
+
+        // ── DYSCYPLINA ────────────────────────────────────────────────────────
+        //
+        // Liczy ją serwer (velm-backend/lib/dyscyplina.js), tu jest tylko obraz i słowa.
+        // Te same zdania idą na Dom, więc nie da się przeczytać w dwóch miejscach dwóch powodów.
+        const _znak = n => (n > 0 ? '+' : '−') + Math.abs(n);
+        const _kolorZmiany = n => (n > 0 ? 'plus' : n < 0 ? 'minus' : '');
+        const _dysTrening = z => (z.typ === 'race' || z.uwaga === 'zawody' ? _capFirst(t('lab.bt.race')) : TYPE_LABEL(z.typ) || _capFirst(t('lab.bt.run'))) + (z.km ? ' ' + dystTxt(z.km) : '');
+
+        /** Jedno zdanie: dlaczego dziś jest inaczej niż wczoraj. */
+        function _dysPowod(d) {
+            if (d.stan === 'start') return t('dys.start');
+            const z = [...(d.powody || [])].sort((a, b) => Math.abs(b.pkt) - Math.abs(a.pkt))[0];
+            return _dysZdanie(d, z);
+        }
+        function _dysZdanie(d, z) {
+            // Dzień bez wyraźnej zmiany, a z wyniku stale coś ucieka: powiedz co, bo to da się naprawić.
+            const wyciek = (d.braki || []).find(b => b.kat !== 'start');
+            if ((!z || Math.abs(z.pkt) < 3) && wyciek?.pkt >= 15) return t('dys.p.wyciek').replace('{k}', t('dys.k.' + wyciek.kat));
+            if (!z) return t(d.wynik >= 85 ? 'dys.p.wysoko' : d.wynik >= 70 ? 'dys.p.solidnie' : d.wynik >= 45 ? 'dys.p.kratka' : 'dys.p.nisko');
+            if (z.co === 'opuszczony') return t('dys.p.opuszczony').replace('{t}', _dysTrening(z));
+            if (z.co === 'luka') return tp('dys.luka', z.dni) + '.';
+            if (z.co === 'wolne') return t('dys.p.wolne');
+            if (z.co === 'zlamane_wolne') return t('dys.p.zlamane');
+            if (z.co === 'dodatkowy') return _dysTrening(z) + ': ' + t('dys.s.dodatkowy') + '.';
+            if (z.co === 'sen') return t(z.pkt >= 0 && z.godziny >= (d.senKomplet || 7.5) - 0.5 ? 'dys.p.sen.plus' : 'dys.p.sen.minus').replace('{h}', senTxt(z.godziny));
+            const zle = { za_mocno: 'dys.p.mocno', za_szybko: 'dys.p.mocno', za_dlugo: 'dys.p.dlugo', za_krotko: 'dys.p.krotko', lzej: 'dys.p.lzej', za_wolno: 'dys.p.lzej' }[z.uwaga];
+            return z.pkt < 0 && zle ? t(zle) : t('dys.p.zrobione').replace('{t}', _dysTrening(z));
+        }
+
+        const _dysPlakietka = d => d.zmiana ? `<em class="n-zmiana-pkt ${_kolorZmiany(d.zmiana)}">${_znak(d.zmiana)} ${t('dys.odwczoraj')}</em>` : '';
+
+        /** Co dziś da się zyskać i stracić. Nigdy nie namawia do biegania w zły dzień. */
+        function _dysGra(d) {
+            const g = d.dzis || {}, zdanie = s => `<div class="n-gra"><p>${s}</p></div>`;
+            if (g.stan === 'trening') return `<div class="n-gra"><h3>${t('dys.gra')}: ${_dysTrening(g)}</h3>
+                <div class="n-gra-dwa"><div><span>${t('dys.zrobisz')}</span><b class="plus">${g.zrobisz}</b></div><div><span>${t('dys.odpuscisz')}</span><b class="minus">${g.odpuscisz}</b></div></div>
+                <p>${t('dys.przeloz.d')} <button type="button" onclick="_dysPrzeloz()">${t('dys.przeloz')}</button></p></div>`;
+            if (g.stan === 'wolne') return zdanie(t('dys.g.wolne'));
+            if (g.stan === 'lzej') return zdanie(t('dys.g.lzej'));
+            if (g.stan === 'przerwa') return zdanie(t('dys.g.przerwa'));
+            if (g.stan === 'bez_planu') return zdanie(t('dys.g.bezplanu').replace('{n}', g.zrobisz));
+            return zdanie(t('dys.g.komplet'));
+        }
+
+        /** Wiadomość czeka w polu, wysyła ją zawodnik. */
+        function _dysPrzeloz() {
+            switchView('coach');
+            setTimeout(() => {
+                const p = document.getElementById('chat-input'); if (!p) return;
+                p.value = t('dys.przeloz.msg'); updateSendBtn(); autoResizeInput(p); p.focus();
+            }, 250);
+        }
+
+        /** Ostatnie cztery tygodnie dzień po dniu. Palec na wykresie pokazuje dzień i wynik. */
+        function _dysWykres(h) {
+            if (!h || h.length < 4) return '';
+            const W = 320, H = 120, g = 10, dol = 8, v = h.map(x => x.wynik), lo = Math.max(0, Math.min(...v) - 6), hi = Math.min(100, Math.max(...v, lo + 24) + 4);
+            const x = i => 4 + i / (h.length - 1) * (W - 10), y = n => g + (hi - n) / (hi - lo) * (H - g - dol);
+            const linia = h.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ',' + y(p.wynik).toFixed(1)).join(' '), k = h.length - 1;
+            const spadki = h.map((p, i) => (i && h[i - 1].wynik - p.wynik >= 4 ? `<circle cx="${x(i).toFixed(1)}" cy="${y(p.wynik).toFixed(1)}" r="3.6" fill="#A4513F" stroke="#fff" stroke-width="1.5"/>` : '')).join('');
+            return `<div class="n-dys-wykres"><svg id="dys-svg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${h.map(p => p.wynik).join(', ')}" onpointerdown="_dysDotyk(event)" onpointermove="_dysDotyk(event)" onpointerleave="_dysDotyk()">
+                <defs><linearGradient id="dys-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1A1A1A" stop-opacity=".13"/><stop offset="100%" stop-color="#1A1A1A" stop-opacity="0"/></linearGradient></defs>
+                <path d="${linia} L${x(k).toFixed(1)},${H - dol} L${x(0).toFixed(1)},${H - dol} Z" fill="url(#dys-g)"/>
+                <path id="dys-linia-line" d="${linia}" fill="none" stroke="#1A1A1A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>${spadki}
+                <line id="dys-kreska" y1="${g}" y2="${H - dol}" stroke="#1A1A1A" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>
+                <circle id="dys-kropka" cx="${x(k).toFixed(1)}" cy="${y(v[k]).toFixed(1)}" r="5" fill="#1A1A1A" stroke="#fff" stroke-width="2"/></svg>
+                <div class="n-os"><span>${_i18nDate(dzienLokalny(h[0].data), { day: 'numeric', month: 'short' })}</span><span id="dys-dzien"></span><span>${t('lab.chart.today')}</span></div></div>`;
+        }
+        function _dysDotyk(ev) {
+            const svg = document.getElementById('dys-svg'), h = window._lab?.dyscyplina?.historia, el = document.getElementById('dys-dzien'), kr = document.getElementById('dys-kreska'), kp = document.getElementById('dys-kropka');
+            if (!svg || !h || !el || !kr || !kp) return;
+            const v = h.map(p => p.wynik), lo = Math.max(0, Math.min(...v) - 6), hi = Math.min(100, Math.max(...v, lo + 24) + 4), r = svg.getBoundingClientRect();
+            const i = ev ? Math.max(0, Math.min(h.length - 1, Math.round(((ev.clientX - r.left) / r.width * 320 - 4) / 310 * (h.length - 1)))) : h.length - 1;
+            const cx = 4 + i / (h.length - 1) * 310;
+            kp.setAttribute('cx', cx); kp.setAttribute('cy', 10 + (hi - h[i].wynik) / (hi - lo) * 102);
+            kr.setAttribute('x1', cx); kr.setAttribute('x2', cx); kr.setAttribute('opacity', ev ? '.35' : '0');
+            el.textContent = ev ? _i18nDate(dzienLokalny(h[i].data), { weekday: 'short', day: 'numeric', month: 'short' }) + ': ' + h[i].wynik : '';
+        }
+
+        function _dysKarta(d) {
+            if (!d) return '';
+            const tytul = `<h2>${t('dys.title')}</h2>`;
+            if (d.wynik == null) return `<section class="lab-card n-karta n-lab">${tytul}<p class="n-wazne">${t('dys.odnowa')}</p><p class="n-szary">${t('dys.odnowa.d').replace('{n}', d.dni)}</p></section>`;
+            const rek = d.rekord && d.historia.length >= 14 ? (d.wynik >= d.rekord.wynik ? t('dys.rekord.teraz') : t('dys.rekord').replace('{n}', d.rekord.wynik)) : '';
+            return `<section class="lab-card n-karta n-lab n-dys"><div class="n-lab-glowa">${tytul}${rek ? `<span class="n-szary">${rek}</span>` : ''}</div>
+                <div class="n-dys-wynik"><b id="dys-wynik">${d.wynik}</b>${_dysPlakietka(d)}</div><p class="n-wazne">${_dysPowod(d)}</p>
+                ${_dysWykres(d.historia)}${_dysGra(d)}</section>`;
+        }
+
+        const _DYS_STATUS = { opuszczony: 'dys.s.opuszczony', przelozony: 'dys.s.przelozony', odrobiony: 'dys.s.odrobiony', ochrona: 'dys.s.ochrona', odpuszczony: 'dys.s.odpuszczony', dodatkowy: 'dys.s.dodatkowy', zlamane_wolne: 'dys.s.zlamane', wolne: 'dys.s.wolne' };
+        /** Jeden dzień = jeden wiersz: trening (albo wolne), pod nim ocena i sen, z prawej punkty z całego dnia. */
+        function _dysWiersz(data, zd) {
+            const z = zd.find(x => x.co !== 'sen'), sen = zd.find(x => x.co === 'sen'), pkt = zd.reduce((s, x) => s + x.pkt, 0), senOpis = sen ? t('rd.sleep').replace('{h}', senTxt(sen.godziny)).replace(/ /g, '\u00a0') : '';
+            const uw = z && { za_mocno: 'mocno', za_szybko: 'szybko', za_dlugo: 'dlugo', za_krotko: 'krotko', lzej: 'lzej', za_wolno: 'wolno', bol: 'bol' }[z.uwaga];
+            const co = !z ? senOpis : z.co === 'wolne' ? t('wtype.rest') : z.co === 'luka' ? tp('dys.luka', z.dni) : _dysTrening(z);
+            const doKompletu = sen ? (window._lab?.dyscyplina?.senKomplet || 7.5) - sen.godziny : 0;
+            const st = !z ? t(doKompletu <= 0 ? 'dys.s.senok' : doKompletu <= 0.5 ? 'lab.r.ok' : 'lab.r.short') : z.co === 'luka' ? '' : _DYS_STATUS[z.co] ? t(_DYS_STATUS[z.co])
+                : uw ? t('dys.s.' + uw) : z.odrobione ? t('dys.s.odrobione') : t(z.bezPlanu || z.uwaga === 'zawody' ? 'dys.s.zrobione' : 'dys.s.zplanem');
+            // Przy samej górze dobry dzień nie dodaje już całego punktu. Zero wyglądałoby jak nagana.
+            const dobrze = z ? ['trening', 'wolne'].includes(z.co) && !uw : doKompletu <= 0.5;
+            const dopisz = z?.co === 'opuszczony' ? `<button type="button" onclick="_dysDopisz('${data}')">${t('dys.dopisz')}</button>` : '';
+            return `<li><span class="n-dz">${_capFirst(_i18nDate(dzienLokalny(data), { weekday: 'short' }))}</span><span class="n-co"><b>${co}</b><small>${[st, z && senOpis].filter(Boolean).join(' · ')}</small>${dopisz}</span>${pkt ? `<em class="${_kolorZmiany(pkt)}">${_znak(pkt)}</em>` : dobrze ? `<em class="plus" aria-label="0">✓</em>` : '<em>0</em>'}</li>`;
+        }
+        function _dysDopisz(data) {
+            const p = window._lab?.dyscyplina?.dziennik?.find(x => x.data === data && x.dzien)?.dzien;
+            if (p) openCheckin('post', p.typ, p.dystans_km, p); else openCheckinSpozaPlanu(data);
+        }
+
+        /** Rozkład drogi do 100 i dziennik. Suma braków zawsze daje dokładnie 100 minus wynik. */
+        function _dysSkad(d) {
+            if (!d || d.wynik == null || d.stan === 'start') return '';
+            const KOL = { opuszczone: '#A4513F', za_mocno: '#C4A35A', niepelne: '#D9BE86', sen: '#7B98B0', start: '#D8D2C4' }, br = d.braki || [];
+            const pasek = `<div class="n-pasek" role="img" aria-label="${d.wynik}/100"><i style="width:${d.wynik}%;background:#1A1A1A"></i>${br.map(b => `<i style="width:${b.pkt}%;background:${KOL[b.kat]}"></i>`).join('')}</div>`;
+            const rzedy = br.map(b => `<li><i style="background:${KOL[b.kat]}"></i><span class="n-co"><b>${t('dys.k.' + b.kat)}</b><small>${t('dys.k.' + b.kat + '.d').replace('{h}', senTxt(d.senKomplet || 7.5))}</small></span><em>−${b.pkt}</em></li>`).join('');
+            const dz = {}; (d.dziennik || []).forEach(z => (dz[z.data] = dz[z.data] || []).push(z));
+            const wiersze = Object.entries(dz).map(([data, zd]) => _dysWiersz(data, zd));
+            return `<section class="lab-card n-karta n-lab"><h2>${t('dys.skad').replace('{n}', d.wynik)}</h2>${pasek}
+                ${br.length ? `<ul class="n-lista n-braki">${rzedy}</ul>` : `<p class="n-szary">${t('dys.pelne')}</p>`}
+                ${wiersze.length ? `<h3>${t('dys.tydzien')}</h3><ul class="n-lista">${wiersze.join('')}</ul>` : ''}
+                <details class="n-reszta"><summary>${t('dys.jak')}</summary><p class="n-szary">${t('dys.jak.d').replace('{h}', senTxt(d.senKomplet || 7.5))}</p></details></section>`;
+        }
+
+        /** Pasek na Domu: pierwsza rzecz, którą widać po otwarciu apki. */
+        function _dysPasekDomu(d) {
+            const el = document.getElementById('home-dys');
+            if (!el) return;
+            if (!d || d.wynik == null) { el.hidden = true; el.innerHTML = ''; return; }
+            el.innerHTML = `<button type="button"><span class="n-co"><strong>${t('dys.title')}</strong><small>${_dysPowod(d)}</small></span><span class="n-dys-maly"><b>${d.wynik}</b>${d.zmiana ? `<em class="${_kolorZmiany(d.zmiana)}">${_znak(d.zmiana)}</em>` : ''}</span></button>`;
+            el.firstChild.onclick = () => switchView('charts');
+            el.hidden = false;
+        }
+
+        /** Chwila po zapisaniu: stary wynik przechodzi w nowy. Znika sama, dotknięcie otwiera Laboratorium. */
+        function _dysSkok(przed, d, zDzis = true) {
+            if (przed == null || d?.wynik == null) return;
+            document.getElementById('dys-skok')?.remove();
+            // Zdanie o tym, co właśnie zapisano, nie o wczorajszej stracie, która dalej jest w powodach.
+            const dzis = (d.dziennik || []).filter(x => x.data === todayStr()), nowe = dzis.find(x => x.co !== 'sen') || dzis[0];
+            const roz = d.wynik - przed, el = document.createElement('button'), opis = nowe && (zDzis || !roz) ? _dysZdanie({ ...d, braki: [] }, nowe) : roz > 0 ? t('dys.p.dopisane') : _dysPowod(d);
+            el.type = 'button'; el.id = 'dys-skok'; el.className = 'n-skok'; el.setAttribute('aria-live', 'polite');
+            el.innerHTML = `<b>${przed}</b><span class="n-co"><strong>${t('dys.title')} ${roz ? `<em class="${_kolorZmiany(roz)}">${_znak(roz)}</em>` : ''}</strong><small>${opis}</small></span>`;
+            el.onclick = () => { el.remove(); switchView('charts'); };
+            document.body.appendChild(el);
+            const b = el.firstChild, start = performance.now() + 450;
+            (function tick(n) { const p = Math.max(0, Math.min(1, (n - start) / 700)); b.textContent = Math.round(przed + roz * (1 - Math.pow(1 - p, 3))); if (p < 1 && el.isConnected) requestAnimationFrame(tick); })(performance.now());
+            setTimeout(() => el.classList.add('znika'), 4600); setTimeout(() => el.remove(), 5000);
         }
 
         /** Sen, HRV i tętno względem własnej normy. Te same progi co zdanie na Domu. */
@@ -425,7 +379,7 @@
             }
             if (dz.hrv) rzad('HRV', Math.round(dz.hrv) + ' ms', dz.hrvBaza ? t(dz.hrv < dz.hrvBaza * 0.9 ? 'lab.r.lower' : 'lab.r.ok') : '', dz.hrvBaza && dz.hrv < dz.hrvBaza * 0.9, 'hr');
             if (dz.tetno) rzad(t('lab.r.hr'), Math.round(dz.tetno), dz.tetnoBaza ? t(dz.tetno - dz.tetnoBaza >= 3.5 ? 'lab.r.higher' : 'lab.r.ok') : '', dz.tetnoBaza && dz.tetno - dz.tetnoBaza >= 3.5, 'hr');
-            if (d.sleep?.score != null && d.sleep.srednioGodzin != null) rzad(t('lab.r.sleep7'), senTxt(d.sleep.srednioGodzin), t('lab.r.score').replace('{n}', d.sleep.score), d.sleep.score < 45, 'sleep');
+            if (d.sleep?.srednioGodzin != null) rzad(t('lab.r.sleep7'), senTxt(d.sleep.srednioGodzin), t(d.sleep.srednioGodzin < 7 ? 'lab.r.short' : 'lab.r.ok'), d.sleep.srednioGodzin < 7, 'sleep');
             const rzedy = w.length ? `<div class="n-rzedy">${w.join('')}</div>` : '';
             if (!r || r.date !== todayStr()) {
                 return `<section class="lab-card n-karta n-lab"><h2>${tytul}</h2><p class="n-szary">${r ? t('lab.ready.old').replace('{d}', _i18nDate(dzienLokalny(r.date), { day: 'numeric', month: 'long' })).replace('{n}', r.score) : t('rd.none.d')}</p>${rzedy}
@@ -453,12 +407,8 @@
                 const d = await apiFetch('/api/lab/' + currentUserId);
                 if (gen !== _labLoadGen) return;
                 window._lab = d;
-                el.innerHTML = _labRacePredictionCard(d.racePrediction) + _labReadyCard(d) + _labLoadCard(d.load) + _labEfficiencyCard(d.trends && d.trends.efficiency) + _labFormaCard(d);
-
-                const forma = _labFormaScore(d);
-                if (_labFormaChartPoints(d.formaHistory, d).filter(p => p.y != null).length >= 3) _labAnimateTrendChart('lab-forma-line', 'lab-forma-num', forma);
-                else if (forma != null) _labAnimateRing('lab-ring-forma', forma);
-                _labAnimateTrendChart('lab-race-line');
+                el.innerHTML = _dysKarta(d.dyscyplina) + _dysSkad(d.dyscyplina) + _labRacePredictionCard(d.racePrediction, d.dyscyplina, d.trends?.efficiency) + _labReadyCard(d) + _labLoadCard(d.load);
+                _labRysujLinie('dys-linia'); _labRysujLinie('lab-race-line');
             } catch (e) {
                 if (gen !== _labLoadGen) return;
                 el.innerHTML = `<section class="n-karta n-lab"><h2>${t('lab.err.title')}</h2><p class="n-szary">${t('lab.err.desc')}</p><button type="button" class="n-drugi obrys" onclick="loadLab()">${t('com.retry')}</button></section>`;
