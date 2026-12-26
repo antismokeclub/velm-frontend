@@ -46,23 +46,23 @@
             });
         }
 
-        function _monthWeeks(dni) {
-            let ws = getMonday(new Date());
-            if (dni.length && dni[0].data) ws = new Date(dni[0].data + 'T00:00:00');
+        // Ostatnie 4 tygodnie (pon–nd) z PRAWDZIWYCH treningów. Trzy starsze miały na sztywno
+        // zero, więc zakładka „Miesiąc" pokazywała każdemu tylko bieżący tydzień.
+        function _monthWeeks(treningi) {
+            const pon = getMonday(new Date());
             return [-3, -2, -1, 0].map(off => {
-                const d0  = addDays(ws, off * 7);
-                const lbl = off === 0 ? 'Ten' : `${d0.getDate()}/${d0.getMonth() + 1}`;
-                if (off < 0) return { abbr: lbl, full: lbl, date: null, km: 0, pace: null, typ: null, isToday: false, isRest: true };
-                let km = 0, pS = 0, pN = 0, typ = null;
-                dni.forEach(pd => {
-                    if (pd.dystans_km) km += parseFloat(pd.dystans_km);
-                    if (pd.tempo_min_km && pd.typ !== 'rest') {
-                        const p = _parseAvgPace(pd.tempo_min_km);
-                        if (p) { pS += p; pN++; }
-                    }
-                    if (!typ && pd.typ && pd.typ !== 'rest') typ = pd.typ;
+                const od = addDays(pon, off * 7), a = toDateStr(od), b = toDateStr(addDays(od, 6));
+                const lbl = off === 0 ? t('stats.week.now') : `${od.getDate()}.${String(od.getMonth() + 1).padStart(2, '0')}`;
+                const w = treningi.filter(x => x.date >= a && x.date <= b && x.distance_km > 0);
+                const km = w.reduce((s, x) => s + x.distance_km, 0);
+                // Tempo ważone kilometrami: długi bieg liczy się bardziej niż krótki.
+                let sek = 0, kmT = 0;
+                w.forEach(x => {
+                    const p = _parseAvgPace(x.avg_pace ?? (x.duration_min ? x.duration_min / x.distance_km : null));
+                    if (p) { sek += p * x.distance_km; kmT += x.distance_km; }
                 });
-                return { abbr: lbl, full: lbl, date: null, km, pace: pN > 0 ? Math.round(pS / pN) : null, typ: typ || 'easy', isToday: false, isRest: km === 0 };
+                return { abbr: lbl, full: _i18nDateRange(od, addDays(od, 6), { day: 'numeric', month: 'short' }), date: null, km, ile: w.length,
+                    pace: kmT > 0 ? Math.round(sek / kmT) : null, typ: 'easy', isToday: off === 0, isRest: km === 0 };
             });
         }
 
@@ -110,7 +110,7 @@
                 const kmStr = (d.km > 0 && !d.isRest) ? d.km.toFixed(1) : '0';
                 const x = (cx - barW/2).toFixed(1), y = (bottom - barH).toFixed(1);
                 const tipD = d.full || d.abbr;
-                const tipV = d.km > 0 ? `${d.km.toFixed(1)} km` : (d.isRest ? 'Odpoczynek' : '—');
+                const tipV = d.km > 0 ? `${d.km.toFixed(1)} km` : (d.isRest ? t('wtype.rest') : '—');
                 const tipT = d.typ ? (TYPE_LABEL(d.typ) || d.typ) : '';
 
                 // Today: soft glow ring
@@ -233,7 +233,7 @@
         async function loadRealWorkouts() {
             if (!currentUserId) return null;
             try {
-                const res = await authFetch(`${API_BASE}/api/health/${currentUserId}?type=workouts&days=7`, { headers: authHeaders() });
+                const res = await authFetch(`${API_BASE}/api/health/${currentUserId}?type=workouts&days=35`, { headers: authHeaders() });
                 const data = await res.json();
                 return data.workouts || null;
             } catch(e) { return null; }
@@ -271,7 +271,9 @@
 
             // Próbuj załadować realne treningi — fallback na plan
             const realWorkouts  = await loadRealWorkouts();
-            const hasRealData   = realWorkouts && realWorkouts.some(w => w.distance_km > 0);
+            const ponStr = toDateStr(getMonday(new Date()));
+            const miesiac = statsRange === 'month';
+            const hasRealData   = realWorkouts && realWorkouts.some(w => w.distance_km > 0 && (miesiac || w.date >= ponStr));
             const usingRealData = hasRealData;
 
             let dni;
@@ -281,7 +283,8 @@
                 dni = statsData.dni || [];
             }
 
-            if (!dni.length) {
+            // Miesiąc bez ani jednego treningu: plan na jeden tydzień nie jest miesiącem.
+            if (!dni.length || (miesiac && !usingRealData)) {
                 el.innerHTML = `
                     <div style="text-align:center;padding:80px 20px;">
                         <div style="margin-bottom:14px;color:#C4BFB4;">${velmIkona('statystyki', 30)}</div>
@@ -290,16 +293,19 @@
                     </div>`;
                 return;
             }
-            const days    = statsRange === 'week' ? _weekDays(dni) : _monthWeeks(dni);
+            _statsOpis = !usingRealData ? 'stats.desc.plan' : miesiac ? 'stats.desc.month' : 'stats.desc.week';
+            const days    = miesiac ? _monthWeeks(realWorkouts) : _weekDays(dni);
             const totalKm = days.reduce((s, d) => s + d.km, 0);
             const sessions = days.filter(d => d.km > 0 && !d.isRest).length;
-            const totalSessions = dni.filter(d => d.dystans_km && parseFloat(d.dystans_km) > 0 && d.typ !== 'rest').length;
+            const totalSessions = miesiac ? days.reduce((s, d) => s + d.ile, 0)
+                : usingRealData ? realWorkouts.filter(w => w.date >= ponStr && w.distance_km > 0).length
+                : dni.filter(d => d.dystans_km && parseFloat(d.dystans_km) > 0 && d.typ !== 'rest').length;
             const { html: paceSVG, avg: avgSec } = _buildPaceSVG(days);
             const distSVG = _buildDistSVG(days);
 
             // Legend — unique training types present
             const typesPresent = [...new Set(days.map(d => d.typ).filter(t => t && t !== 'rest'))];
-            const legendHTML = typesPresent.length > 0
+            const legendHTML = typesPresent.length > 0 && !miesiac
                 ? `<div class="stats-legend">${typesPresent.map(t =>
                     `<div class="stats-legend-item"><div class="stats-legend-dot" style="background:${TYPE_COLORS[t]||'#ccc'}"></div>${TYPE_LABEL(t)||t}</div>`
                   ).join('')}</div>`
@@ -313,7 +319,7 @@
                         style="cursor:pointer;transition:border-color 0.2s,background 0.2s;border:${statsMetric==='km'?'2px solid var(--primary-color)':'1px solid #EBEBEB'};background:${statsMetric==='km'?'rgba(17,17,17,0.04)':'#fff'}">
                         <div class="sh-icon"><svg width="26" height="26" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" fill="#7B98B0"/></svg></div>
                         <div class="sh-val" id="s-hero-km">0</div>
-                        <div class="sh-label">${t('hist.km')}</div>
+                        <div class="sh-label">${t(usingRealData ? 'hist.km' : 'stats.km.plan')}</div>
                     </div>
                     <div class="stats-hero-card" data-hi="1"
                         onclick="switchStatsMetric('pace')"
@@ -325,7 +331,7 @@
                     <div class="stats-hero-card" data-hi="2">
                         <div class="sh-icon"><svg width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="17" rx="2" fill="#6B8F71"/><rect x="3" y="5" width="18" height="6" rx="2" fill="#6B8F71"/><line x1="16" y1="2" x2="16" y2="6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="2" x2="8" y2="6" stroke="#fff" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="15" x2="16" y2="15" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
                         <div class="sh-val" id="s-hero-sess">0</div>
-                        <div class="sh-label">${t('stats.total')}</div>
+                        <div class="sh-label">${t('stats.sessions')}</div>
                     </div>
                 </div>
 
@@ -337,7 +343,7 @@
                             <span class="sc-title">${t('home.dist')}</span>
                             <span class="sc-value" id="s-km-total">${totalKm.toFixed(1)} km</span>
                         </div>
-                        <div class="sc-desc">${statsRange === 'week' ? t('stats.desc.week') : t('stats.desc.month')}</div>
+                        <div class="sc-desc">${t(_statsOpis)}</div>
                         ${distSVG}
                         ${legendHTML}
                         <div id="s-dist-tip" class="stats-tooltip"></div>
@@ -489,7 +495,7 @@
                 const totalKm = days.reduce((s, d) => s + d.km, 0);
                 const distSVG = _buildDistSVG(days);
                 const typesPresent = [...new Set(days.map(d => d.typ).filter(t => t && t !== 'rest'))];
-                const legendHTML = typesPresent.length > 0
+                const legendHTML = typesPresent.length > 0 && statsRange === 'week'
                     ? `<div class="stats-legend">${typesPresent.map(t =>
                         `<div class="stats-legend-item"><div class="stats-legend-dot" style="background:${TYPE_COLORS[t]||'#ccc'}"></div>${TYPE_LABEL(t)||t}</div>`
                       ).join('')}</div>` : '';
@@ -498,7 +504,7 @@
                         <span class="sc-title">${t('home.dist')}</span>
                         <span class="sc-value" id="s-km-total">${totalKm.toFixed(1)} km</span>
                     </div>
-                    <div class="sc-desc">${statsRange === 'week' ? t('stats.desc.week') : t('stats.desc.month')}</div>
+                    <div class="sc-desc">${t(_statsOpis)}</div>
                     ${distSVG}${legendHTML}
                     <div id="s-dist-tip" class="stats-tooltip"></div>`;
             } else {
