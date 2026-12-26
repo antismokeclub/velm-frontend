@@ -228,7 +228,7 @@ function _wizSteps() {
                         ).join('') + '</div>' +
                         (_goalWiz.dist === 'other'
                             ? '<div style="margin-top:16px;"><label class="ob-label">' + t('gw.q.km') + '</label>' +
-                              '<input type="number" min="1" max="200" class="ob-txt" value="' + _goalWiz.customDist + '" oninput="_goalWiz.customDist=this.value;_wizSyncCta()"></div>'
+                              '<input type="number" min="1" max="200" class="ob-txt" value="' + (_goalWiz.customDist ? Math.round(zKm(_goalWiz.customDist) * 10) / 10 : '') + '" oninput="_goalWiz.customDist=doKm(parseFloat(this.value.replace(\',\',\'.\')));_wizSyncCta()"></div>'
                             : '');
                     break;
                 case 'hasrace':

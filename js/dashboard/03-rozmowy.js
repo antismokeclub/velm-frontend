@@ -60,7 +60,7 @@
                 const km = Number(d.dystans_km);
                 return t(klucz)
                     .split('{kiedy}').join(kiedy)
-                    .split('{km}').join(Number.isFinite(km) && km > 0 ? km : '');
+                    .split('{km}').join(Number.isFinite(km) && km > 0 ? dyst(km) : '');
             }
             return null;
         }

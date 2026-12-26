@@ -3118,7 +3118,7 @@
         .n-lab em.uwaga { color:#8A6A1F; }
         .n-lab em.alarm { color:#A4513F; }
         .n-rzedy { margin-top:12px; }
-        .n-karta .n-rzad { width:100%; min-height:48px; border:0; border-top:1px solid #EFEBE4; background:transparent; padding:8px 0; display:grid; grid-template-columns:96px auto 1fr 10px; align-items:center; gap:10px; text-align:left; font-size:15px; color:#1A1A1A; }
+        .n-karta .n-rzad { width:100%; min-height:48px; border:0; border-top:1px solid #EFEBE4; background:transparent; padding:8px 0; display:grid; grid-template-columns:92px auto 1fr 8px; align-items:center; gap:10px; text-align:left; font-size:15px; color:#1A1A1A; }
         .n-rzad b { font-weight:700; white-space:nowrap; }
         .n-rzad i { font-style:normal; font-size:18px; color:#6B6B6B; }
         .n-slupki { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; align-items:end; margin-top:14px; }
@@ -3132,3 +3132,4 @@
         .n-kafelki small { display:block; font-size:12px; color:#6B6B6B; margin-top:2px; }
         .n-staty-glowa { padding:28px 16px 0; display:flex; flex-direction:column; gap:12px; }
         #stats-toggle-wrap button { min-height:44px; font-size:14px !important; }
+        .n-karta .n-rzad em { font-size:13px; }

@@ -320,7 +320,7 @@
                 _labFormaTile(t('cal.hr'), hasHr ? (tr.hrDelta < 0 ? '▼' : tr.hrDelta > 0 ? '▲' : '=') + ' ' + Math.abs(tr.hrDelta) : '—',
                     hasHr ? (tr.hrDelta <= 0 ? '#4A6B50' : '#A4513F') : '#C8C2B8', hasHr ? t('lab.sub.sameeffort') : t('lab.sub.nowatch')) +
                 _labFormaTile(t('lab.load.title'), d.load ? (loadStatusPl[d.load.status] || '—') : '—', d.load ? (loadCol[d.load.status] || '#6B6B6B') : '#C8C2B8', t('lab.sub.thisweek')) +
-                _labFormaTile(t('metric.sleep'), sleepT != null ? (sleepT > 0 ? '▲ +' + sleepT : sleepT < 0 ? '▼ ' + sleepT : '= 0') : '—',
+                _labFormaTile(t('metric.sleep'), sleepT != null ? (sleepT > 0 ? '▲ ' + sleepT : sleepT < 0 ? '▼ ' + Math.abs(sleepT) : '= 0') : '—',
                     sleepT != null ? (sleepT >= 0 ? '#4A6B50' : '#A4513F') : '#C8C2B8', t('lab.sub.vslastweek'));
 
             // User odrzucił pojedynczy pierścień — chce widzieć TREND w czasie ("czy

@@ -17,7 +17,7 @@
                 // sześciennym dawał na ekranie liczby typu „-1711".
                 const t = Math.max(0, Math.min((now - start) / duration, 1));
                 const v = from + (to - from) * ease(t);
-                el.textContent = (Number.isInteger(to) ? Math.round(v) : v.toFixed(1)) + suffix;
+                el.textContent = (Number.isInteger(to) ? Math.round(v) : v.toFixed(1).replace('.', _appLang === 'en' ? '.' : ',')) + suffix;
                 if (t < 1) requestAnimationFrame(tick);
             })(performance.now());
         }

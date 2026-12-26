@@ -1008,6 +1008,7 @@ async function done() {
     }
     // Waga i wzrost lecą zawsze w kg i cm: tak liczy serwer i tak pokazuje je profil.
     // Cale (69) nie mieściły się w dozwolonych 120-230 i konto z milami nie powstawało.
+    ladunek.jednostki = S.data.unit === 'mi' ? 'mi' : 'km';   // tylko do pokazywania, liczby niżej idą w km
     if (S.data.unit === 'mi') {
       if (ladunek.weight) ladunek.weight = Math.round(ladunek.weight * KG_W_LB);
       if (ladunek.height) ladunek.height = Math.round(ladunek.height * 2.54);

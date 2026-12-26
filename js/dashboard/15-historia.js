@@ -47,7 +47,7 @@
                         <div style="font-size:11px;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;">${t('hist.count')}</div>
                     </div>
                     <div style="flex:1;background:#fff;border:1.5px solid #EBEBEB;border-radius:16px;padding:16px;text-align:center;">
-                        <div style="font-size:24px;font-weight:800;color:#1A1A1A;">${Math.round(totalKm)}</div>
+                        <div style="font-size:24px;font-weight:800;color:#1A1A1A;">${Math.round(zKm(totalKm))}</div>
                         <div style="font-size:11px;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.06em;margin-top:4px;">${t('hist.km')}</div>
                     </div>
                 </div>
@@ -65,7 +65,7 @@
                 : '—';
 
             // Main stats (right column)
-            let distHtml = w.distance_km ? '<div style="font-size:15px;font-weight:800;color:#1A1A1A;">' + w.distance_km + ' km</div>' : '';
+            let distHtml = w.distance_km ? '<div style="font-size:15px;font-weight:800;color:#1A1A1A;">' + dystTxt(w.distance_km) + '</div>' : '';
             let durHtml  = w.duration_min ? '<div style="font-size:12px;color:#6B6B6B;">' + w.duration_min + ' min</div>' : '';
             let rpeHtml  = w.rpe ? '<div style="font-size:11px;color:#6B6B6B;">RPE ' + w.rpe + '/10</div>' : '';
 
@@ -76,12 +76,12 @@
                     extras.push(w.completed_repeats + '/' + w.planned_repeats + ' ' + t('hist.reps'));
                 else if (w.completed_repeats != null)
                     extras.push(w.completed_repeats + ' ' + t('hist.reps'));
-                if (w.interval_avg_pace) extras.push(w.interval_avg_pace + '/km');
+                if (w.interval_avg_pace) extras.push(tempo(w.interval_avg_pace) + '/' + jednDyst());
             } else if (type === 'tempo') {
-                if (w.working_pace) extras.push(t('hist.segment') + ': ' + w.working_pace + '/km');
-                else if (w.avg_pace) extras.push(w.avg_pace + '/km');
+                if (w.working_pace) extras.push(t('hist.segment') + ': ' + tempo(w.working_pace) + '/' + jednDyst());
+                else if (w.avg_pace) extras.push(tempo(w.avg_pace) + '/' + jednDyst());
             } else {
-                if (w.avg_pace) extras.push(w.avg_pace + '/km');
+                if (w.avg_pace) extras.push(tempo(w.avg_pace) + '/' + jednDyst());
             }
             if (w.avg_hr) extras.push(w.avg_hr + ' bpm');
             const extraHtml = extras.length

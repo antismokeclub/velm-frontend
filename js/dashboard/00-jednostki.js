@@ -24,7 +24,11 @@
             catch (e) { return String(Math.round(n * 10) / 10); }
         }
         function dyst(km, miejsc = 1) { return km == null || km === '' || isNaN(km) ? '—' : liczba(zKm(Number(km)), miejsc); }
-        function dystTxt(km, miejsc = 1) { return km == null || km === '' || isNaN(km) ? '—' : dyst(km, miejsc) + ' ' + jednDyst(); }
+        function dystTxt(km, miejsc = 1) { return km == null || km === '' || isNaN(km) ? '—' : dyst(km, miejsc) + '\u00a0' + jednDyst(); }
+        // Sekundy na kilometr → sekundy na milę. Do wykresów i średnich.
+        function zSek(sek) { return sek && wMilach() ? Math.round(sek * KM_NA_MILE) : sek; }
+        // Krok licznika: pół kilometra albo pół mili, zawsze na okrągłej wartości. Wynik w kilometrach.
+        function krokDyst(km, polowki) { return doKm(Math.max(0.5, Math.round((zKm(km) + polowki * 0.5) * 2) / 2)); }
 
         // „5:30" na kilometr → „8:51" na milę. Sekundy zaokrąglone do pełnych.
         function _tempoNaMile(mmss) {

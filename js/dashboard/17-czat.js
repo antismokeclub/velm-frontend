@@ -81,7 +81,7 @@
                 const km = Number(day.dystans_km);
                 kafelki.push({
                     etykieta: t('chat.stan.today'),
-                    wartosc: day.typ === 'rest' ? nazwa : (Number.isFinite(km) && km > 0 ? km + ' km' : nazwa),
+                    wartosc: day.typ === 'rest' ? nazwa : (Number.isFinite(km) && km > 0 ? dystTxt(km) : nazwa),
                     pod: day.typ === 'rest' ? '' : nazwa
                 });
             }
@@ -618,9 +618,9 @@
         // do innerHTML przed ucieczką znaków.
         const _WZORCE_LICZB = [
             // Tempo: 5:30 albo zakres 5:30-5:40, opcjonalnie z /km
-            /\b\d{1,2}:\d{2}(?:\s*[-–]\s*\d{1,2}:\d{2})?(?:\s*\/\s*km|\s*min\/km)?\b/g,
+            /\b\d{1,2}:\d{2}(?:\s*[-–]\s*\d{1,2}:\d{2})?(?:\s*\/\s*(?:km|mi)|\s*min\/(?:km|mi))?\b/g,
             // Dystans: 12 km, 8,5 km, 800 m
-            /\b\d+(?:[.,]\d+)?\s*(?:km|m)\b/g,
+            /\b\d+(?:[.,]\d+)?\s*(?:km|mi|m)\b/g,
             // RPE i strefy tętna
             /\bRPE\s*\d{1,2}(?:\s*\/\s*10)?\b/gi,
             /\bZ[1-5]\b/g,
