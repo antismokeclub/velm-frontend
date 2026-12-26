@@ -119,15 +119,7 @@
     <div id="app-container">
         <!-- Global App Header (Fixed) -->
         <div id="app-header">
-            <!-- Left: Greeting -->
-            <div class="header-left">
-                <div style="font-size: 11px; color: #6B6B6B; font-weight: 500;">
-                    <span id="home-greeting">Dzień dobry</span>,
-                </div>
-                <div id="home-greeting-name" style="font-size: 13px; font-weight: 700; color: var(--text-color);">
-                    Biegaczu
-                </div>
-            </div>
+            <div class="header-left" id="home-date" aria-live="off"></div>
 
             <!-- Center: Animated VELM Logo -->
             <div class="header-center">
@@ -137,14 +129,8 @@
                 </div>
             </div>
 
-            <!-- Right: Points + Profile -->
             <div class="header-right">
-                <div style="position: relative;">
-                    <div id="user-avatar-initials" style="width: 36px; height: 36px; border-radius: 50%; background: #1A1A1A; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #fff; font-family: 'Inter', sans-serif; flex-shrink: 0;">?</div>
-                    <div
-                        style="position: absolute; top: 0; right: 0; width: 8px; height: 8px; background: var(--primary-color); border: 1.5px solid var(--bg-color); border-radius: 50%;">
-                    </div>
-                </div>
+                <button id="user-avatar-initials" type="button" onclick="switchView('settings')" aria-label="Profil i ustawienia" data-i18n-aria="nav.profile">?</button>
             </div>
         </div>
 
@@ -152,178 +138,20 @@
         <div id="view-content">
 
             <!-- VIEW: HOME (Landing) -->
+            <!-- Dom ma jedno zadanie: co dziś, w jakiej jestem formie, ile brakuje do startu.
+                 Treść kart wypełnia js/dashboard/18-dzis.js. -->
             <div id="view-home" class="view active">
                 <!-- ZACZEPKA TRENERA (absencja) — pokazuje się gdy backend zgłosi outreach -->
-                <div id="coach-outreach-card" style="display:none;margin-bottom:16px;"></div>
-
-                <!-- MAIN CARD: TODAY'S WORKOUT (dynamic) -->
-                <div class="home-section-title" data-i18n="home.today">Dzisiejszy trening</div>
-                <div class="card home-anim" id="home-main-workout-card" onclick="switchView('calendar')" style="border: 1px solid rgba(235,235,235,0.6); border-radius: 20px; margin-bottom: 16px; cursor: pointer; background: #FFFFFF; box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04); animation-delay: 0.05s;">
-                    <!-- hidden for JS compat -->
-                    <div id="home-main-workout-badge" style="display:none;"></div>
-                    <!-- placeholder neutralny jezykowo: element wypelnia JS, wiec NIE moze miec
-                         data-i18n, a twardy polski napis migal kazdemu userowi do czasu renderu -->
-                    <div id="home-main-workout-name" style="font-size:24px;font-weight:800;color:#111;font-family:'Outfit',sans-serif;letter-spacing:-0.02em;margin-bottom:12px;">…</div>
-                    <div id="home-main-workout-desc" style="display:none;font-size:14px;line-height:1.55;color:#4A4A4A;margin:-4px 0 16px;"></div>
-                    <div id="home-main-tiles" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
-                        <!-- Dystans -->
-                        <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
-                            <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.dist">Dystans</div>
-                            <div id="home-tile-dist" style="font-size:26px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1;">—</div>
-                            <div style="font-size:12px;color:#6B6B6B;margin-top:2px;font-weight:600;">km</div>
-                        </div>
-                        <!-- Tempo -->
-                        <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
-                            <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.pace">Tempo</div>
-                            <div id="home-tile-pace" style="font-size:26px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1;">—</div>
-                            <div style="font-size:12px;color:#6B6B6B;margin-top:2px;font-weight:600;">min/km</div>
-                        </div>
-                        <!-- Intensywność -->
-                        <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
-                            <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.intensity">Intensywność</div>
-                            <div id="home-tile-intensity" style="font-size:18px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1;">—</div>
-                            <div id="home-tile-intensity-fill" style="display:none;"></div>
-                        </div>
-                        <!-- Strefa tętna -->
-                        <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
-                            <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.hrzone">Strefa tętna</div>
-                            <div id="home-tile-hrbpm" style="font-size:18px;font-weight:900;color:var(--accent-heart);font-family:'Outfit',sans-serif;line-height:1;">—</div>
-                            <div id="home-tile-hrzone" style="font-size:12px;color:#6B6B6B;font-weight:600;margin-top:3px;">—</div>
-                        </div>
-                    </div>
-                    <!-- hidden refs for JS compat -->
-                    <div id="home-main-duration" style="display:none;"></div>
-                    <div id="home-main-distance" style="display:none;"></div>
-                    <button onclick="event.stopPropagation();calDayClick(toDateStr(new Date()));switchView('calendar');" style="width:100%;padding:14px;background:var(--primary-color);border:none;border-radius:14px;color:white;font-weight:700;font-size:14px;font-family:'Inter',sans-serif;cursor:pointer;transition:transform 0.15s cubic-bezier(0.22,1,0.36,1),opacity 0.15s;box-shadow:0 4px 16px rgba(26,26,26,0.2);" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">
-                        <span data-i18n="home.seedetails">Zobacz szczegóły &rarr;</span>
-                    </button>
-                    <button onclick="event.stopPropagation();enterCoachWithContext({source:'home_today',date:todayStr(),trainingRef:window._todayTyp&&window._todayTyp!=='rest'?(window._todayKm||'')+'km '+window._todayTyp:null})" style="width:100%;margin-top:10px;padding:13px;background:#EFF4EF;border:1.5px solid #5F8368;border-radius:14px;color:#3E5D46;font-weight:700;font-size:14px;font-family:'Inter',sans-serif;cursor:pointer;letter-spacing:0.01em;display:flex;align-items:center;justify-content:center;gap:8px;">
-                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5F8368" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>
-                        <span data-i18n="home.askcoach">Zapytaj o trening</span>
-                    </button>
-                </div>
-
-                <!-- CHECK-IN: jeden przycisk, tylko gdy jest co uzupełnić. Zastąpił pływający
-                     „+ Check-in", który zasłaniał kafelek snu, i baner na dole o tym samym. -->
-                <div id="home-checkin" style="display:none;margin-bottom:20px;">
-                    <button onclick="openCheckinSmart()" class="home-checkin-btn">
-                        <span class="home-checkin-dot"></span><span id="home-checkin-label"></span>
-                    </button>
-                </div>
-                <!-- PLAN CHANGES -->
-                <div id="plan-changes-section" style="display:none;margin-bottom:16px;">
-                    <div style="font-size:11px;font-weight:700;color:#6B6B6B;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;" data-i18n="home.planchanges">Zmiany w planie</div>
+                <div id="coach-outreach-card" style="display:none;"></div>
+                <div id="home-week" class="n-tydzien" hidden></div>
+                <section id="home-main-workout-card" class="n-karta n-dzis" aria-live="polite"><div class="n-dzis-czeka"></div></section>
+                <section id="home-ready" class="n-karta" hidden></section>
+                <section id="home-race" class="n-karta" hidden></section>
+                <div id="plan-changes-section" style="display:none;">
+                    <div class="n-maly-tytul" data-i18n="home.planchanges">Zmiany w planie</div>
                     <div id="plan-changes-list" style="display:flex;flex-direction:column;gap:8px;"></div>
                 </div>
-
-                <!-- 2x2 METRICS GRID -->
-                <div class="home-section-title" data-i18n="home.form">Twoja forma</div>
-                <div class="home-anim" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; animation-delay: 0.12s;">
-                    <!-- 1. Readiness Battery -->
-                    <div class="card" onclick="openMetricDetails('body')"
-                        style="margin: 0; padding: 20px 16px 16px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 200px; text-align: center; cursor: pointer; transition: transform 0.22s cubic-bezier(0.22,1,0.36,1); background: var(--surface-color); border: 1px solid rgba(235,235,235,0.5); box-shadow: 0 2px 16px rgba(0,0,0,0.04);">
-                        <div style="font-size: 13px; color: #111111; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px;" data-i18n="metric.body">Body Engine</div>
-                        <div class="battery-shell" style="transform: scale(0.62); margin: -14px 0;">
-                            <div class="battery-level">
-                                <div class="liquid">
-                                    <div class="liquid-splash-container">
-                                        <div class="droplet"></div>
-                                        <div class="droplet"></div>
-                                        <div class="droplet"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="battery-cap"></div>
-                        </div>
-                        <div id="readiness-percent" style="font-size: 28px; font-weight: 900; color: #111111; display: flex; align-items: baseline; line-height: 1;">
-                            <span class="ticker" id="readiness-ticker" data-value="0">—</span><span class="rolling-unit" style="display:none;">%</span>
-                        </div>
-                        <div id="readiness-delta" style="font-size: 11px; font-weight: 700; color: #6B6B6B; letter-spacing: 0.02em;">—</div>
-                    </div>
-
-                    <div class="card" onclick="openMetricDetails('sleep')"
-                        style="margin: 0; padding: 20px 16px 16px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 200px; text-align: center; position: relative; overflow: visible; cursor: pointer; transition: transform 0.22s cubic-bezier(0.22,1,0.36,1); background: var(--surface-color); border: 1px solid rgba(235,235,235,0.5); box-shadow: 0 2px 16px rgba(0,0,0,0.04);">
-                        <!-- Label above -->
-                        <div style="font-size: 13px; color: #111111; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px;" data-i18n="metric.sleep">Sen</div>
-                        <!-- Sleep Ring -->
-                        <div style="position:relative;width:120px;height:120px;">
-                            <svg width="120" height="120" viewBox="0 0 120 120" style="overflow:visible;display:block;">
-                                <defs>
-                                    <linearGradient id="sleepGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-                                        <stop offset="0%" stop-color="#7B98B0"/>
-                                        <stop offset="100%" stop-color="#5A7A92"/>
-                                    </linearGradient>
-                                    <linearGradient id="sleepGradOver" x1="0%" y1="100%" x2="100%" y2="0%">
-                                        <stop offset="0%" stop-color="#7B98B0"/>
-                                        <stop offset="100%" stop-color="#7B98B0"/>
-                                    </linearGradient>
-                                    <filter id="sleepGlow" x="-30%" y="-30%" width="160%" height="160%">
-                                        <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="blur"/>
-                                        <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-                                    </filter>
-                                </defs>
-                                <!-- Outer decorative ring -->
-                                <circle cx="60" cy="60" r="58" fill="none" stroke="#F4F0EA" stroke-width="1"/>
-                                <!-- Tick marks 25/50/75/100% -->
-                                <circle cx="60" cy="4"  r="2.5" fill="#E2DDD5"/>
-                                <circle cx="116" cy="60" r="2"  fill="#EAE5DF"/>
-                                <circle cx="60" cy="116" r="2"  fill="#EAE5DF"/>
-                                <circle cx="4"  cy="60" r="2"   fill="#EAE5DF"/>
-                                <!-- Background track -->
-                                <circle cx="60" cy="60" r="50" fill="none" stroke="#EDE8DF" stroke-width="7" stroke-linecap="round"/>
-                                <!-- Progress arc -->
-                                <circle id="sleep-ring-arc" cx="60" cy="60" r="50"
-                                    fill="none" stroke="url(#sleepGrad)" stroke-width="7" stroke-linecap="round"
-                                    stroke-dasharray="314.16" stroke-dashoffset="314.16"
-                                    transform="rotate(-90 60 60)"
-                                    filter="url(#sleepGlow)"
-                                    style="transition:stroke-dashoffset 1.4s cubic-bezier(0.22,1,0.36,1)"/>
-                                <!-- Inner subtle ring -->
-                                <circle cx="60" cy="60" r="43" fill="none" stroke="#F0EDE8" stroke-width="0.8"/>
-                                <!-- Center: sleep time only -->
-                                <text id="sleep-ring-time" x="60" y="67" text-anchor="middle"
-                                    font-family="Outfit,sans-serif" font-weight="900" font-size="22" fill="#111111">—</text>
-                            </svg>
-                        </div>
-                        <!-- % below ring -->
-                        <div style="display:flex;align-items:baseline;gap:3px;">
-                            <span id="sleep-ring-pct" style="font-size:14px;font-weight:800;color:#111111;">—%</span>
-                            <span style="font-size:9.5px;font-weight:600;color:#B0A89E;letter-spacing:0.5px;text-transform:uppercase;" data-i18n="home.recommended">zalecanego</span>
-                        </div>
-                        <!-- Hidden for JS -->
-                        <div id="sleep-today" style="display:none;"></div>
-                    </div>
-
-                    <!-- 3. Resting HR -->
-                    <div class="card" onclick="openMetricDetails('hr')"
-                        style="margin: 0; padding: 16px 16px 14px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; height: 160px; text-align: center; cursor: pointer; transition: transform 0.22s cubic-bezier(0.22,1,0.36,1); background: var(--surface-color); border: 1px solid rgba(235,235,235,0.5); box-shadow: 0 2px 16px rgba(0,0,0,0.04);">
-                        <div style="font-size: 13px; color: #111111; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px;" data-i18n="metric.hr">Tętno Spocz.</div>
-                        <div class="heartbeat-container">
-                            <svg class="heart-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                                <path class="main-heart"
-                                    d="M50 88.9L16.7 55.6C7.2 46.1 7.2 30.9 16.7 21.4s24.7-9.5 33.3 0l0 0c8.6-9.5 23.8-9.5 33.3 0s9.5 24.7 0 34.3L50 88.9z" />
-                            </svg>
-                        </div>
-                        <div style="font-size: 28px; font-weight: 900; color: var(--accent-heart); line-height: 1; margin-bottom: 8px;"><span id="home-resting-hr-value">—</span> <span style="font-size: 12px; font-weight: 500; color: #6B6B6B;" data-i18n="home.bpm">bpm</span></div>
-                    </div>
-
-                    <!-- 4. Odliczanie do startu -->
-                    <div id="race-countdown-card"
-                        style="margin:0;padding:20px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;height:160px;text-align:center;position:relative;overflow:hidden;background:var(--surface-color);border:1px solid rgba(235,235,235,0.5);box-shadow:0 2px 16px rgba(0,0,0,0.04);">
-                        <!-- filled by updateRaceCountdown() -->
-                    </div>
-                </div>
-
-                <!-- STREAK CARD -->
-                <div id="streak-card" class="home-anim" style="display:none;background:#FBF6EC;border-radius:20px;border:1px solid #F0E6D2;box-shadow:0 2px 16px rgba(0,0,0,0.03);padding:16px 20px;margin-bottom:12px;align-items:center;justify-content:space-between;">
-                    <div>
-                        <div style="font-size:11px;font-weight:700;color:#B08A4E;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.streak">Seria check-inów</div>
-                        <div id="streak-value" style="font-size:24px;font-weight:800;font-family:'Outfit',sans-serif;color:#1A1A1A;">0 dni</div>
-                    </div>
-                    <div style="width:48px;height:48px;border-radius:14px;background:#F6EAD2;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#C9924E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0011 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 11-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 002.5 2.5z"/></svg>
-                    </div>
-                </div>
+                <div id="streak-card" class="n-seria" hidden></div>
             </div>
 
             <!-- VIEW: CALENDAR -->
@@ -990,16 +818,6 @@
                 </svg>
                 <span data-i18n="nav.charts">Laboratorium</span>
             </div>
-            <div class="nav-item" data-view="settings" onclick="switchView('settings')">
-                <svg viewBox="0 0 24 24">
-                    <g class="gear-icon">
-                        <circle class="nav-fill" cx="12" cy="12" r="4" stroke="none"/>
-                        <circle class="nav-stroke" cx="12" cy="12" r="3"/>
-                        <path class="nav-stroke" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 4.6a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 .33 1.65 1.65 0 0 0 10 1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-                    </g>
-                </svg>
-                <span data-i18n="nav.settings">Opcje</span>
-            </div>
         </nav>
     </div>
 
@@ -1009,6 +827,7 @@
          tylko to, co zdazylo sie zaladowac wyzej. Zadnego "defer" ani
          "type=module" — 75 nazw funkcji jest wolanych z inline'owych on*="",
          a defer przesunalby straznik autoryzacji z 01-core.js za render. -->
+    <script src="js/dashboard/00-jednostki.js"></script>
     <script src="js/dashboard/01-core.js"></script>
     <script src="js/dashboard/02-profil.js"></script>
     <script src="js/dashboard/03-rozmowy.js"></script>

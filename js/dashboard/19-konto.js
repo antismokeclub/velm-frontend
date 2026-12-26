@@ -19,7 +19,7 @@
 
         // Stempel buildu â€” dowĂłd na urzÄ…dzeniu, ĹĽe dziaĹ‚a Ĺ›wieĹĽy kod (trzymaÄ‡
         // w zgodzie z CACHE_VERSION w sw.js; bump przy kaĹĽdym deployu frontendu)
-        const VELM_BUILD = 'v123';
+        const VELM_BUILD = 'v124';
         console.log('velm build', VELM_BUILD, navigator.userAgent);
 
         async function hardReloadApp() {
@@ -251,18 +251,6 @@
             }
         }
 
-        // Jeden przycisk check-inu pod kartą treningu. Pokazuje to, co openCheckinSmart()
-        // naprawdę otworzy, a gdy nie ma nic do uzupełnienia, znika.
-        function updatePostCheckinBanner() {
-            const box = document.getElementById('home-checkin'), label = document.getElementById('home-checkin-label');
-            if (!box || !label) return;
-            const today = todayStr();
-            const rano = _juzRano() && localStorage.getItem('velm_checkin_morning_done') !== today;
-            const trening = window._todayTyp && window._todayTyp !== 'rest' && _juzRano()
-                && localStorage.getItem('velm_checkin_post_done') !== today;
-            box.style.display = rano || trening ? 'block' : 'none';
-            label.textContent = t(rano ? 'home.fillin.morning' : 'home.fillin');
-        }
 
         document.addEventListener('DOMContentLoaded', () => {
             // `?userId=` z adresu już nie ustawia konta: link z cudzym id psuł sesję zalogowanego.
@@ -353,7 +341,6 @@
 
             applyI18n();   // natychmiast podmieĹ„ statyczny UI (nawigacja, nagĹ‚Ăłwki) na zapamiÄ™tany jÄ™zyk
             document.documentElement.setAttribute('lang', _appLang);
-            updateGreeting();
             // NagĹ‚Ăłwek czatu i karty propozycji buduje JS (per agent), wiÄ™c nie majÄ…
             // data-i18n â€” trzeba je przerysowaÄ‡, inaczej do 1. wyboru agenta zostaje polski.
             try { _refreshCoachUi(); } catch(e) {}

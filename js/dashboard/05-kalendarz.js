@@ -493,6 +493,14 @@
             return s > 0 ? `${m}m ${s}s` : `${m} min`;
         }
 
+        // Szacowany czas całego biegu: „49 min", „1 h 32 min". Bez sekund, bo to przybliżenie.
+        function _calcMinuty(km, tempoStr) {
+            const p = String(tempoStr || '').match(/\d{1,2}:\d{2}/g);
+            if (!km || !p) return '';
+            const min = Math.round(km * p.map(x => { const [m, s] = x.split(':').map(Number); return m + s / 60; }).reduce((a, b) => a + b, 0) / p.length);
+            return min < 60 ? min + ' min' : Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
+        }
+
         function _segBlock(seg, day, delay = 0) {
             if (!seg) return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${_tile(t('home.dist'), null, delay)}${_tile(t('home.pace'), null, delay+40)}</div>`;
             const time = _calcTime(seg.dystans_km, seg.tempo);
@@ -511,18 +519,19 @@
             uznawał trening za opuszczony. */
         async function _pokazDopisz(day) {
             const el = document.getElementById('cal-dopisz');
-            if (!el || !day || !day.typ || day.typ === 'rest' || !currentUserId) return;
-            if (!(day.data < todayStr() && day.data >= toDateStr(addDays(new Date(), -7)))) return;
+            if (!el || !currentUserId) return;
+            const zPlanu = day?.typ && day.typ !== 'rest', data = calSelectedDay;
+            if (!(data <= todayStr() && data >= toDateStr(addDays(new Date(), -7))) || (zPlanu && data === todayStr())) return;
             let biegi;
             try { biegi = (await apiFetch(`/api/health/${currentUserId}?type=workouts&days=9`))?.workouts; } catch (e) { return; }
             if (!Array.isArray(biegi) || !el.isConnected) return;
-            const km = biegi.filter(w => w.date === day.data).reduce((s, w) => s + (w.distance_km || 0), 0);
-            if (biegi.some(w => w.date === day.data)) {
-                el.innerHTML = `<div style="text-align:center;font-size:14px;font-weight:600;color:#5F8368;margin-bottom:16px;">✓ ${t('cal.done')}${km ? ' · ' + (Math.round(km * 10) / 10) + ' km' : ''}</div>`;
+            const km = biegi.filter(w => w.date === data).reduce((s, w) => s + (w.distance_km || 0), 0);
+            if (biegi.some(w => w.date === data)) {
+                el.innerHTML = `<div style="text-align:center;font-size:14px;font-weight:600;color:#5F8368;margin-bottom:16px;">✓ ${t('cal.done')}${km ? ' · ' + dystTxt(km) : ''}</div>`;
                 return;
             }
-            el.innerHTML = `<button type="button" class="s-btn-secondary" style="width:100%;margin-bottom:16px;">${t('cal.dopisz')}</button>`;
-            el.firstChild.onclick = () => openCheckin('post', day.typ, day.dystans_km, day);
+            el.innerHTML = `<button type="button" class="s-btn-secondary" style="width:100%;margin-bottom:16px;">${t(zPlanu ? 'cal.dopisz' : 'home.extra')}</button>`;
+            el.firstChild.onclick = () => (zPlanu ? openCheckin('post', day.typ, day.dystans_km, day) : openCheckinSpozaPlanu(data));
         }
 
         function _askCard(day) {
@@ -709,6 +718,7 @@
                         ${buildDayHTML(day)}
                     </div>
                 </div>`;
+            if (!document.getElementById('cal-dopisz')) calContent.firstElementChild.insertAdjacentHTML('beforeend', '<div id="cal-dopisz" style="margin-top:16px;"></div>');
             _pokazDopisz(day);
         }
 

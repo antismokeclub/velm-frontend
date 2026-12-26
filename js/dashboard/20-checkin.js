@@ -621,7 +621,7 @@
             if (!res.ok) throw new Error('HTTP ' + res.status);
             // Dom pokazuje gotowość, sen i serię z bazy. Bez tego zostawały stare liczby
             // do następnego otwarcia apki.
-            loadReadinessDelta(); loadSleepFromAPI(); loadStreak();
+            loadHomeForma(true); loadStreak();
         }
 
         const _ciSekundy = () => ({ calosc: durH * 3600 + durM * 60 + durS, odcinek: workSegH * 3600 + workSegM * 60 + workSegS });
@@ -1430,3 +1430,53 @@
             slider.addEventListener('touchmove', handleTouch, { passive: false });
         }
 
+        // ── BIEG SPOZA PLANU ──────────────────────────────────────────────────
+        //
+        // Dzień wolny, stary plan albo dodatkowe kilometry. Zwykły check-in porównuje
+        // z planem, a tu nie ma z czym, więc wystarczą cztery pola.
+        function openCheckinSpozaPlanu(data) {
+            document.getElementById('spoza-planu')?.remove();
+            const dni = Array.from({ length: 8 }, (_, i) => toDateStr(addDays(new Date(), -i))), start = dni.includes(data) ? data : dni[0];
+            const tlo = document.createElement('div');
+            tlo.className = 'velm-kom'; tlo.id = 'spoza-planu'; tlo.setAttribute('role', 'dialog'); tlo.setAttribute('aria-modal', 'true'); tlo.setAttribute('aria-labelledby', 'sp-tytul');
+            tlo.innerHTML = `<form class="velm-kom-karta n-form" novalidate>
+                <h2 id="sp-tytul">${t('home.extra')}</h2>
+                <label>${t('sp.day')}<select id="sp-data">${dni.map(d => `<option value="${d}"${d === start ? ' selected' : ''}>${_capFirst(_i18nDate(dzienLokalny(d), { weekday: 'long', day: 'numeric', month: 'long' }))}</option>`).join('')}</select></label>
+                <div class="n-form-dwa">
+                    <label>${t('home.dist')}, ${jednDyst()}<input id="sp-km" inputmode="decimal" autocomplete="off" placeholder="${liczba(zKm(8), 0)}"></label>
+                    <label>${t('sp.time')}<input id="sp-min" inputmode="numeric" autocomplete="off" placeholder="45"></label>
+                </div>
+                <label>${t('sp.rpe')} <output id="sp-rpe-ile">4/10</output><input id="sp-rpe" type="range" min="1" max="10" value="4"></label>
+                <label>${t('sp.note')}<input id="sp-uwagi" maxlength="300" autocomplete="off"></label>
+                <p class="zg-blad" id="sp-blad" role="alert"></p>
+                <button type="submit" class="n-glowny">${t('home.save')}</button>
+                <button type="button" class="n-drugi" id="sp-anuluj">${t('com.cancel')}</button></form>`;
+            document.body.appendChild(tlo);
+            const g = id => tlo.querySelector('#' + id), num = id => Number(String(g(id).value).trim().replace(',', '.'));
+            g('sp-rpe').oninput = () => { g('sp-rpe-ile').textContent = g('sp-rpe').value + '/10'; };
+            g('sp-anuluj').onclick = () => tlo.remove();
+            tlo.onclick = e => { if (e.target === tlo) tlo.remove(); };
+            tlo.onkeydown = e => { if (e.key === 'Escape') tlo.remove(); };
+            tlo.querySelector('form').onsubmit = async e => {
+                e.preventDefault();
+                const km = Math.round(doKm(num('sp-km')) * 100) / 100, min = num('sp-min'), blad = g('sp-blad'), przycisk = tlo.querySelector('.n-glowny');
+                if (!(km >= 0.5 && km <= 150)) { blad.textContent = t('sp.err.km'); g('sp-km').focus(); return; }
+                // 2:30–20:00 na kilometr. Poza tym to pomyłka w polu, nie bieg.
+                if (!(min / km >= 2.5 && min / km <= 20)) { blad.textContent = t('sp.err.min'); g('sp-min').focus(); return; }
+                blad.textContent = ''; przycisk.disabled = true;
+                const uwagi = g('sp-uwagi').value.trim().replace(/"/g, "'");
+                try {
+                    const w = await apiFetch('/api/workout', { method: 'POST', body: { userId: currentUserId, workout: {
+                        date: g('sp-data').value, type: 'easy', distance_km: km, duration_min: min, rpe: Number(g('sp-rpe').value),
+                        notes: 'CHECK-IN POTRENINGOWY: bieg spoza planu, dystans=' + km + 'km, czas=' + _ciCzasTekst(min) + ', RPE=' + g('sp-rpe').value + '/10' + (uwagi ? ', uwagi="' + uwagi + '"' : '')
+                    } } });
+                    tlo.remove();
+                    showVelmToast(t('home.saved'));
+                    if (w?.komunikat) velmKomunikat(tekstJedn(w.komunikat));
+                    if (w?.planChanged) _planZmienionyWCzacie();
+                    loadHomeForma(true);
+                    if (document.getElementById('view-calendar')?.classList.contains('active')) renderCalendar();
+                } catch (err) { blad.textContent = apiErr(err?.data, 'com.error'); przycisk.disabled = false; }
+            };
+            setTimeout(() => g('sp-km').focus(), 60);
+        }

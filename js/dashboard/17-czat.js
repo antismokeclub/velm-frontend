@@ -44,7 +44,7 @@
                     const msg = document.getElementById('settings-save-msg');
                     if (msg) { msg.style.display = 'block'; setTimeout(() => msg.style.display = 'none', 4000); }
                     loadUserProfile();
-                    updateRaceCountdown();
+                    loadHomeForma(true);
                 }
             } catch(e) {
                 console.error('saveGoalSettings błąd:', e);
@@ -904,38 +904,10 @@
             }, 50);
         }
 
-        // --- UI Updates (Greeting, Date) ---
-        function updateGreeting() {
-            const hour = new Date().getHours();
-            const greetingEl = document.getElementById('home-greeting');
-            if (greetingEl) {
-                if (hour < 6) greetingEl.innerText = t('greet.night');
-                else if (hour < 12) greetingEl.innerText = t('greet.morning');
-                else if (hour < 18) greetingEl.innerText = t('greet.day');
-                else greetingEl.innerText = t('greet.evening');
-            }
-            // Imię zawodnika, a gdy go nie znamy — przetłumaczone „Biegaczu".
-            // Wcześniej w tym miejscu stał sztywny polski napis w HTML-u: nikt
-            // nie widział swojego imienia, a Niemiec czytał „Guten Morgen, Biegaczu".
-            const nameEl = document.getElementById('home-greeting-name');
-            if (nameEl) {
-                let imie = '';
-                try { imie = (localStorage.getItem('velm_user_name') || '').trim().split(/\s+/)[0] || ''; } catch (e) {}
-                nameEl.textContent = imie ? imie.slice(0, 24) : t('greet.runner');
-            }
-        }
-
+        // Data w nagłówku: „Piątek / 25 grudnia".
         function updateDate() {
-            // Target by class added in HTML
-            const dateEl = document.querySelector('#view-home .date-display');
-            if (dateEl) {
-                const now = new Date();
-                const options = { weekday: 'long', day: 'numeric', month: 'short' };
-                // Polish locale
-                let dateStr = now.toLocaleDateString(_appLang, options);
-                // Capitalize first letter
-                dateStr = dateStr.charAt(0).toUpperCase() + dateStr.slice(1);
-                dateEl.innerText = dateStr;
-            }
+            const el = document.getElementById('home-date');
+            if (!el) return;
+            const d = new Date(), dzien = _i18nDate(d, { weekday: 'long' });
+            el.innerHTML = `<span>${dzien.charAt(0).toUpperCase() + dzien.slice(1)}</span><strong>${_i18nDate(d, { day: 'numeric', month: 'long' })}</strong>`;
         }
-

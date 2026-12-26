@@ -48,7 +48,8 @@
 
                 if (viewName === 'home') {
                     loadTodayCard();
-                    updateRaceCountdown();
+                    updateDate();
+                    loadHomeForma();
                     loadPlanChanges();
                     updatePostCheckinBanner();
                     loadStreak();
@@ -66,9 +67,9 @@
 
             }
 
-            const indexMap = { 'home': 0, 'calendar': 1, 'coach': 2, 'charts': 3, 'settings': 4 };
-            const navItems = document.querySelectorAll('.nav-item');
-            const activeNav = navItems[indexMap[viewName]];
+            // Ustawienia są pod awatarem, więc w pasku nic się wtedy nie świeci.
+            document.getElementById('user-avatar-initials')?.classList.toggle('otwarte', viewName === 'settings');
+            const activeNav = document.querySelector(`.nav-item[data-view="${viewName}"]`);
             if (activeNav) {
                 activeNav.classList.add('active');
                 // Nav icon bounce

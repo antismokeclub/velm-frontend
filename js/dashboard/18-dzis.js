@@ -19,12 +19,12 @@
         applyTheme('cal');
 
         const INTENSITY_MAP = {
-            easy:     { poziom: 'niska',   pct: 22 },
-            walkrun:  { poziom: 'niska',   pct: 22 },
-            cross:    { poziom: 'srednia', pct: 50 },
-            long:     { poziom: 'srednia', pct: 55 },
-            tempo:    { poziom: 'wysoka',  pct: 78 },
-            interval: { poziom: 'maks',    pct: 100 },
+            easy:     { poziom: 'niska' },
+            walkrun:  { poziom: 'niska' },
+            cross:    { poziom: 'srednia' },
+            long:     { poziom: 'srednia' },
+            tempo:    { poziom: 'wysoka' },
+            interval: { poziom: 'maks' },
         };
         // Backend zapisuje poziom po polsku („niska"), a etykiety typów też były tu
         // wpisane po polsku, więc Anglik widział „Niska". Oba idą teraz przez t().
@@ -33,112 +33,101 @@
             return ['niska', 'srednia', 'wysoka', 'maks'].includes(p) ? t('intens.' + p) : '—';
         }
 
+        // Siedem dni planu nad kartą dnia. Stuknięcie otwiera ten dzień w kalendarzu.
+        function _pasekTygodnia(dni) {
+            const el = document.getElementById('home-week'), dzis = todayStr();
+            if (!el) return;
+            const ma = dni?.length && dni.some(d => d.data === dzis);
+            el.hidden = !ma;
+            if (!ma) { el.innerHTML = ''; return; }
+            el.innerHTML = dni.slice(0, 7).map(d => {
+                const dt = dzienLokalny(d.data), wolne = !d.typ || d.typ === 'rest', dz = d.data === dzis;
+                const opis = `${_i18nDate(dt, { weekday: 'long' })}, ${TYPE_LABEL(d.typ || 'rest')}${wolne ? '' : ' ' + dystTxt(d.dystans_km)}`;
+                return `<button type="button" class="${dz ? 'dzis' : ''}" data-d="${d.data}" aria-label="${sanitizeHTML(opis)}"${dz ? ' aria-current="date"' : ''}>
+                    <span>${_i18nDate(dt, { weekday: 'short' }).replace('.', '')}</span><b>${wolne ? '–' : dyst(d.dystans_km)}</b><i style="background:${wolne ? 'transparent' : TYPE_COLORS[d.typ] || '#6B8F71'}"></i></button>`;
+            }).join('');
+            el.querySelectorAll('button').forEach(b => { b.onclick = () => { calDayClick(b.dataset.d); switchView('calendar'); }; });
+        }
+
+        /** Rysuje kartę dnia. Wszystkie stany idą tędy, więc nic nie zostaje po poprzednim. */
+        function _kartaDnia({ tytul, obok, km, kafelki, opis, przyciski }) {
+            const el = document.getElementById('home-main-workout-card');
+            if (!el) return;
+            el.innerHTML = `
+                <div class="n-dzis-glowa"><h1>${sanitizeHTML(tytul)}</h1>${obok ? `<span>${sanitizeHTML(obok)}</span>` : ''}</div>
+                ${km ? `<div class="n-duza">${dyst(km)}<small>${jednDyst()}</small></div>` : ''}
+                ${kafelki?.length ? `<div class="n-kafelki">${kafelki.map(k => `<div><span>${sanitizeHTML(k.n)}</span><b>${sanitizeHTML(k.w)}</b></div>`).join('')}</div>` : ''}
+                ${opis ? `<p>${sanitizeHTML(tekstJedn(opis))}</p>` : ''}
+                <div class="n-przyciski"></div>`;
+            const box = el.querySelector('.n-przyciski');
+            (przyciski || []).forEach((p, i) => {
+                if (p.gotowe) { box.insertAdjacentHTML('beforeend', `<div class="n-gotowe">✓ ${t(p.gotowe)}</div>`); return; }
+                const b = document.createElement('button');
+                b.type = 'button'; b.textContent = t(p.t); b.onclick = p.f;
+                b.className = i === 0 && !p.drugi ? 'n-glowny' : 'n-drugi';
+                box.appendChild(b);
+            });
+        }
+
+        const _zapytajTrenera = day => ({ t: 'home.ask', drugi: true, f: () => enterCoachWithContext({ source: 'home_today', date: todayStr(), trainingRef: day ? (day.dystans_km || '') + 'km ' + day.typ : null }) });
+        let _dniDomu = null;
+
         function _fillTodayCard(dni) {
-            const nameEl   = document.getElementById('home-main-workout-name');
-            const badgeEl  = document.getElementById('home-main-workout-badge');
-            const descEl   = document.getElementById('home-main-workout-desc');
-            const mainCard = document.getElementById('home-main-workout-card');
-            const tileDist = document.getElementById('home-tile-dist');
-            const tilePace = document.getElementById('home-tile-pace');
-            const tileInt  = document.getElementById('home-tile-intensity');
-            const tileIntF = document.getElementById('home-tile-intensity-fill');
-            const tileZone = document.getElementById('home-tile-hrzone');
-            const tileBpm  = document.getElementById('home-tile-hrbpm');
-            // Kafelki tylko dla biegu. W dzień wolny stały tu cztery kreski, a po zmianie planu
-            // z biegu na wolne zostawały liczby starego treningu.
-            const kafelki = document.getElementById('home-main-tiles');
-            const bezBiegu = opis => {
-                if (kafelki) kafelki.style.display = 'none';
-                if (descEl) { descEl.textContent = opis || ''; descEl.style.display = opis ? '' : 'none'; }
-                [tileDist, tilePace, tileInt, tileZone, tileBpm].forEach(el => { if (el) el.textContent = '—'; });
-                window._todayPace = '';
-            };
-            if (kafelki) kafelki.style.display = 'grid';
-            if (descEl) descEl.style.display = 'none';
-            // Domyślnie kafelek prowadzi do kalendarza; stany "brak/wygasły plan" nadpiszą to niżej.
-            if (mainCard) mainCard.onclick = () => switchView('calendar');
+            _dniDomu = dni;
+            _pasekTygodnia(dni);
+            const bezBiegu = () => { window._todayTyp = 'rest'; window._todayKm = 0; window._todayStruktura = null; window._todayPace = ''; };
+            const nowyPlan = { t: 'home.newplan', f: () => generateNewPlan() };
 
             if (!dni?.length) {
-                if (nameEl) nameEl.textContent = t('today.noplan');
-                bezBiegu('');
-                if (mainCard) mainCard.onclick = (e) => { e.stopPropagation(); generateNewPlan(); };
-                return;
+                bezBiegu();
+                _kartaDnia({ tytul: t('today.noplan'), przyciski: [nowyPlan] });
+                return _odswiezForme();
             }
 
-            // NIE `const todayStr = todayStr()` — taka deklaracja tworzy LOKALNE
-            // wiązanie przesłaniające globalną funkcję todayStr() (19-konto.js),
-            // a inicjalizator woła już to lokalne, będące w martwej strefie (TDZ).
-            // Efekt: ReferenceException przy KAŻDYM wywołaniu _fillTodayCard, który
-            // wspólny catch w loadTodayCard pokazywał jako „Brak połączenia
-            // z serwerem" — mimo w pełni sprawnego serwera.
+            // NIE `const todayStr = todayStr()` — lokalne wiązanie przesłoniłoby funkcję
+            // globalną i dało ReferenceError przy każdym rysowaniu karty.
             const todayIso = todayStr();
-            let day = dni.find(d => d.data === todayIso);
+            const day = dni.find(d => d.data === todayIso);
+            // Plan się skończył albo jeszcze nie zaczął: nie zgadujemy cudzego dnia jako dzisiejszego.
             if (!day) {
-                // Plan, którego tydzień już się skończył (dziś jest PO ostatnim
-                // dniu planu) — NIE zgadujemy losowego dnia z przeszłości jako
-                // "dzisiejszego" (to właśnie pokazywało np. "10 km" sprzed
-                // tygodnia). Mówimy wprost, że czekamy na naradę.
-                const lastDay = dni[dni.length - 1]?.data;
-                if (lastDay && todayIso > lastDay) {
-                    window._todayTyp = 'rest'; window._todayKm = 0; window._todayStruktura = null;
-                    if (nameEl)  nameEl.textContent = t('today.planexpired');
-                    bezBiegu('');
-                    if (badgeEl) badgeEl.innerHTML = velmIkona('odpoczynek', 15);
-                    // Awaryjny ręczny spust narady (gdyby auto-narada nie ruszyła) — kafelek
-                    // staje się przyciskiem generującym nowy plan (niezamykalne okno narady).
-                    if (mainCard) mainCard.onclick = (e) => { e.stopPropagation(); generateNewPlan(); };
-                    updatePostCheckinBanner();
-                    return;
-                }
-                // Wciąż w obrębie tygodnia planu, ale bez dokładnego dopasowania
-                // (np. luka w danych) — fallback jak dotychczas
-                day = dni.find(d => d.typ !== 'rest') ?? dni[0];
+                bezBiegu();
+                _kartaDnia({ tytul: t('today.planexpired'), przyciski: [nowyPlan] });
+                return _odswiezForme();
             }
 
-            if (!day || day.typ === 'rest') {
-                window._todayTyp = 'rest';
-                window._todayKm  = 0;
-                window._todayStruktura = null;
-                if (nameEl)  nameEl.textContent = t('wtype.rest');
-                bezBiegu(day?.opis || t('cal.rest.a'));
-                if (badgeEl) badgeEl.innerHTML = velmIkona('odpoczynek', 15);
-                updatePostCheckinBanner();
-                return;
+            if (!day.typ || day.typ === 'rest') {
+                bezBiegu();
+                _kartaDnia({ tytul: t('wtype.rest'), opis: day.opis || t('cal.rest.a'), przyciski: [_zapytajTrenera(null), { t: 'home.extra', drugi: true, f: () => openCheckinSpozaPlanu(todayIso) }] });
+                return _odswiezForme();
             }
 
             window._todayTyp = day.typ;
             window._todayKm  = day.dystans_km || 0;
-            // Realna struktura treningu (powtórzenia/odcinek/tempo odcinka dla
-            // interval/tempo/walkrun) — ta sama, którą pokazuje widok kalendarza
-            // (buildDayHTML). Bez tego check-in pokazywał sztywne wartości domyślne
-            // (8 powtórzeń, 400m, 6km) zamiast tego, co NAPRAWDĘ jest w planie.
+            // Realna struktura treningu (powtórzenia, odcinek, tempo odcinka) — ta sama, którą
+            // pokazuje kalendarz. Bez niej check-in proponował sztywne 8 × 400 m.
             window._todayStruktura = day.struktura || null;
+            window._todayPace = day.tempo_min_km || '';
 
-            // (usunięto kolorowy lewy pasek kafelka — mylił; kafelek zostaje neutralny)
-            if (nameEl)  nameEl.textContent = TYPE_LABEL(day.typ) ?? day.typ;
-            if (badgeEl) badgeEl.innerHTML = TYPE_EMOJI[day.typ] ?? velmIkona('nieznane', 11);
-
-
-            // Dystans
-            if (tileDist) tileDist.textContent = day.dystans_km || '—';
-
-            // Tempo
-            const paceRaw = day.tempo_min_km || '';
-            window._todayPace = paceRaw;
-            if (tilePace) tilePace.textContent = paceRaw ? paceRaw.split('/')[0].split('-')[0].trim() : '—';
-
-            // Intensywność
-            const intData = INTENSITY_MAP[day.typ] || { pct: 0 };
-            if (tileInt)  tileInt.textContent = intensywnoscTxt(day);
-            if (tileIntF) setTimeout(() => tileIntF.style.width = intData.pct + '%', 80);
-
-            // Strefa tętna
-            const strefa = strefaDnia(day);
-            if (tileZone) tileZone.textContent = strefa?.nazwa || '—';
-            if (tileBpm)  tileBpm.textContent  = strefa?.bpm || '—';
-
-            updatePostCheckinBanner();
+            const strefa = strefaDnia(day), czas = _calcMinuty(day.dystans_km, day.tempo_min_km);
+            const zrobione = localStorage.getItem('velm_checkin_post_done') === todayIso;
+            _kartaDnia({
+                tytul: TYPE_LABEL(day.typ) || day.typ,
+                obok: czas ? t('home.approx').replace('{t}', czas) : '',
+                km: day.dystans_km,
+                kafelki: [
+                    day.tempo_min_km ? { n: t('home.pace') + ', ' + jednTempo(), w: tempo(day.tempo_min_km) } : null,
+                    strefa ? (strefa.bpm ? { n: t('home.hr'), w: strefa.bpm } : { n: t('home.hrzone'), w: strefa.nazwa }) : null
+                ].filter(Boolean),
+                opis: day.opis,
+                przyciski: [zrobione ? { gotowe: 'home.saved' } : { t: 'home.save', f: () => openCheckin('post', window._todayTyp, window._todayKm) }, _zapytajTrenera(day)]
+            });
+            _odswiezForme();
         }
+        // Rada przy gotowości zależy od dzisiejszego treningu, więc rysuje się po karcie dnia.
+        function _odswiezForme() { if (window._lab) _rysujForme(window._lab); }
+        // Po zapisanym check-inie przycisk „Zapisz trening" zmienia się w potwierdzenie.
+        function updatePostCheckinBanner() { if (_dniDomu) _fillTodayCard(_dniDomu); }
+
 
         async function loadTodayCard() {
             if (!currentUserId) return;
@@ -162,8 +151,7 @@
                     if (plan?.dni && !calendarPlan) calendarPlan = plan;
                 } catch (e) {
                     console.error('loadTodayCard: pobranie planu —', e?.status || '(sieć)', e?.message || e);
-                    const nameEl = document.getElementById('home-main-workout-name');
-                    if (nameEl) nameEl.textContent = e?.status ? t('err.server') : t('err.noserver');
+                    _kartaDnia({ tytul: e?.status ? t('err.server') : t('err.noserver'), przyciski: [{ t: 'com.retry', f: loadTodayCard }] });
                     return;
                 }
             }
@@ -224,96 +212,97 @@
             } catch(e) { console.error('loadPlanChanges:', e); }
         }
 
-        // --- Race Countdown ---
-        async function updateRaceCountdown() {
-            const card = document.getElementById('race-countdown-card');
-            if (!card) return;
-
-            let raceDate = null;
-
+        // ── GOTOWOŚĆ I START ──────────────────────────────────────────────────
+        //
+        // Jedno zapytanie do /api/lab zamiast czterech do /api/health: gotowość, sen, tętno
+        // i prognoza mają na Domu i w Laboratorium te same liczby, bo to te same dane.
+        let _labKiedy = 0;
+        async function loadHomeForma(odNowa) {
+            if (!currentUserId) return;
+            if (!odNowa && window._lab && Date.now() - _labKiedy < 60000) return _rysujForme(window._lab);
             try {
-                if (currentUserId) {
-                    const res  = await authFetch(`${API_BASE}/api/user/${currentUserId}`, { headers: authHeaders() });
-                    const data = await res.json();
-                    raceDate = dataStartu(data.user?.onboarding_data);
-                }
-            } catch(e) { console.error('updateRaceCountdown error:', e); }
+                const d = await apiFetch('/api/lab/' + currentUserId);
+                window._lab = d; _labKiedy = Date.now();
+                _rysujForme(d);
+            } catch (e) { console.error('loadHomeForma:', e?.message || e); }
+        }
 
-            const _fmt = d => {
-                return dzienLokalny(d).toLocaleDateString(_appLang, { day:'numeric', month:'short', year:'numeric' });
-            };
+        const KOLOR_FORMY = s => (s >= 70 ? '#4A6B50' : s >= 45 ? '#8A6A1F' : '#A4513F');
+        const senTxt = h => { const m = Math.round(Number(h) * 12) * 5; return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };   // do 5 minut, jak w check-inie
 
-            if (raceDate) {
-                const now       = new Date(); now.setHours(0,0,0,0);
-                const target    = dzienLokalny(raceDate);
-                const daysLeft  = Math.round((target - now) / (1000*60*60*24));   // round: zmiana czasu daje dobę 23 albo 25 h
-
-                // W dniu startu stało tu „Brak startu. Dodaj datę zawodów".
-                if (daysLeft === 0) {
-                    card.innerHTML = `
-                        <div style="margin-bottom:8px;color:#1A1A1A;">${velmIkona('zawody', 24)}</div>
-                        <div style="font-size:22px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;line-height:1.1;margin-bottom:6px;">${t('race.today')}</div>
-                        <div style="font-size:12px;color:#6B6B6B;line-height:1.4;">${t('race.today.sub')}</div>`;
-                    return;
-                }
-
-                if (daysLeft > 0) {
-                    // totalDays: from today (approximate — use 180d if unknown)
-                    const totalDays = Math.max(daysLeft, 1);
-                    const pct = Math.min(100, Math.max(0, Math.round((180 - daysLeft) / 180 * 100)));
-
-                    card.innerHTML = `
-                        <div style="font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#111111;margin-bottom:6px;">${t('race.title')}</div>
-                        <div id="race-days-num" style="font-size:32px;font-weight:900;color:#111111;font-family:'Outfit',sans-serif;line-height:1;">0</div>
-                        <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#6B6B6B;margin-bottom:10px;">${t('race.daysleft')}</div>
-                        <div style="width:100%;background:#EBEBEB;border-radius:2px;height:4px;margin-bottom:6px;overflow:hidden;">
-                            <div id="race-progress-bar" style="height:100%;border-radius:2px;background:var(--primary-color);width:0%;transition:width 0.8s cubic-bezier(0.4,0,0.2,1);"></div>
-                        </div>
-                        <div style="font-size:11px;color:#6B6B6B;">${_fmt(raceDate)}</div>`;
-
-                    // animate number 0 → daysLeft
-                    const numEl = document.getElementById('race-days-num');
-                    const barEl = document.getElementById('race-progress-bar');
-                    let start = null;
-                    const dur = 600;
-                    function step(ts) {
-                        if (!start) start = ts;
-                        const p = Math.min((ts - start) / dur, 1);
-                        const ease = 1 - Math.pow(1 - p, 3);
-                        if (numEl) numEl.textContent = Math.round(ease * daysLeft);
-                        if (p < 1) requestAnimationFrame(step);
-                    }
-                    requestAnimationFrame(step);
-                    setTimeout(() => { if (barEl) barEl.style.width = pct + '%'; }, 50);
-                    return;
-                }
+        /** Dlaczego gotowość jest taka: dwa, trzy krótkie zdania z prawdziwych danych. */
+        function powodyGotowosci(r) {
+            const d = r?.dane || {}, z = [];
+            if (d.sen) {
+                const roz = d.senBaza ? d.sen - d.senBaza : 0;
+                z.push(t('rd.sleep').replace('{h}', senTxt(d.sen)) + (roz <= -0.5 ? t('rd.sleep.less') : roz >= 0.5 ? t('rd.sleep.more') : '') + '.');
             }
+            const tetnoW = d.tetno && d.tetnoBaza ? Math.round(d.tetno - d.tetnoBaza) : null, hrvN = d.hrv && d.hrvBaza ? d.hrv < d.hrvBaza * 0.9 : null;
+            if (tetnoW >= 4) z.push(t('rd.hr.up').replace('{n}', tetnoW));
+            if (hrvN) z.push(t('rd.hrv.down'));
+            if (!(tetnoW >= 4) && !hrvN) { if (tetnoW != null && hrvN != null) z.push(t('rd.both.ok')); else if (tetnoW != null) z.push(t('rd.hr.ok')); }
+            if (r?.karaObciazenie >= 8) z.push(t('rd.hardyday'));
+            return z.length ? z.slice(0, 3).join(' ') : t('rd.energy');
+        }
 
-            // no date or past
-            card.innerHTML = `
-                <div style="margin-bottom:8px;color:#C4BFB4;">${velmIkona('zawody', 24)}</div>
-                <div style="font-size:14px;font-weight:700;color:#111;margin-bottom:4px;">${t('race.none')}</div>
-                <div onclick="event.stopPropagation();switchView('settings')" style="font-size:11px;color:#6B6B6B;cursor:pointer;text-decoration:underline;">${t('race.add')}</div>`;
+        function _radaDnia(score) {
+            const typ = window._todayTyp, mocny = typ === 'tempo' || typ === 'interval';
+            if (!typ || typ === 'rest') return t(score >= 45 ? 'rd.rest.hi' : 'rd.rest.lo');
+            if (score >= 70) return t(mocny ? 'rd.hard.hi' : 'rd.easy.hi');
+            if (score < 45) return t('rd.lo');
+            if (mocny) return t('rd.hard.mid');
+            const wolniej = tempo(window._todayPace).split('–').pop();
+            return /\d:\d/.test(wolniej) ? t('rd.easy.mid').replace('{p}', wolniej) : t('rd.easy.mid0');
+        }
+
+        function _rysujForme(d) {
+            const el = document.getElementById('home-ready'), r = d?.readiness;
+            if (el) {
+                const swieze = r && r.date === todayStr();
+                if (swieze) {
+                    el.innerHTML = `<button type="button" class="n-gotowosc"><span class="n-liczba" style="color:${KOLOR_FORMY(r.score)}"><b>${r.score}</b><small>${t('lab.ready.title').toLowerCase()}</small></span>
+                        <span class="n-opis"><strong>${sanitizeHTML(_radaDnia(r.score))}</strong><span>${sanitizeHTML(powodyGotowosci(r))}</span></span></button>`;
+                    el.firstChild.onclick = () => openMetricDetails('body');
+                    el.hidden = false;
+                } else if (_juzRano() && localStorage.getItem('velm_checkin_morning_done') !== todayStr()) {
+                    // Bez dzisiejszego check-inu stara liczba udawałaby dzisiejszą.
+                    el.innerHTML = `<div class="n-pytanie"><strong>${t('rd.none')}</strong><span>${t('rd.none.d')}</span><button type="button" class="n-drugi obrys">${t('home.checkin.start')}</button></div>`;
+                    el.querySelector('button').onclick = async () => { if (maZgodeZdrowie() || await poprosOZgodeZdrowie('zg.po.checkin')) openCheckin('morning'); };
+                    el.hidden = false;
+                } else { el.hidden = true; el.innerHTML = ''; }
+            }
+            _rysujStart(d?.racePrediction);
+        }
+
+        function _rysujStart(rp) {
+            const el = document.getElementById('home-race'), o = window._userOnb;
+            if (!el) return;
+            const pokaz = (html, klik) => { el.innerHTML = `<button type="button" class="n-start">${html}</button>`; el.firstChild.onclick = klik; el.hidden = false; };
+            const data = dataStartu(o), dni = data ? Math.round((dzienLokalny(data) - dzienLokalny(todayStr())) / 86400000) : null;
+            if (dni === 0) return pokaz(`<span class="n-wiersz"><strong>${t('race.today')}</strong></span><span class="n-szary">${t('race.today.sub')}</span>`, () => switchView('coach'));
+            // Cel „dla zdrowia" i powrót nie mają startu, więc o niego nie pytamy.
+            if (!['time', 'distance'].includes(o?.goalId) && !(dni > 0)) { el.hidden = true; return; }
+            if (!(dni > 0)) return pokaz(`<span class="n-wiersz"><strong>${t('rc.add')}</strong><span aria-hidden="true">→</span></span><span class="n-szary">${t('rc.add.d')}</span>`, () => { switchView('settings'); openSettingsPane('cel'); });
+
+            const nazwa = _labDystans(rp) || t('rc.race'), wielka = nazwa.charAt(0).toUpperCase() + nazwa.slice(1);
+            const tytul = dni === 1 ? t('rc.tomorrow').replace('{d}', wielka) : t('rc.in').replace('{d}', wielka).replace('{n}', dni);
+            const cel = rp?.goalTimeSec, teraz = rp?.current?.predictedSec, roz = cel && teraz ? teraz - cel : null;
+            pokaz(`<span class="n-wiersz"><strong>${tytul}</strong>${cel ? `<span class="n-szary">${t('rc.goal').replace('{t}', _labFmtRaceTime(cel))}</span>` : ''}</span>` + (teraz
+                ? `<span class="n-wiersz"><b class="n-czas">${_labFmtRaceTime(teraz)}</b>${roz == null ? `<span class="n-szary">${t('rc.now')}</span>`
+                    : `<span class="n-roznica ${roz > 0 ? 'brak' : ''}">${t(roz > 0 ? 'rc.short' : 'rc.ahead').replace('{t}', _labFmtRaceTime(Math.abs(roz)))}</span>`}</span>`
+                : `<span class="n-szary">${t('rc.nopred')}</span>`), () => switchView('charts'));
         }
 
         async function loadStreak() {
             if (!currentUserId) return;
             try {
-                const res = await authFetch(`${API_BASE}/api/streak/${currentUserId}`, { headers: authHeaders() });
-                const data = await res.json();
+                const data = await apiFetch(`/api/streak/${currentUserId}`);
                 // API oddaje obiekt { current, longest }. Czytany jak liczba dawał „[object
                 // Object] dni" i karta nigdy się nie pokazywała.
                 const streak = Number(data.streak?.current) || 0;
-                // Seria zapamiętana globalnie — ekran powitalny Trenera pokazuje
-                // ją bez własnego zapytania. Wcześniej liczba żyła tylko w tym
-                // jednym elemencie na Domu.
+                // Seria zapamiętana globalnie — ekran powitalny Trenera pokazuje ją bez własnego zapytania.
                 window.currentStreak = streak;
                 const card = document.getElementById('streak-card');
-                const val = document.getElementById('streak-value');
-                if (card && val) {
-                    val.textContent = tp('home.streak.count', streak);
-                    card.style.display = streak > 0 ? 'flex' : 'none';
-                }
+                if (card) { card.textContent = t('home.streak.row').replace('{n}', streak); card.hidden = streak < 2; }
             } catch(e) {}
         }
-

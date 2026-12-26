@@ -6,7 +6,7 @@
 // - Static assets (icons, manifest): cache-first
 // - API calls: network-first z fallback do offline page
 
-const CACHE_VERSION = 'velm-v123';
+const CACHE_VERSION = 'velm-v124';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -21,6 +21,7 @@ const STATIC_ASSETS = [
   '/dashboard.html',
   '/css/dashboard.css',
   '/js/vendor/gsap-3.12.5.min.js',
+  '/js/dashboard/00-jednostki.js',
   '/js/dashboard/01-core.js',
   '/js/dashboard/02-profil.js',
   '/js/dashboard/03-rozmowy.js',

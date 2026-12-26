@@ -1,81 +1,8 @@
         const _profileIdEl = document.getElementById('profile-user-id');
         if (_profileIdEl) _profileIdEl.textContent = currentUserId ?? '—';
 
-        // Pierścień snu — pusty, dopóki loadSleepFromAPI() nie wstawi prawdziwych godzin
-        setTimeout(updateSleepRing, 300);
 
-        // --- Inertia & Slosh Engine ---
-        function triggerSlosh(element, delta) {
-            if (!element) return;
-            const absDelta = Math.abs(delta);
-            const baseIntensity = 0.3; // Gentle constant ripple
 
-            // Peak intensity based on delta (min 0.8, max 3.5 for drama)
-            const spikeValue = absDelta > 0 ? Math.min(absDelta * 0.15 + 0.5, 3.5) : baseIntensity;
-            const duration = 1.5 + (absDelta * 0.05); // Natural settling time
-
-            // 1. Kill moving intensity tweens to layered on top
-            gsap.killTweensOf(element, "--slosh-intensity");
-
-            // 2. Animate intensity spike then damp back to base
-            gsap.fromTo(element,
-                { "--slosh-intensity": spikeValue },
-                {
-                    "--slosh-intensity": baseIntensity,
-                    duration: duration,
-                    ease: "power2.out"
-                }
-            );
-        }
-
-        // --- Readiness & Trend Logic ---
-        function updateReadiness(percent) {
-            // Ensure percent is between 0 and 100
-            percent = Math.max(0, Math.min(100, Math.round(percent)));
-
-            const ticker = document.getElementById('readiness-ticker');
-            const liquidEl = document.querySelector('.liquid');
-            const root = document.documentElement;
-
-            // Reveal the % unit once we have real data (placeholder shows "—" without %)
-            const unitEl = ticker?.parentElement?.querySelector('.rolling-unit');
-            if (unitEl) unitEl.style.display = '';
-
-            let color;
-
-            // 3-Tier matte color system
-            if (percent >= 70) color = '#6B8F71'; // szałwiowy zielony
-            else if (percent >= 40) color = '#C4A35A'; // ochra
-            else color = '#C07264'; // ceglany
-
-            if (ticker) {
-                ticker.setAttribute('data-value', percent);
-                initPremiumCounter(ticker);
-            }
-            root.style.setProperty('--liquid-color', color);
-
-            if (liquidEl) {
-                const prevHeight = parseFloat(liquidEl.style.height) || 0;
-                const delta = percent - prevHeight;
-
-                liquidEl.style.height = percent + '%';
-                liquidEl.style.background = color;
-
-                // Inject Randomized Physics if not already set (or re-randomize for dynamism)
-                const dur = (8 + Math.random() * 8).toFixed(1) + 's';
-                const durRev = (12 + Math.random() * 8).toFixed(1) + 's';
-                const delay = (Math.random() * -10).toFixed(1) + 's';
-                const delayRev = (Math.random() * -10).toFixed(1) + 's';
-
-                liquidEl.style.setProperty('--wave-dur', dur);
-                liquidEl.style.setProperty('--wave-dur-rev', durRev);
-                liquidEl.style.setProperty('--wave-delay', delay);
-                liquidEl.style.setProperty('--wave-delay-rev', delayRev);
-
-                // Trigger Perpetual Momentum Slosh
-                triggerSlosh(liquidEl, delta);
-            }
-        }
 
         // --- Liquid Wave Logic ---
         // Wave animation is now 100% CSS driven (@keyframes wave-spin).
