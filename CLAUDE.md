@@ -38,10 +38,11 @@ aspireflow/                — frontend repo (this one)
 ```
 
 ### Logo
-- One logo, never two side by side: in the full logo the mark IS the letter "v" (mark + "elm"). The letters are drawn for this mark (same cut angle), they are not a font. Do not put the mark next to a written "velm".
-- Sources: `ikony/logo.svg` (full logo) and `ikony/znak.svg` (mark alone: icons, launch screen, Coach intro, envelope seal). Always black or white, never tinted.
-- In pages: `<svg class="velm-logo"><use href="#velm-logo"/></svg>`, height = `font-size`. Symbols `velm-logo` and `velm-znak` sit at the top of `<body>` in `dashboard.html` and `index.html`.
-- Emails use `ikony/logo-mail.png`.
+- Two forms, never mixed. **Name only** ("velm" written inside the app: header, check-in footer, "velm Premium", letter): plain lowercase wordmark with an ordinary "v", `#velm-napis`. **Logo** (first contact: sign-up, login, emails): the mark stands in for the letter "v", `#velm-logo`. Never put the mark next to a written "velm".
+- Both use the letters of the app's title font (Outfit 800), converted to shapes. The mark is the same one as in the app icon.
+- Sources: `ikony/logo.svg`, `ikony/napis.svg`, `ikony/znak.svg` (mark alone: icons, launch screen, Coach intro, envelope seal). Always black or white, never tinted.
+- In pages: `<svg class="velm-logo"><use href="#velm-logo"/></svg>` or `<svg class="velm-logo napis"><use href="#velm-napis"/></svg>`, height = `font-size`. The three symbols sit at the top of `<body>` in `dashboard.html` and `index.html`.
+- Emails use `ikony/logo-mail.png` (495×165, shown at 102×34).
 - `icon-*.png` = purpose "any" (rounded). `ikony/maskable-*` = full bleed for Android. `ikony/start-*` = iPhone launch screens, one per screen size: a new iPhone size needs a new file and a `<link>` in both pages.
 - New static folder = add it to `builds` in `vercel.json` and `DIRS` in `scripts/build-dist.js`.
 
