@@ -76,11 +76,11 @@
             _dniDomu = dni;
             _pasekTygodnia(dni);
             const bezBiegu = () => { window._todayTyp = 'rest'; window._todayKm = 0; window._todayStruktura = null; window._todayPace = ''; };
-            const nowyPlan = { t: 'home.newplan', f: () => generateNewPlan() };
+            const nowyPlan = { t: 'home.newplan', f: () => generateNewPlan() }, spozaPlanu = { t: 'home.extra', drugi: true, f: () => openCheckinSpozaPlanu(todayStr()) };
 
             if (!dni?.length) {
                 bezBiegu();
-                _kartaDnia({ tytul: t('today.noplan'), przyciski: [nowyPlan] });
+                _kartaDnia({ tytul: t('today.noplan'), przyciski: [nowyPlan, spozaPlanu] });
                 return _odswiezForme();
             }
 
@@ -91,13 +91,13 @@
             // Plan się skończył albo jeszcze nie zaczął: nie zgadujemy cudzego dnia jako dzisiejszego.
             if (!day) {
                 bezBiegu();
-                _kartaDnia({ tytul: t('today.planexpired'), przyciski: [nowyPlan] });
+                _kartaDnia({ tytul: t('today.planexpired'), opis: t('today.planexpired.d'), przyciski: [nowyPlan, spozaPlanu] });
                 return _odswiezForme();
             }
 
             if (!day.typ || day.typ === 'rest') {
                 bezBiegu();
-                _kartaDnia({ tytul: t('wtype.rest'), opis: day.opis || t('cal.rest.a'), przyciski: [_zapytajTrenera(null), { t: 'home.extra', drugi: true, f: () => openCheckinSpozaPlanu(todayIso) }] });
+                _kartaDnia({ tytul: t('wtype.rest'), opis: day.opis || t('cal.rest.a'), przyciski: [_zapytajTrenera(null), spozaPlanu] });
                 return _odswiezForme();
             }
 

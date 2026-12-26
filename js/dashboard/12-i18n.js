@@ -2,6 +2,7 @@
         //    (placeholder). Faza 1: nawigacja, menu ustawień, nagłówki. Rozszerzamy stopniowo. ──
         const I18N = {
           pl: {
+            "today.planexpired.d": "Sztab ułoży nowy tydzień z Twoich ostatnich treningów. To trwa około minuty.",
             "prof.mi": "Mile",
             "prof.km": "Kilometry",
             "prof.units": "Dystans i tempo",
@@ -493,7 +494,7 @@
             "hist.newer": "Nowsze",
             "hist.older": "Starsze",
             "today.noplan": "Brak planu — dotknij, aby zwołać naradę",
-            "today.planexpired": "Plan wygasł — dotknij, aby zwołać naradę",
+            "today.planexpired": "Ten plan już się skończył",
             "today.planchange": "Zmiana planu",
             "today.skipped": "— pominięty",
             "race.title": "Do zawodów",
@@ -1003,6 +1004,7 @@
             "ci.ready.no": "Dam radę sam"
           },
           en: {
+            "today.planexpired.d": "Your team will build a new week from your recent training. It takes about a minute.",
             "prof.mi": "Miles",
             "prof.km": "Kilometres",
             "prof.units": "Distance and pace",
@@ -1494,7 +1496,7 @@
             "hist.newer": "Newer",
             "hist.older": "Older",
             "today.noplan": "No plan — tap to call the staff meeting",
-            "today.planexpired": "Plan expired — tap to call the staff meeting",
+            "today.planexpired": "This plan has ended",
             "today.planchange": "Plan change",
             "today.skipped": "— skipped",
             "race.title": "To race day",
@@ -1991,6 +1993,7 @@
             "ci.ready.no": "I'll manage on my own"
           },
           fr: {
+            "today.planexpired.d": "Ton équipe prépare une nouvelle semaine à partir de tes derniers entraînements. Ça prend environ une minute.",
             "prof.mi": "Miles",
             "prof.km": "Kilomètres",
             "prof.units": "Distance et allure",
@@ -2482,7 +2485,7 @@
             "hist.newer": "Plus récent",
             "hist.older": "Plus ancien",
             "today.noplan": "Pas de plan — touche pour convoquer le staff",
-            "today.planexpired": "Plan expiré — touche pour convoquer le staff",
+            "today.planexpired": "Ce plan est terminé",
             "today.planchange": "Changement de plan",
             "today.skipped": "— sauté",
             "race.title": "Avant la course",
@@ -2980,6 +2983,7 @@
             "ci.ready.no": "Je gère tout seul"
           },
           es: {
+            "today.planexpired.d": "Tu equipo preparará una nueva semana a partir de tus últimos entrenamientos. Tarda alrededor de un minuto.",
             "prof.mi": "Millas",
             "prof.km": "Kilómetros",
             "prof.units": "Distancia y ritmo",
@@ -3471,7 +3475,7 @@
             "hist.newer": "Más recientes",
             "hist.older": "Más antiguos",
             "today.noplan": "Sin plan: toca para convocar al equipo",
-            "today.planexpired": "Plan caducado: toca para convocar al equipo",
+            "today.planexpired": "Este plan ya ha terminado",
             "today.planchange": "Cambio de plan",
             "today.skipped": "— omitido",
             "race.title": "Para la carrera",
@@ -3968,6 +3972,7 @@
             "ci.ready.no": "Puedo yo solo"
           },
           de: {
+            "today.planexpired.d": "Dein Team baut eine neue Woche aus deinen letzten Trainings. Das dauert etwa eine Minute.",
             "prof.mi": "Meilen",
             "prof.km": "Kilometer",
             "prof.units": "Distanz und Tempo",
@@ -4459,7 +4464,7 @@
             "hist.newer": "Neuere",
             "hist.older": "Ältere",
             "today.noplan": "Kein Plan — tippe, um das Team einzuberufen",
-            "today.planexpired": "Plan abgelaufen — tippe, um das Team einzuberufen",
+            "today.planexpired": "Dieser Plan ist abgelaufen",
             "today.planchange": "Planänderung",
             "today.skipped": "— ausgelassen",
             "race.title": "Bis zum Wettkampf",

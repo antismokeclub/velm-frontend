@@ -1468,12 +1468,13 @@
                         date: g('sp-data').value, type: 'easy', distance_km: km, duration_min: min, rpe: Number(g('sp-rpe').value),
                         notes: 'CHECK-IN POTRENINGOWY: bieg spoza planu, dystans=' + km + 'km, czas=' + _ciCzasTekst(min) + ', RPE=' + g('sp-rpe').value + '/10' + (uwagi ? ', uwagi="' + uwagi + '"' : '')
                     } } });
+                    const dzien = g('sp-data').value;
                     tlo.remove();
                     showVelmToast(t('home.saved'));
                     if (w?.komunikat) velmKomunikat(tekstJedn(w.komunikat));
                     if (w?.planChanged) _planZmienionyWCzacie();
                     loadHomeForma(true);
-                    if (document.getElementById('view-calendar')?.classList.contains('active')) renderCalendar();
+                    if (document.getElementById('view-calendar')?.classList.contains('active')) { await loadCalendar(); switchCalView('day', dzien); }
                 } catch (err) { blad.textContent = apiErr(err?.data, 'com.error'); przycisk.disabled = false; }
             };
             setTimeout(() => g('sp-km').focus(), 60);
