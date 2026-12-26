@@ -17,7 +17,7 @@
             const onb = window._settingsOnb || window._userOnb || {};
             const raw = dataStartu(onb);
             if (!raw) return false;
-            return String(raw).slice(0, 10) === todayStr();
+            return String(raw).slice(0, 10) === _ciData();
         }
 
         /** "19:42" / "1:38:20" → sekundy. null gdy pusto albo bez sensu. */
@@ -47,6 +47,10 @@
                 if (inp) inp.value = '';
             }
         }
+
+        // Dzień z planu, którego dotyczy check-in otwarty z kalendarza. null = dzisiejszy trening.
+        let _ciDzien = null;
+        const _ciData = () => _ciDzien?.data || todayStr();
 
         let workoutData = { dystans_km:null, struktura:true, powtorzenia:null, serie:null, odcinek_km:null };
         let inFollowUp       = false;
@@ -114,7 +118,12 @@
             const el = document.getElementById(id);
             if (el) el.textContent = txt;
         }
-        function openCheckin(mode, typ, km) {
+        function openCheckin(mode, typ, km, dzienPlanu) {
+            _ciDzien = dzienPlanu || null;
+            // „Plan na dziś" przy wczorajszym biegu byłby nieprawdą.
+            document.querySelectorAll('#checkin-overlay .cpc-head').forEach(e => {
+                e.textContent = _ciDzien ? t('ci.planday').replace('{d}', _i18nDate(dzienLokalny(_ciDzien.data), { weekday: 'long', day: 'numeric', month: 'long' })) : t('ci.plantoday');
+            });
             // Trzy etykiety w markupie mają polskie wartości domyślne, bo ich
             // treść zależy od typu treningu — dlatego NIE mogą mieć data-i18n
             // (applyI18n nadpisałby wersję ustawioną przez _initMoreStep).
@@ -147,6 +156,7 @@
             // (np. realne 6 powtórzeń z wczorajszych interwałów) zostawałyby
             // "przyklejone" do dzisiejszego, zupełnie innego treningu.
             workoutData.powtorzenia = 8; workoutData.serie = 6;
+            workoutData.dystans_km = null; workoutData.odcinek_km = null;   // inaczej w dzień wolny zostawały km z wczoraj
             workoutData.dystans_odcinka_m = null; workoutData.tempo_odcinka = null;
             const _sleepPkEl = document.getElementById('ci-pk-sleep');
             if (_sleepPkEl) { _sleepPkEl.innerHTML = _buildCiSleepPicker(); }
@@ -178,7 +188,7 @@
             // pokazywały fikcyjne 8 powtórzeń / 400 m / 6 km niezależnie od planu.
             // "powtorzeenia" to literalna nazwa pola z backendu (headtrainer.js) —
             // czytamy oba warianty pisowni na wszelki wypadek.
-            const _struct = window._todayStruktura || null;
+            const _struct = (_ciDzien ? _ciDzien.struktura : window._todayStruktura) || null;
             if (_struct) {
                 if (workoutType === 'interval') {
                     const rep = _struct.powtorzeenia || _struct.powtorzenia;
@@ -240,6 +250,8 @@
                 // zawodny (gubiony) w przeglądarkach mobilnych — dlatego wołamy to
                 // dopiero PO ov.style.display='flex', tak jak karuzelę snu.
             }
+
+            _ciPodpowiedz = _ciSekundy();
 
             // Update workout preview card
             function TYPE_LABEL_CI(typ) { return typ ? t('wtypeci.' + typ) : ''; }
@@ -316,7 +328,9 @@
             document.getElementById('next-morning-1')?.classList.remove('visible');
             document.getElementById('next-morning-3')?.classList.remove('visible');
             document.getElementById('next-morning-4')?.classList.remove('visible');
-            document.getElementById('next-post-1')?.classList.remove('visible');
+            // Suwak stoi na 5/10, więc „Dalej" jest od razu. Kto czuł właśnie 5, nie miał jak pójść dalej,
+            // dopóki nie przesunął suwaka tam i z powrotem.
+            document.getElementById('next-post-1')?.classList.add('visible');
             document.getElementById('next-post-2')?.classList.remove('visible');
             // Reset body recovery selections
             document.querySelectorAll('#step-morning-3 .readiness-btn').forEach(b => { b.classList.remove('selected'); b.style.borderColor = ''; });
@@ -610,6 +624,56 @@
             loadReadinessDelta(); loadSleepFromAPI(); loadStreak();
         }
 
+        const _ciSekundy = () => ({ calosc: durH * 3600 + durM * 60 + durS, odcinek: workSegH * 3600 + workSegM * 60 + workSegS });
+        let _ciPodpowiedz = { calosc: 0, odcinek: 0 };
+        /** Czasy do zapisu [min]. Karuzela startuje od czasu z planu. Kto jej nie ruszył, a potem
+            zaznaczył „mniej", dostawał czas całego planu na krótszym odcinku: 4,5 km w 30:00
+            zamiast w 22:30. Nieruszona podpowiedź skaluje się razem z tym, co zrobił. */
+        function _ciCzasy(kmFaktyczne) {
+            const s = _ciSekundy(), inaczej = ['less', 'more'].includes(selectedCompletion);
+            if (inaczej && s.calosc === _ciPodpowiedz.calosc && workoutData.dystans_km && kmFaktyczne) s.calosc *= kmFaktyczne / workoutData.dystans_km;
+            if (inaczej && s.odcinek === _ciPodpowiedz.odcinek) {
+                if (workoutType === 'tempo' && workoutData.odcinek_km && segmentWorkKm) s.odcinek *= segmentWorkKm / workoutData.odcinek_km;
+                if (workoutType === 'interval' && workoutData.dystans_odcinka_m && intervalDistanceM) s.odcinek *= intervalDistanceM / workoutData.dystans_odcinka_m;
+            }
+            return { calosc: Math.round(s.calosc) / 60, odcinek: Math.round(s.odcinek) / 60 };
+        }
+        const _ciCzasTekst = min => { const s = Math.round(min * 60), g = Math.floor(s / 3600), mm = String(Math.floor(s % 3600 / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0'); return g ? `${g}:${mm}:${ss}` : `${mm}:${ss}`; };
+
+        /** Faktyczne kilometry treningu: z odpowiedzi „mniej" i „więcej" albo z planu. */
+        function _ciFaktyczneKm() {
+            const bieg = workoutType === 'easy' || workoutType === 'long';
+            if (((bieg && followUpSelections.has('krotszy_dystans')) || (workoutType === 'walkrun' && followUpSelections.has('mniej_km'))) && fuKmVal > 0) return fuKmVal;
+            const zOdcinkow = _ciKmZeStruktury();
+            if (zOdcinkow != null) return zOdcinkow;
+            if (selectedCompletion === 'more' && bieg && moreVal > 0) return moreVal;
+            return workoutData.dystans_km;
+        }
+
+        /** Kilometry treningu z odcinkami, gdy wykonanie różni się od planu.
+            „Zrobiłem 4 z 6 powtórzeń" zapisywało pełne kilometry z planu, więc tydzień i obciążenie
+            wychodziły za duże, a przy dołożonych powtórzeniach za małe. null = bez zmian. */
+        function _ciKmZeStruktury() {
+            const km = workoutData.dystans_km;
+            if (!km || !['less', 'more'].includes(selectedCompletion)) return null;
+            let roznica = 0;
+            if (workoutType === 'interval') {
+                const m = workoutData.dystans_odcinka_m, ile = workoutData.powtorzenia;
+                if (!m || !ile) return null;
+                roznica = ((segmentRepeats || ile) * (intervalDistanceM || m) - ile * m) / 1000;
+            } else if (workoutType === 'tempo') {
+                if (!workoutData.odcinek_km || !segmentWorkKm) return null;
+                roznica = segmentWorkKm - workoutData.odcinek_km;
+            } else if (workoutType === 'walkrun') {
+                // Kilometrów serii nikt nie zna, znany jest ich udział w czasie całości.
+                const s = (_ciDzien ? _ciDzien.struktura : window._todayStruktura) || {}, ile = workoutData.serie;
+                const seria = (s.bieg_min || 0) + (s.marsz_min || 0), reszta = (s.rozgrzewka_min || 0) + (s.schlodzenie_min || 0);
+                if (!seria || !ile || !segmentSeries) return null;
+                roznica = km * ((seria * segmentSeries + reszta) / (seria * ile + reszta) - 1);
+            } else return null;
+            return roznica ? Math.max(0.5, Math.round((km + roznica) * 10) / 10) : null;
+        }
+
         async function sendPostCheckinToAI() {
             const userId = localStorage.getItem('velm_user_id');
             // Wcześniej ciche `return` — flaga "check-in zrobiony" zostawała ustawiona,
@@ -618,25 +682,14 @@
             if (!userId) throw new Error(t('ci.nouser'));
             const msg = buildAiMessage();
             const completion = selectedCompletion || 'exact';
-            // Faktyczny dystans: "krótszy dystans" (easy/long) lub "mniejszy dystans
-            // całkowity" (walkrun) → licznik z kroku 2b; "więcej niż w planie" →
-            // licznik z kroku 3, ALE tylko dla easy/long, bo dla interval/tempo/
-            // walkrun moreVal niesie inną jednostkę (powtórzenia/serie/km odcinka —
-            // patrz completed_repeats/working_distance_km/completed_series niżej),
-            // nie łączny dystans. Tempo AI liczy samo z distance_km/duration_min,
-            // więc ręczne wpisywanie tempa (i tak niedostępne dla kogoś bez
-            // zegarka biegowego) jest zbędne.
-            const needsKmLess = (((workoutType === 'easy' || workoutType === 'long') && followUpSelections.has('krotszy_dystans')) ||
-                                  (workoutType === 'walkrun' && followUpSelections.has('mniej_km'))) && fuKmVal > 0;
-            const actualKm = needsKmLess
-                ? fuKmVal
-                : (selectedCompletion === 'more' && (workoutType === 'easy' || workoutType === 'long') && moreVal > 0)
-                ? moreVal
-                : workoutData.dystans_km;
+            // Tempo serwer liczy sam z dystansu i czasu, więc nie pytamy o nie osobno.
+            const actualKm = _ciFaktyczneKm(), czasy = _ciCzasy(actualKm);
             const workoutPayload = {
-                date: todayStr(),
+                date: _ciData(),
                 distance_km: actualKm,
-                duration_min: durH * 60 + durM + durS / 60, rpe: rpeVal,
+                // Przy interwałach i tempie pytamy tylko o czas odcinka. Czas całości szedł jako
+                // stałe 45 min, więc 14 km z odcinkami wyglądało na bieg po 3:12/km.
+                duration_min: (workoutType === 'interval' || workoutType === 'tempo') ? null : czasy.calosc, rpe: rpeVal,
                 type: workoutType, completion, notes: msg,
                 source: 'manual',
                 skipped_parts: skippedParts.size > 0 ? [...skippedParts] : null
@@ -653,12 +706,12 @@
             if (workoutType === 'interval') {
                 if (segmentRepeats > 0) workoutPayload.completed_repeats = segmentRepeats;
                 if (workoutData.powtorzenia) workoutPayload.planned_repeats = workoutData.powtorzenia;
-                if (workSegH + workSegM + workSegS > 0) workoutPayload.working_segment_duration_min = workSegH * 60 + workSegM + workSegS / 60;
+                if (czasy.odcinek > 0) workoutPayload.working_segment_duration_min = czasy.odcinek;
                 if (workoutData.odcinek_km > 0) workoutPayload.working_distance_km = workoutData.odcinek_km;
             }
             if (workoutType === 'tempo') {
                 if (segmentWorkKm > 0) workoutPayload.working_distance_km = segmentWorkKm;
-                if (workSegH + workSegM + workSegS > 0) workoutPayload.working_segment_duration_min = workSegH * 60 + workSegM + workSegS / 60;
+                if (czasy.odcinek > 0) workoutPayload.working_segment_duration_min = czasy.odcinek;
             }
             if (workoutType === 'walkrun') {
                 if (segmentSeries > 0) workoutPayload.completed_series = segmentSeries;
@@ -831,7 +884,7 @@
         // interwałów/tempo bywa dużo szybsze niż ogólne tempo dnia, np. 3:40 vs 5:05),
         // (2) ogólne tempo dnia z planu, (3) sensowny fallback per typ
         function _ciEstPaceMin(type) {
-            return _parsePaceMin(workoutData.tempo_odcinka) || _parsePaceMin(window._todayPace) || CI_FALLBACK_PACE[type] || 6.5;
+            return _parsePaceMin(workoutData.tempo_odcinka) || _parsePaceMin(_ciDzien ? _ciDzien.tempo_min_km : window._todayPace) || CI_FALLBACK_PACE[type] || 6.5;
         }
         // Zaokrąglone minuty total = tempo(min/km) x dystans(km); zawsze > 0 gdy km > 0
         function _ciEstTotalMin(type, km) { return Math.round(_ciEstPaceMin(type) * (km || 0)); }
@@ -1014,16 +1067,18 @@
                 // Flagę stawiamy OPTYMISTYCZNIE (żeby UI od razu zareagował), ale gdy
                 // zapis padnie — cofamy ją. Inaczej trening przepadał, a użytkownik
                 // nie mógł go powtórzyć, bo apka uważała check-in za zrobiony.
-                localStorage.setItem('velm_checkin_post_done', today);
-                Promise.resolve(sendPostCheckinToAI()).catch(err => {
-                    localStorage.removeItem('velm_checkin_post_done');
+                // Dopisany wczorajszy trening nie zamyka dzisiejszego check-inu ani nie liczy się do serii.
+                const zDzis = !_ciDzien;
+                if (zDzis) localStorage.setItem('velm_checkin_post_done', today);
+                Promise.resolve(sendPostCheckinToAI()).then(() => { if (!zDzis) { showVelmToast(t('com.saved')); renderCalendar(); } }).catch(err => {
+                    if (zDzis) localStorage.removeItem('velm_checkin_post_done');
                     _checkinSending = false;
                     console.error('checkin: zapis treningu nieudany —', err?.message || err);
                     showVelmToast(t('checkin.save.failed'), true);
                     try { updatePostCheckinBanner(); } catch (e) {}
                 });
-                if (userId) {
-                    const dur = durH * 60 + durM + durS / 60;
+                if (userId && zDzis) {
+                    const dur = (workoutType === 'interval' || workoutType === 'tempo') ? null : _ciCzasy(_ciFaktyczneKm()).calosc;
                     authFetch(`${API_BASE}/api/checkin`, {
                         method:'POST', headers: authHeaders(),
                         body: JSON.stringify({ userId, type:'post', data:{ date: today, duration:dur, rpe:rpeVal, completion:selectedCompletion }})
@@ -1078,7 +1133,7 @@
                 if (descEl) descEl.textContent = t('ci.planassumed').replace('{v}', workoutData.serie || '—');
             } else if (workoutType === 'tempo') {
                 moreVal = Math.round(((workoutData.odcinek_km || 5) + 0.5) * 2) / 2;
-                if (titleEl) titleEl.textContent = t('ci.q.tempo');
+                if (titleEl) titleEl.textContent = t('ci.q.tempo.km');
                 if (descEl) descEl.textContent = t('ci.q.tempo.desc');
             } else {
                 moreVal = Math.round(((workoutData.dystans_km || 5) + 1) * 2) / 2;
@@ -1222,6 +1277,9 @@
                     }
                 }
                 kmWrap.classList.toggle('visible', needsKm);
+                // Odznaczona odpowiedź wraca do planu. Zostawała ostatnio ustawiona, mniejsza liczba.
+                if (!needsMeters && workoutType === 'interval') intervalDistanceM = workoutData.dystans_odcinka_m || 400;
+                if (!needsKmTempo && workoutType === 'tempo') segmentWorkKm = workoutData.odcinek_km || 6;
                 if (needsKm) setTimeout(() => updateStepsHeight(), 320);
             }
             // Interval "mniej powtórzeń"/"przerwane" LUB walkrun "mniej serii"
@@ -1242,6 +1300,8 @@
                     if (needsRepeats) segmentRepeats = fuCountVal; else segmentSeries = fuCountVal;
                 } else if (!needsCount) {
                     _fuCountTarget = null;
+                    if (workoutType === 'interval') segmentRepeats = workoutData.powtorzenia || 8;
+                    if (workoutType === 'walkrun') segmentSeries = workoutData.serie || 6;
                 }
                 countWrap.classList.toggle('visible', needsCount);
                 if (needsCount) setTimeout(() => updateStepsHeight(), 320);
@@ -1299,10 +1359,8 @@
         function buildAiMessage() {
             const completionLabel = selectedCompletion === 'less' ? 'mniej_niż_plan'
                 : selectedCompletion === 'more' ? 'więcej_niż_plan' : 'zgodnie_z_planem';
-            const _durStr = durH > 0
-                ? `${durH}:${String(durM).padStart(2,'0')}:${String(durS).padStart(2,'0')}`
-                : `${String(durM).padStart(2,'0')}:${String(durS).padStart(2,'0')}`;
-            let base = `CHECK-IN POTRENINGOWY: typ=${workoutType}, plan=${workoutData.dystans_km}km, czas=${_durStr}, RPE=${rpeVal??'?'}/10, realizacja=${completionLabel}`;
+            const czasy = _ciCzasy(_ciFaktyczneKm());
+            let base = `CHECK-IN POTRENINGOWY: typ=${workoutType}, plan=${workoutData.dystans_km ?? '?'}km${['interval', 'tempo'].includes(workoutType) ? '' : `, czas=${_ciCzasTekst(czasy.calosc)}`}, RPE=${rpeVal??'?'}/10, realizacja=${completionLabel}`;
             // Per-segment data (tempo AI liczy samo z distance_km/duration_min —
             // bez ręcznego wpisywania, którego i tak nie zna user bez zegarka biegowego)
             if (workoutType === 'interval' && segmentRepeats) {
@@ -1311,11 +1369,8 @@
             if (workoutType === 'tempo' && segmentWorkKm) {
                 base += `, odcinek=${segmentWorkKm.toFixed(1)}/${workoutData.odcinek_km||'?'}km`;
             }
-            if ((workoutType === 'tempo' || workoutType === 'interval') && (workSegH + workSegM + workSegS > 0)) {
-                const _wStr = workSegH > 0
-                    ? `${workSegH}:${String(workSegM).padStart(2,'0')}:${String(workSegS).padStart(2,'0')}`
-                    : `${String(workSegM).padStart(2,'0')}:${String(workSegS).padStart(2,'0')}`;
-                base += `, czas_odcinka=${_wStr}`;
+            if ((workoutType === 'tempo' || workoutType === 'interval') && czasy.odcinek > 0) {
+                base += `, czas_odcinka=${_ciCzasTekst(czasy.odcinek)}`;
             }
             if (workoutType === 'walkrun' && segmentSeries) {
                 base += `, serie=${segmentSeries}/${workoutData.serie||'?'}`;

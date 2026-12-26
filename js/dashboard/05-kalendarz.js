@@ -87,7 +87,7 @@
                 calWeekStart = addDays(calWeekStart, -7);
                 renderWeekView('right');
             } else {
-                calSelectedDay = toDateStr(addDays(new Date(calSelectedDay), -1));
+                calSelectedDay = toDateStr(addDays(dzienLokalny(calSelectedDay), -1));
                 renderDayView();
             }
         }
@@ -99,7 +99,7 @@
                 calWeekStart = addDays(calWeekStart, 7);
                 renderWeekView('left');
             } else {
-                calSelectedDay = toDateStr(addDays(new Date(calSelectedDay), 1));
+                calSelectedDay = toDateStr(addDays(dzienLokalny(calSelectedDay), 1));
                 renderDayView();
             }
         }
@@ -156,7 +156,7 @@
 
         function parsePaceToSec(paceStr) {
             if (!paceStr) return null;
-            const part = paceStr.split('-')[0].trim().split('/')[0].trim();
+            const part = paceStr.split(/[-–—]/)[0].trim().split('/')[0].trim();
             const [m, s] = part.split(':').map(Number);
             if (isNaN(m) || isNaN(s)) return null;
             return m * 60 + s;
@@ -485,11 +485,11 @@
 
         function _calcTime(distKm, tempoStr) {
             if (!distKm || !tempoStr) return null;
-            const parts = tempoStr.replace(/\/km/g,'').split('-');
+            const parts = tempoStr.replace(/\/km/g,'').split(/[-–—]/);
             const parseM = s => { const [m,sec] = s.trim().split(':').map(Number); return (m||0) + (sec||0)/60; };
             const avgMin = parts.length === 2 ? (parseM(parts[0]) + parseM(parts[1])) / 2 : parseM(parts[0]);
             const total = parseFloat(distKm) * avgMin;
-            const m = Math.floor(total), s = Math.round((total - m) * 60);
+            const sek = Math.round(total * 60), m = Math.floor(sek / 60), s = sek % 60;   // „35m 60s" się nie zdarza
             return s > 0 ? `${m}m ${s}s` : `${m} min`;
         }
 
@@ -504,6 +504,25 @@
                 bpm ? _tile(t('cal.hr'), bpm, delay+120, 'BPM') : '',
             ].filter(Boolean);
             return `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${tiles.join('')}</div>`;
+        }
+
+        /** Trening z ostatniego tygodnia, którego nikt nie wpisał. Check-in działał tylko w dniu
+            biegu, więc kto zapomniał wieczorem, rano nie miał jak tego nadrobić, a trener
+            uznawał trening za opuszczony. */
+        async function _pokazDopisz(day) {
+            const el = document.getElementById('cal-dopisz');
+            if (!el || !day || !day.typ || day.typ === 'rest' || !currentUserId) return;
+            if (!(day.data < todayStr() && day.data >= toDateStr(addDays(new Date(), -7)))) return;
+            let biegi;
+            try { biegi = (await apiFetch(`/api/health/${currentUserId}?type=workouts&days=9`))?.workouts; } catch (e) { return; }
+            if (!Array.isArray(biegi) || !el.isConnected) return;
+            const km = biegi.filter(w => w.date === day.data).reduce((s, w) => s + (w.distance_km || 0), 0);
+            if (biegi.some(w => w.date === day.data)) {
+                el.innerHTML = `<div style="text-align:center;font-size:14px;font-weight:600;color:#5F8368;margin-bottom:16px;">✓ ${t('cal.done')}${km ? ' · ' + (Math.round(km * 10) / 10) + ' km' : ''}</div>`;
+                return;
+            }
+            el.innerHTML = `<button type="button" class="s-btn-secondary" style="width:100%;margin-bottom:16px;">${t('cal.dopisz')}</button>`;
+            el.firstChild.onclick = () => openCheckin('post', day.typ, day.dystans_km, day);
         }
 
         function _askCard(day) {
@@ -553,7 +572,7 @@
                     <div style="font-size:30px;font-weight:900;color:#111;font-family:'Outfit',sans-serif;letter-spacing:-0.02em;line-height:1.1;">${label}</div>
                     ${day.dystans_km && day.typ !== 'rest' ? `<div style="font-size:14px;color:#6B6B6B;font-weight:600;margin-top:6px;font-family:'Inter',sans-serif;">${day.dystans_km} km</div>` : ''}
                 </div>
-            </div>`;
+            </div><div id="cal-dopisz"></div>`;
 
             // REST
             if (day.typ === 'rest') {
@@ -690,6 +709,7 @@
                         ${buildDayHTML(day)}
                     </div>
                 </div>`;
+            _pokazDopisz(day);
         }
 
         // Ustawia okno widoku tygodnia na 7 dni planu — RAZ na plan.
