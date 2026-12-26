@@ -5,7 +5,7 @@
 - Backend: `/api/subscription/:userId`, `/api/subscription/checkout`, `/api/subscription/portal`
 - Backend: `/api/stripe/webhook` (raw body, przed express.json)
 - Backend: premium check w `/api/chat` dla fizjo/psycholog/analityk
-- Backend: requirePremium na `/api/import/fit` i `/api/strava/connect`
+- Backend: requirePremium na `/api/import/fit`
 - Frontend: modal paywall z planami miesięczny/roczny
 - Frontend: sekcja "Subskrypcja" w Ustawieniach
 - Frontend: obsługa `?subscription=success/cancelled` po powrocie ze Stripe

@@ -19,7 +19,7 @@
 
         // Stempel buildu â€” dowĂłd na urzÄ…dzeniu, ĹĽe dziaĹ‚a Ĺ›wieĹĽy kod (trzymaÄ‡
         // w zgodzie z CACHE_VERSION w sw.js; bump przy kaĹĽdym deployu frontendu)
-        const VELM_BUILD = 'v122';
+        const VELM_BUILD = 'v123';
         console.log('velm build', VELM_BUILD, navigator.userAgent);
 
         async function hardReloadApp() {
@@ -268,37 +268,7 @@
             // `?userId=` z adresu już nie ustawia konta: link z cudzym id psuł sesję zalogowanego.
             const urlParams = new URLSearchParams(window.location.search);
 
-            // Strava OAuth callback
-            const stravaResult = urlParams.get('strava');
-            if (stravaResult === 'connected') {
-                // User connected â€” clear skip counter and remember connected state
-                localStorage.setItem('velm_strava_connected', '1');
-                localStorage.removeItem('velm_strava_skip_count');
-                switchView('settings');
-                setTimeout(() => {
-                    const msg = document.createElement('div');
-                    msg.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#1A1A1A;color:#fff;padding:12px 24px;border-radius:14px;font-size:14px;font-weight:600;z-index:9999;font-family:Inter,sans-serif;';
-                    msg.textContent = t('acc.strava.ok');
-                    document.body.appendChild(msg);
-                    setTimeout(() => msg.remove(), 4000);
-                }, 500);
-                // Clean URL
-                history.replaceState({}, '', window.location.pathname);
-            } else if (stravaResult === 'error') {
-                const reason = urlParams.get('reason') || 'unknown';
-                switchView('settings');
-                setTimeout(() => {
-                    const msg = document.createElement('div');
-                    msg.style.cssText = 'position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#C07264;color:#fff;padding:12px 24px;border-radius:14px;font-size:14px;font-weight:600;z-index:9999;font-family:Inter,sans-serif;';
-                    msg.textContent = t('acc.strava.err') + ' (' + reason + ')';
-                    document.body.appendChild(msg);
-                    setTimeout(() => msg.remove(), 5000);
-                }, 500);
-                history.replaceState({}, '', window.location.pathname);
-            }
-
-            // Powrót z logowania do Polara. Ta sama ścieżka co Strava, ale
-            // osobny parametr — Polar to osobne połączenie i może istnieć
+            // Powrót z logowania do Polara. To osobne połączenie i może istnieć
             // niezależnie od zgody Health Connect.
             const polarResult = urlParams.get('polar');
             // Polar oddaje kod do przeglądarki, a połączenie kończy zalogowany zawodnik.

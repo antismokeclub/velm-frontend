@@ -50,7 +50,7 @@ aspireflow/                — frontend repo (this one)
 - **AI**: Anthropic Claude API (Haiku for chat/auto-analysis, Sonnet for weekly planning)
 - **Auth**: JWT access+refresh with token versioning; bcrypt passwords
 - **Payments**: Stripe (checkout/portal/webhook — code complete, needs env config)
-- **Integrations**: Strava OAuth+webhook (done), Garmin .fit import (done), Whoop (not started)
+- **Integrations**: Health Connect and Polar (done), Garmin .fit import (done). No Strava, on purpose: its API terms forbid using the data in AI models
 - **Frontend**: Vanilla HTML/CSS/JS single-file SPA, hosted on Vercel
 - **Design**: Mobile-first, premium — white cards, #1A1A1A buttons, 20px radius
 
