@@ -550,6 +550,29 @@
             updateBigBattery(todayValue, document.querySelector('.day-marker.active'));
         }
 
+        function triggerSlosh(element, delta) {
+            if (!element) return;
+            const absDelta = Math.abs(delta);
+            const baseIntensity = 0.3; // Gentle constant ripple
+
+            // Peak intensity based on delta (min 0.8, max 3.5 for drama)
+            const spikeValue = absDelta > 0 ? Math.min(absDelta * 0.15 + 0.5, 3.5) : baseIntensity;
+            const duration = 1.5 + (absDelta * 0.05); // Natural settling time
+
+            // 1. Kill moving intensity tweens to layered on top
+            gsap.killTweensOf(element, "--slosh-intensity");
+
+            // 2. Animate intensity spike then damp back to base
+            gsap.fromTo(element,
+                { "--slosh-intensity": spikeValue },
+                {
+                    "--slosh-intensity": baseIntensity,
+                    duration: duration,
+                    ease: "power2.out"
+                }
+            );
+        }
+
         function updateBigBattery(value, el) {
             // 1. Update active state
             document.querySelectorAll('.day-marker').forEach(m => m.classList.remove('active'));
