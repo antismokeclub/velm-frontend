@@ -161,11 +161,11 @@
                 <div class="card home-anim" id="home-main-workout-card" onclick="switchView('calendar')" style="border: 1px solid rgba(235,235,235,0.6); border-radius: 20px; margin-bottom: 16px; cursor: pointer; background: #FFFFFF; box-shadow: 0 4px 24px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.04); animation-delay: 0.05s;">
                     <!-- hidden for JS compat -->
                     <div id="home-main-workout-badge" style="display:none;"></div>
-                    <div id="home-main-workout-desc" style="display:none;"></div>
                     <!-- placeholder neutralny jezykowo: element wypelnia JS, wiec NIE moze miec
                          data-i18n, a twardy polski napis migal kazdemu userowi do czasu renderu -->
                     <div id="home-main-workout-name" style="font-size:24px;font-weight:800;color:#111;font-family:'Outfit',sans-serif;letter-spacing:-0.02em;margin-bottom:12px;">…</div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
+                    <div id="home-main-workout-desc" style="display:none;font-size:14px;line-height:1.55;color:#4A4A4A;margin:-4px 0 16px;"></div>
+                    <div id="home-main-tiles" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;">
                         <!-- Dystans -->
                         <div style="background:var(--bg-color);padding:12px 14px;border-radius:14px;">
                             <div style="font-size:11px;color:#6B6B6B;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:4px;" data-i18n="home.dist">Dystans</div>
@@ -628,13 +628,6 @@
                             <button class="sd-choice" data-lang-opt="de" onclick="selectSettingsLang('de')"><span>Deutsch <span style="color:#A69C8E;font-weight:600;">· DE</span></span><svg class="sd-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F8368" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
                         </div>
                     </div>
-                    <div class="home-anim sd-card" style="animation-delay:0.09s;">
-                        <div class="sd-seclabel" data-i18n="prof.units">Jednostki</div>
-                        <div style="display:flex;flex-direction:column;gap:8px;">
-                            <button class="sd-choice" data-unit-opt="km" onclick="selectSettingsUnit('km')"><span data-i18n="prof.units.km">Kilometry</span><svg class="sd-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F8368" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
-                            <button class="sd-choice" data-unit-opt="mi" onclick="selectSettingsUnit('mi')"><span data-i18n="prof.units.mi">Mile</span><svg class="sd-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5F8368" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></button>
-                        </div>
-                    </div>
                     <button onclick="saveProfileSettings()" class="s-btn-primary" style="min-height:54px;font-size:15px;" data-i18n="com.save">Zapisz zmiany</button>
                     <div class="s-msg" id="settings-profile-msg-jezyk"></div>
                     <div class="home-anim sd-card" style="animation-delay:0.13s;margin-top:16px;">
@@ -738,7 +731,7 @@
                 <div class="s-pane" id="s-pane-cel-edit" style="display:none;">
                     <div class="s-back-header">
                         <button class="s-back-btn" onclick="goalWizBack()" aria-label="Wróć" data-i18n-aria="com.back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-                        <div class="s-pane-title" id="goal-wiz-title">Zmień cel</div>
+                        <div class="s-pane-title" id="goal-wiz-title"></div>
                     </div>
                     <div id="goal-wiz"></div>
                 </div>
@@ -949,7 +942,7 @@
             <div id="view-details" class="view">
                 <div style="display: flex; align-items: center; margin-bottom: 8px; position: relative;">
                     <button onclick="switchView('home')"
-                        style="background: rgba(255,255,255,0.1); border: none; width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; cursor: pointer; position: absolute; left: 0;">
+                        aria-label="Wstecz" data-i18n-aria="com.back" style="background: #FFFFFF; border: 1px solid #EBEBEB; width: 44px; height: 44px; border-radius: 14px; display: flex; align-items: center; justify-content: center; color: #1A1A1A; cursor: pointer; position: absolute; left: 0;">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <path d="M15 18l-6-6 6-6" />

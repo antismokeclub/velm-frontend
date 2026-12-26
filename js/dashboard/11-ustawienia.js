@@ -9,11 +9,14 @@
 
         function _celDistLabel(onb) {
             const map = { '5k':'5 km', '10k':'10 km', 'half':t('dist.half'), 'marathon':t('dist.marathon'), 'ultra':t('dist.ultra.full'), 'other':t('dist.own.full') };
-            const d = onb.time_distance || onb.endurance_dist || onb.dist_goal || onb.distance || null;
-            if (d && map[d]) return map[d];
-            if (onb.time_custom_dist) return onb.time_custom_dist + ' km';
-            if (onb.customDist) return onb.customDist + ' km';
-            return t('set.plan.running');
+            // Dystans TEGO celu, który jest ustawiony. Stare pola zostają w profilu, więc po zmianie
+            // z półmaratonu na maraton stał tu dalej półmaraton, a po rejestracji na maraton „10 km".
+            const czas = onb.goalId === 'time', dystans = onb.goalId === 'distance';
+            if (!czas && !dystans) return onb.goalId ? t('gw.type.' + onb.goalId) : t('set.plan.running');
+            const d = czas ? onb.time_distance : (onb.endurance_dist || onb.distance_distance);
+            const wlasny = czas ? onb.time_custom_dist : (onb.endurance_dist ? onb.customDist ?? onb.distance_custom_dist : onb.distance_custom_dist);
+            if ((d === 'other' || d === 'other_dist') && wlasny) return wlasny + ' km';
+            return map[d] || t('set.plan.running');
         }
         // Etykieta celu dopasowana do typu: cel czasowy → "10 km · 45:00", dystansowy → sam dystans.
         function _celGoalLabel(onb) {
@@ -21,8 +24,8 @@
             const h = parseInt(onb.time_target_hours) || 0;
             const m = parseInt(onb.time_target_mins);
             const s = parseInt(onb.time_target_secs) || 0;
-            const isTimeGoal = onb.goalId === 'time' || onb.time_distance;
-            if (isTimeGoal && !isNaN(m) && (h > 0 || m > 0)) {
+            const maCzas = onb.goalId === 'time' || (onb.goalId === 'distance' && !onb.distance_time_none);
+            if (maCzas && !isNaN(m) && (h > 0 || m > 0)) {
                 const t = h > 0
                     ? h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0')
                     : m + ':' + String(s).padStart(2, '0');
@@ -31,7 +34,7 @@
             return dist;
         }
         function _fmtPlDate(d) {
-            try { return new Date(d).toLocaleDateString(_appLang, { day:'numeric', month:'long', year:'numeric' }); }
+            try { return dzienLokalny(d).toLocaleDateString(_appLang, { day:'numeric', month:'long', year:'numeric' }); }
             catch(e) { return '—'; }
         }
         function _setText(ids, txt) {
@@ -49,12 +52,13 @@
             const raceDate = dataStartu(onb);
             _setText(['cel-sum-dist','cel-d-dist'], _celGoalLabel(onb));
 
-            let dateTxt = '—', leftTxt = t('set.setracedate'), pct = null;
+            // Cel „dla zdrowia" i powrót nie mają zawodów, więc nie prosimy o ich datę.
+            let dateTxt = '—', leftTxt = ['time', 'distance'].includes(onb.goalId) ? t('set.setracedate') : '—', pct = null;
             if (raceDate) {
                 dateTxt = _fmtPlDate(raceDate);
                 const now = new Date(); now.setHours(0,0,0,0);
-                const target = new Date(raceDate); target.setHours(0,0,0,0);
-                const daysLeft = Math.ceil((target - now) / 86400000);
+                const target = dzienLokalny(raceDate);
+                const daysLeft = Math.round((target - now) / 86400000);
                 if (daysLeft > 0) {
                     const weeks = Math.round(daysLeft / 7);
                     leftTxt = weeks >= 1 ? tp('set.weeks', weeks) : tp('set.days', daysLeft);
@@ -88,13 +92,13 @@
                 const workouts = data.workouts ?? [];
                 const today = new Date(); today.setHours(0,0,0,0);
                 const dow = (today.getDay() + 6) % 7; // 0=Pn
-                const monday = new Date(today.getTime() - dow * 86400000);
-                const weekEnd = new Date(monday.getTime() + 7 * 86400000);
+                const monday = addDays(today, -dow);
+                const weekEnd = addDays(monday, 7);
                 const doneDays = new Set();
                 workouts.forEach(w => {
                     const ds = w.date || (w.logged_at ? w.logged_at.split('T')[0] : null);
                     if (!ds) return;
-                    const wd = new Date(ds); wd.setHours(0,0,0,0);
+                    const wd = dzienLokalny(ds);
                     if (wd >= monday && wd < weekEnd) doneDays.add((wd.getDay() + 6) % 7);
                 });
                 const plannedSet = new Set(_daysToIdx(onb.selectedDays));
@@ -159,15 +163,16 @@
 
                 // Nowe pola profilu
                 const editAge = document.getElementById('settings-edit-age');
-                if (editAge && onb.dob_y) editAge.value = new Date().getFullYear() - parseInt(onb.dob_y);
+                const wiek = wiekZProfilu(onb);
+                if (editAge && wiek) { editAge.value = wiek; editAge.dataset.bylo = wiek; }
                 const editSex = document.getElementById('settings-edit-sex');
-                if (editSex && onb.sex) editSex.value = onb.sex;
+                // Rejestracja zapisuje płeć jako male/female/other, ten ekran jako M/K/I.
+                if (editSex) editSex.value = onb.sex || ({ male: 'M', female: 'K', other: 'I' })[onb.gender] || '';
                 _settingsSelectedDays = _daysToIdx(onb.selectedDays);
                 document.querySelectorAll('.s-day-btn').forEach((btn, i) => {
                     btn.classList.toggle('selected', _settingsSelectedDays.includes(i));
                 });
                 selectSettingsLang(onb.language ?? 'pl');
-                selectSettingsUnit(onb.unit ?? 'km');
 
                 // Twój cel — inputs
                 const editRaceDate = document.getElementById('settings-edit-race-date');
@@ -200,13 +205,15 @@
             if (!userId) return;
             navigator.clipboard.writeText(userId).then(() => {
                 const el = document.getElementById('settings-user-id');
-                if (el) { const orig = el.textContent; el.textContent = 'Skopiowano!'; setTimeout(() => el.textContent = orig, 1500); }
+                if (el) { const orig = el.textContent; el.textContent = t('com.copied'); setTimeout(() => el.textContent = orig, 1500); }
             }).catch(() => {});
         }
 
         async function saveProfileSettings() {
             const userId = localStorage.getItem('velm_user_id');
             if (!userId) return;
+            // Bez ani jednego dnia zapis pomijał dni po cichu i mówił „Zapisano".
+            if (document.querySelector('.s-day-btn') && !_settingsSelectedDays.length) { showVelmToast(t('prof.days.min'), true); return; }
             const updates = {};
             const nameVal = document.getElementById('settings-edit-name')?.value?.trim();
             const weightVal = parseFloat(document.getElementById('settings-edit-weight')?.value);
@@ -215,12 +222,16 @@
             if (weightVal && weightVal > 0) updates.weight = weightVal;
             if (heightVal && heightVal > 0) updates.height = heightVal;
             const ageVal = parseInt(document.getElementById('settings-edit-age')?.value);
-            if (ageVal >= 10 && ageVal <= 99) updates.dob_y = new Date().getFullYear() - ageVal;
+            // Rocznik tylko po zmianie wieku, i taki, żeby wiek wyszedł dokładnie ten wpisany.
+            const wiekBylo = parseInt(document.getElementById('settings-edit-age')?.dataset.bylo);
+            if (ageVal >= 10 && ageVal <= 99 && ageVal !== wiekBylo) {
+                const rok = new Date().getFullYear() - ageVal, o = window._userOnb || window._settingsOnb || {};
+                updates.dob_y = wiekZProfilu({ ...o, dob_y: rok }) === ageVal ? rok : rok - 1;
+            }
             const sexVal = document.getElementById('settings-edit-sex')?.value;
             if (sexVal) updates.sex = sexVal;
             if (_settingsSelectedDays.length > 0) { updates.selectedDays = _idxToDays(_settingsSelectedDays); updates.daysPerWeek = _settingsSelectedDays.length; }
             if (_settingsLang) updates.language = _settingsLang;
-            if (_settingsUnit) updates.unit = _settingsUnit;
             if (Object.keys(updates).length === 0) return;
             try {
                 const res = await authFetch(`${API_BASE}/api/user/${userId}`, {
@@ -229,6 +240,9 @@
                 });
                 const data = await res.json();
                 if (!data.success) throw new Error(apiErr(data));
+                if (data.onboarding_data) window._userOnb = data.onboarding_data;
+                const poleWieku = document.getElementById('settings-edit-age');
+                if (poleWieku && ageVal) poleWieku.dataset.bylo = ageVal;
                 showVelmToast(t('com.saved'), false);   // toast — działa z każdego podekranu profilu
                 _refreshProfilRows();                // odśwież podglądy w menu profilu (bez resetu widoku)
             } catch(e) {
@@ -246,7 +260,7 @@
             const rd = document.getElementById('profil-row-dni');
             if (rd) rd.textContent = _settingsSelectedDays.length ? tp('prof.days.count', _settingsSelectedDays.length) : t('prof.days.sub');
             const rl = document.getElementById('profil-row-lang');
-            if (rl) rl.textContent = (LANG[_settingsLang] || 'Polski') + ' · ' + t(_settingsUnit === 'mi' ? 'prof.units.mi' : 'prof.units.km');
+            if (rl) rl.textContent = (LANG[_settingsLang] || 'Polski');
         }
 
         function toggleSettingsDay(btn, idx) {

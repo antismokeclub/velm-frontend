@@ -995,7 +995,7 @@ async function done() {
     // Serwer rozumiał tylko polskie i angielskie, więc po niemiecku, francusku
     // i hiszpańsku nie dało się założyć konta.
     const _mies = (Array.isArray(c('months')) ? c('months').indexOf(S.data.dob_m) : -1) + 1 || parseInt(S.data.dob_m) || null;
-    const ladunek = { ...S.data, dob_m: _mies ?? S.data.dob_m };
+    const ladunek = { ...S.data, dob_m: _mies ?? S.data.dob_m, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
 
     // Compute actual age from DOB (was hardcoded 25 in initial state)
     if (S.data.dob_y && _mies && S.data.dob_d) {
@@ -1012,6 +1012,22 @@ async function done() {
       if (ladunek.weight) ladunek.weight = Math.round(ladunek.weight * KG_W_LB);
       if (ladunek.height) ladunek.height = Math.round(ladunek.height * 2.54);
       delete ladunek.height_ft; delete ladunek.height_in;
+      // Dystanse i tempo tak samo: w apce i w planie są tylko kilometry, więc konto zapisuje
+      // się w kilometrach. `unit: 'mi'` w profilu kazałoby serwerowi mnożyć je drugi raz.
+      const wKm=(v,dz)=>Math.round(v*KM_W_MILI*dz)/dz;
+      for(const p of ['health_weekly_km','time_weekly_km','distance_weekly_km','dist_longest_run'])
+        if(ladunek[p]) ladunek[p]=wKm(ladunek[p],1);
+      for(const p of ['easy_session_distance','time_custom_dist','distance_custom_dist','customDist'])
+        if(ladunek[p]) ladunek[p]=wKm(ladunek[p],10);
+      if(ladunek.distance_pb_km){
+        const m=Math.round(ladunek.distance_pb_km*KM_W_MILI*10)*100;
+        ladunek.distance_pb_km=Math.floor(m/1000); ladunek.distance_pb_m=m%1000;
+      }
+      for(const p of ['health','time','distance']) if(ladunek[p+'_easy_pace_min']){
+        const s=Math.round((ladunek[p+'_easy_pace_min']*60+(ladunek[p+'_easy_pace_sec']||0))/KM_W_MILI);
+        ladunek[p+'_easy_pace_min']=Math.floor(s/60); ladunek[p+'_easy_pace_sec']=s%60;
+      }
+      ladunek.unit='km';
     }
 
     // Finał: koperta + narada grają RÓWNOLEGLE z prawdziwym generowaniem

@@ -47,7 +47,7 @@
                     container.innerHTML =
                         '<div class="sd-hero">' +
                             '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px;">' +
-                                '<div class="velm-plan" style="font-size:24px;"><svg class="velm-logo" role="img" aria-label="velm"><use href="#velm-logo"/></svg><span>Pro</span></div>' +
+                                '<div class="velm-plan" style="font-size:24px;"><svg class="velm-logo" role="img" aria-label="velm"><use href="#velm-logo"/></svg><span>Premium</span></div>' +
                                 '<span style="background:' + (pillOk ? '#2E4636' : '#4A2E2A') + ';color:' + (pillOk ? '#9FC7A9' : '#D9A79F') + ';font-size:12px;font-weight:700;padding:5px 12px;border-radius:20px;white-space:nowrap;">' + statusPill + '</span>' +
                             '</div>' +
                             (expiry ? '<div style="font-size:12px;color:#9A948C;">' + t('sub.nextpay') + ' ' + expiry + '</div>' : '') +
