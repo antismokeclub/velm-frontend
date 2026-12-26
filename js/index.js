@@ -1305,7 +1305,7 @@ const AGENTS = {
   analyst:     { key:'analyst',     ico:'gt',   nameEN:'Analyst',      namePL:'Analityk',    nameFR:'Analyste',    nameES:'Analista',    nameDE:'Analyst',       tagEN:'Data',         tagPL:'Dane',         tagFR:'Données',     tagES:'Datos',       tagDE:'Daten',       color:'#E8EDF7', accent:'#2A4A8A' },
   coach:       { key:'coach',       ico:'lbeg', nameEN:'Coach',        namePL:'Trener',      nameFR:'Coach',       nameES:'Entrenador',  nameDE:'Trainer',       tagEN:'Training',     tagPL:'Trening',      tagFR:'Entraîn.',    tagES:'Entreno',     tagDE:'Training',    color:'#F0F7EE', accent:'#3B6D11' },
   physio:      { key:'physio',      ico:'wy',   nameEN:'Physio',       namePL:'Fizjoterapeuta', nameFR:'Kiné',     nameES:'Fisio',       nameDE:'Physio',        tagEN:'Recovery',     tagPL:'Regeneracja',  tagFR:'Récup.',      tagES:'Recuper.',    tagDE:'Erholung',    color:'#FFF0EE', accent:'#993C1D' },
-  headtrainer: { key:'headtrainer', ico:'flag', nameEN:'Head Trainer', namePL:'Szef Sztabu', nameFR:'Chef Coach',  nameES:'Jefe Técnico',nameDE:'Cheftrainer',   tagEN:'Strategy',     tagPL:'Strategia',    tagFR:'Stratégie',   tagES:'Estrategia',  tagDE:'Strategie',   color:'#EDE8DC', accent:'#5C6B85' },
+  headtrainer: { key:'headtrainer', ico:'flag', nameEN:'Head Trainer', namePL:'Szef Sztabu', nameFR:'Chef Coach',  nameES:'Jefe Técnico',nameDE:'Cheftrainer',   tagEN:'Strategy',     tagPL:'Strategia',    tagFR:'Stratégie',   tagES:'Estrategia',  tagDE:'Strategie',   color:'#EDE8DC', accent:'#6B6B6B' },
   psychologist:{ key:'psychologist',ico:'gh',   nameEN:'Psychologist', namePL:'Psycholog',   nameFR:'Psychologue', nameES:'Psicólogo',   nameDE:'Psychologe',    tagEN:'Mindset',      tagPL:'Nastawienie',  tagFR:'Mental',      tagES:'Mentalidad',  tagDE:'Mentalität',  color:'#F5F0FF', accent:'#6D28D9' },
 };
 
@@ -1795,7 +1795,7 @@ function bMixedWeek(planKey, isComeback=false){
     return`<div onclick="cyclePlanDayDom('${planKey}','${d}',this.querySelector('.day-btn'))">
       <div style="font-size:12px;font-weight:700;text-align:center;text-transform:uppercase;letter-spacing:.06em;color:#3A4A5A;margin-bottom:4px">${sh[i]||d.slice(0,2)}</div>
       <div class="day-btn ${isSel?'':'sel-empty'}" style="${style}">
-        <span style="font-size:11px;font-weight:700;color:${bg||'#8A97AD'}">${lbl||'+'}</span>
+        <span style="font-size:11px;font-weight:700;color:${bg||'#6B6B6B'}">${lbl||'+'}</span>
       </div></div>`;
   }
   
@@ -1867,7 +1867,7 @@ function cyclePlanDayDom(planKey,d,btnEl){
   if(btnEl){
     btnEl.style.borderColor=isSel?bg:'';btnEl.style.background=isSel?bg+'18':'';
     btnEl.className='day-btn '+(isSel?'':'sel-empty');
-    btnEl.innerHTML=`<span style="font-size:11px;font-weight:700;color:${bg||'#8A97AD'}">${lbl||'+'}</span>`;
+    btnEl.innerHTML=`<span style="font-size:11px;font-weight:700;color:${bg||'#6B6B6B'}">${lbl||'+'}</span>`;
   }
   updateMixedWeekStatus(planKey);
 }
@@ -2224,7 +2224,7 @@ function bTimePb(){
   const h={en:`What is your best time for ${dStr}?`,pl:`Ile wynosi Twój rekord na dystansie ${dStr} (PB)?`,fr:`Quel est ton meilleur temps sur ${dStr} ?`,es:`¿Cuál es tu mejor tiempo en ${dStr}?`,de:`Was ist deine Bestzeit über ${dStr}?`}[lang]||'Your best time';
   const noLbl = ({pl:'Nie mam rekordu / Pierwszy start',en:'I do not have a record yet',fr:"Je n'ai pas encore de record",es:'Todavía no tengo marca',de:'Ich habe noch keine Bestzeit'})[lang]||'I do not have a record yet';
   const noBtnHtml = `<div style="margin-top:24px; text-align:center;">
-    <button class="cta-btn" style="background:#f3f6fa;color:#8A97AD;border:1px solid #d4deea;width:100%;font-size:18px;font-weight:700;" onclick="noTimePb()">${e(noLbl)}</button>
+    <button class="cta-btn" style="background:#f3f6fa;color:#6B6B6B;border:1px solid #d4deea;width:100%;font-size:18px;font-weight:700;" onclick="noTimePb()">${e(noLbl)}</button>
   </div>`;
   return renderTimeAdjUI('pb', h) + noBtnHtml;
 }
@@ -2464,7 +2464,7 @@ function bDistanceTime(){
   }[lang]||'I do not know yet';
   const subHtml = sub ? `<p class="sub" style="text-align:center;margin-top:-6px;">${e(sub)}</p>` : '';
   const noBtnHtml = `<div style="margin-top:24px; text-align:center;">
-    <button class="cta-btn" style="background:#f3f6fa;color:#8A97AD;border:1px solid #d4deea;width:100%;font-size:18px;font-weight:700;" onclick="noDistanceTime()">${e(noLbl)}</button>
+    <button class="cta-btn" style="background:#f3f6fa;color:#6B6B6B;border:1px solid #d4deea;width:100%;font-size:18px;font-weight:700;" onclick="noDistanceTime()">${e(noLbl)}</button>
   </div>`;
   return renderTimeAdjUI('target', h) + subHtml + noBtnHtml;
 }
@@ -2484,7 +2484,7 @@ function bDistancePb(){
   const h={en:`What is your longest run so far?`,pl:`Jaki jest Twój najdłuższy dotychczasowy bieg?`,fr:`Quelle est ta plus longue course à ce jour ?`,es:`¿Cuál es tu carrera más larga hasta ahora?`,de:`Was ist dein bisher längster Lauf?`}[lang]||'Your longest run';
   const noLbl = ({pl:'Jeszcze nie biegałem',en:'I have not run yet',fr:"Je n'ai pas encore couru",es:'Todavía no he corrido',de:'Ich bin noch nicht gelaufen'})[lang]||'I have not run yet';
   const noBtnHtml = `<div style="margin-top:24px; text-align:center;">
-    <button class="cta-btn" style="background:#f3f6fa;color:#8A97AD;border:1px solid #d4deea;width:100%;font-size:18px;font-weight:700;" onclick="noDistPb()">${e(noLbl)}</button>
+    <button class="cta-btn" style="background:#f3f6fa;color:#6B6B6B;border:1px solid #d4deea;width:100%;font-size:18px;font-weight:700;" onclick="noDistPb()">${e(noLbl)}</button>
   </div>`;
   return renderDistanceAdjUI('pb', h) + noBtnHtml;
 }
@@ -2843,61 +2843,61 @@ function showAuthScreen() {
 
 // Multi-language auth strings — keyed off S.data.language (set by language picker)
 const AUTH_T = {
-  pl: { tag:'Twój AI sztab treningowy', title:'Zacznij trenować', subtitle:'Utwórz konto lub zaloguj się do istniejącego.', create:'Utwórz konto', haveAccount:'Mam już konto',
-        regTitle:'Utwórz konto', regSubtitle:'Podaj email i hasło — użyjesz ich do logowania.',
-        namePh:'Imię i nazwisko', errName:'Wpisz swoje imię', emailPh:'Twój email', pwdPh:'Hasło (min. 8 znaków)', pwd2Ph:'Powtórz hasło', next:'Dalej →',
-        loginTitle:'Zaloguj się', loginSubtitle:'Wpisz dane konta, którym się rejestrowałeś', loginPwdPh:'Hasło', loginBtn:'Zaloguj', back:'← Wróć',
-        forgot:'Zapomniałeś hasła?', resetTitle:'Reset hasła', resetSubtitle:'Wyślemy link do resetu na podany adres email.', resetBtn:'Wyślij link', resetSent:'Jeśli konto istnieje, wysłaliśmy instrukcje na podany adres email.',
+  pl: { hide:"Ukryj", show:"Pokaż", pwdHint:"Minimum 8 znaków", lPwd:"Hasło", lEmail:"E-mail", lName:"Imię", tag:'Twój AI sztab treningowy', title:"Zacznij trenować", subtitle:"Plan, który zmienia się razem z Tobą.", create:"Załóż konto", haveAccount:'Mam już konto',
+        regTitle:"Zakładasz konto", regSubtitle:"Potem kilka pytań i dostajesz pierwszy tydzień planu.",
+        namePh:'Imię i nazwisko', errName:'Wpisz swoje imię', emailPh:'Twój email', pwdPh:'Hasło (min. 8 znaków)', pwd2Ph:'Powtórz hasło', next:"Dalej",
+        loginTitle:"Zaloguj się", loginSubtitle:"Twój plan i rozmowy czekają.", loginPwdPh:'Hasło', loginBtn:'Zaloguj', back:"Wróć",
+        forgot:"Nie pamiętasz hasła?", resetTitle:'Reset hasła', resetSubtitle:'Wyślemy link do resetu na podany adres email.', resetBtn:'Wyślij link', resetSent:'Jeśli konto istnieje, wysłaliśmy instrukcje na podany adres email.',
         errEmail:'Wpisz prawidłowy adres email', errPwd:'Hasło musi mieć min. 8 znaków', errMatch:'Hasła nie są zgodne',
         errPwdEmpty:'Wpisz hasło', loginLoading:'Logowanie…', errBadCreds:'Nieprawidłowy email lub hasło',
         errNoServer:'Serwer nie odpowiada — sprawdź połączenie', errConn:'Błąd połączenia: ', errServer:'Błąd serwera', errConnServer:'Błąd połączenia z serwerem',
         pmTitle:'Utwórz hasło', pmSub:'Będziesz go używać przy następnym logowaniu', pmBtn:'Utwórz konto i wygeneruj plan', pmLoading:'Generuję plan…',
         errDup:'Konto z tym emailem już istnieje. Zaloguj się, by kontynuować.', errTimeout:'Połączenie trwało zbyt długo. Sprawdź internet i spróbuj ponownie.',
-        errOffline:'Brak połączenia z serwerem ({err}). Sprawdź internet i spróbuj ponownie.', errUnknown:'nieznany błąd', errDob:"Podaj pełną datę urodzenia", errMlody:"velm jest dla osób od 16 lat", errWiele:"Za dużo prób. Odczekaj chwilę i spróbuj ponownie.", zgReg:"Akceptuję {r} i {p}.", zgRegL:"regulamin", zgPolL:"politykę prywatności", zgZdr:"Zgadzam się, żeby velm przetwarzał moje dane o zdrowiu (sen, samopoczucie, tętno, ból, kontuzje) do układania treningów, także przez dostawcę AI, firmę Anthropic w USA.", zgZdrH:"Dobrowolne, możesz to cofnąć w Opcjach. Bez tej zgody plan i Trener działają, ale nie ma porannego check-inu, Fizjo ani danych z zegarka.", errZgoda:"Zaznacz akceptację regulaminu, żeby założyć konto", zgInjT:"Zapisać kontuzję?", zgInjS:"Kontuzja to dane o zdrowiu. Żeby Fizjo i Trener brali ją pod uwagę, potrzebna jest Twoja zgoda. Możesz ją cofnąć w Opcjach.", zgInjY:"Zgadzam się", zgInjYs:"Opiszesz kontuzję w następnym kroku", zgInjN:"Nie zapisuj", zgInjNs:"Plan ułożymy jak po zwykłej przerwie", errServerCode:'Błąd serwera ({code})' },
-  en: { tag:'Your AI coaching staff', title:'Start training', subtitle:'Create an account or sign in to an existing one.', create:'Create account', haveAccount:'I have an account',
-        regTitle:'Create account', regSubtitle:'Enter email and password — you\'ll use them to sign in.',
-        namePh:'Full name', errName:'Enter your name', emailPh:'Your email', pwdPh:'Password (min. 8 chars)', pwd2Ph:'Repeat password', next:'Next →',
-        loginTitle:'Sign in', loginSubtitle:'Enter the account details you registered with', loginPwdPh:'Password', loginBtn:'Sign in', back:'← Back',
-        forgot:'Forgot password?', resetTitle:'Reset password', resetSubtitle:'We\'ll send a reset link to your email.', resetBtn:'Send link', resetSent:'If an account exists, we\'ve sent reset instructions to your email.',
+        errOffline:'Brak połączenia z serwerem ({err}). Sprawdź internet i spróbuj ponownie.', errUnknown:'nieznany błąd', errDob:"Podaj pełną datę urodzenia", errMlody:"velm jest dla osób od 16 lat", errWiele:"Za dużo prób. Odczekaj chwilę i spróbuj ponownie.", zgReg:"Akceptuję {r} i {p}.", zgRegL:"regulamin", zgPolL:"politykę prywatności", zgZdr:"Zgadzam się, żeby velm przetwarzał moje dane o zdrowiu (sen, samopoczucie, tętno, ból, kontuzje) do układania treningów, także przez dostawcę AI, firmę Anthropic w USA.", zgZdrH:"Dobrowolne, możesz to cofnąć w Ustawieniach. Bez tej zgody plan i Trener działają, ale nie ma porannego check-inu, Fizjo ani danych z zegarka.", errZgoda:"Zaznacz akceptację regulaminu, żeby założyć konto", zgInjT:"Zapisać kontuzję?", zgInjS:"Kontuzja to dane o zdrowiu. Żeby Fizjo i Trener brali ją pod uwagę, potrzebna jest Twoja zgoda. Możesz ją cofnąć w Ustawieniach.", zgInjY:"Zgadzam się", zgInjYs:"Opiszesz kontuzję w następnym kroku", zgInjN:"Nie zapisuj", zgInjNs:"Plan ułożymy jak po zwykłej przerwie", errServerCode:'Błąd serwera ({code})' },
+  en: { hide:"Hide", show:"Show", pwdHint:"At least 8 characters", lPwd:"Password", lEmail:"Email", lName:"First name", tag:'Your AI coaching staff', title:"Start training", subtitle:"A plan that changes with you.", create:"Create account", haveAccount:'I have an account',
+        regTitle:"Create your account", regSubtitle:"A few questions next, then your first week of training.",
+        namePh:'Full name', errName:'Enter your name', emailPh:'Your email', pwdPh:'Password (min. 8 chars)', pwd2Ph:'Repeat password', next:"Next",
+        loginTitle:"Sign in", loginSubtitle:"Your plan and chats are waiting.", loginPwdPh:'Password', loginBtn:'Sign in', back:"Back",
+        forgot:"Forgot your password?", resetTitle:'Reset password', resetSubtitle:'We\'ll send a reset link to your email.', resetBtn:'Send link', resetSent:'If an account exists, we\'ve sent reset instructions to your email.',
         errEmail:'Enter a valid email address', errPwd:'Password must be at least 8 characters', errMatch:'Passwords don\'t match',
         errPwdEmpty:'Enter your password', loginLoading:'Signing in…', errBadCreds:'Incorrect email or password',
         errNoServer:'The server is not responding — check your connection', errConn:'Connection error: ', errServer:'Server error', errConnServer:'Could not reach the server',
         pmTitle:'Create a password', pmSub:'You\'ll use it the next time you sign in', pmBtn:'Create account and build my plan', pmLoading:'Building your plan…',
         errDup:'An account with this email already exists. Sign in to continue.', errTimeout:'The connection took too long. Check your internet and try again.',
         errOffline:'Could not reach the server ({err}). Check your internet and try again.', errUnknown:'unknown error', errDob:"Enter your full date of birth", errMlody:"velm is for people aged 16 and over", errWiele:"Too many attempts. Wait a while and try again.", zgReg:"I accept the {r} and the {p}.", zgRegL:"Terms of Service", zgPolL:"Privacy Policy", zgZdr:"I agree that velm may process my health data (sleep, how I feel, heart rate, pain, injuries) to build my training, including through its AI provider, Anthropic, in the USA.", zgZdrH:"Optional, and you can withdraw it in Settings. Without it your plan and Coach still work, but there is no morning check-in, no Physio and no watch data.", errZgoda:"Accept the Terms of Service to create an account", zgInjT:"Save the injury?", zgInjS:"An injury is health data. The Physio and the Coach can only take it into account with your consent. You can withdraw it in Settings.", zgInjY:"I agree", zgInjYs:"You will describe the injury in the next step", zgInjN:"Don't save it", zgInjNs:"We'll build the plan as after an ordinary break", errServerCode:'Server error ({code})' },
-  fr: { tag:'Ton staff de coachs IA', title:'Commencer à courir', subtitle:'Crée un compte ou connecte-toi à un compte existant.', create:'Créer un compte', haveAccount:'J\'ai déjà un compte',
-        regTitle:'Créer un compte', regSubtitle:'Saisis ton email et ton mot de passe — tu les utiliseras pour te connecter.',
-        namePh:'Nom et prénom', errName:'Saisis ton nom', emailPh:'Ton email', pwdPh:'Mot de passe (min. 8 car.)', pwd2Ph:'Répéter le mot de passe', next:'Suivant →',
-        loginTitle:'Se connecter', loginSubtitle:'Saisis les identifiants de ton compte', loginPwdPh:'Mot de passe', loginBtn:'Se connecter', back:'← Retour',
-        forgot:'Mot de passe oublié ?', resetTitle:'Réinitialiser le mot de passe', resetSubtitle:'On envoie un lien de réinitialisation à ton adresse email.', resetBtn:'Envoyer le lien', resetSent:'Si un compte existe, on a envoyé les instructions à cette adresse email.',
+  fr: { hide:"Masquer", show:"Afficher", pwdHint:"8 caractères minimum", lPwd:"Mot de passe", lEmail:"E-mail", lName:"Prénom", tag:'Ton staff de coachs IA', title:"Commence à t'entraîner", subtitle:"Un plan qui change avec toi.", create:"Créer un compte", haveAccount:'J\'ai déjà un compte',
+        regTitle:"Crée ton compte", regSubtitle:"Ensuite quelques questions, puis ta première semaine d'entraînement.",
+        namePh:'Nom et prénom', errName:'Saisis ton nom', emailPh:'Ton email', pwdPh:'Mot de passe (min. 8 car.)', pwd2Ph:'Répéter le mot de passe', next:"Suivant",
+        loginTitle:"Se connecter", loginSubtitle:"Ton plan et tes discussions t'attendent.", loginPwdPh:'Mot de passe', loginBtn:'Se connecter', back:"Retour",
+        forgot:"Mot de passe oublié ?", resetTitle:'Réinitialiser le mot de passe', resetSubtitle:'On envoie un lien de réinitialisation à ton adresse email.', resetBtn:'Envoyer le lien', resetSent:'Si un compte existe, on a envoyé les instructions à cette adresse email.',
         errEmail:'Saisis une adresse email valide', errPwd:'Le mot de passe doit comporter au moins 8 caractères', errMatch:'Les mots de passe ne correspondent pas',
         errPwdEmpty:'Saisis ton mot de passe', loginLoading:'Connexion…', errBadCreds:'Email ou mot de passe incorrect',
         errNoServer:'Le serveur ne répond pas — vérifie ta connexion', errConn:'Erreur de connexion : ', errServer:'Erreur du serveur', errConnServer:'Impossible de joindre le serveur',
         pmTitle:'Crée un mot de passe', pmSub:'Tu l\'utiliseras lors de ta prochaine connexion', pmBtn:'Créer le compte et générer mon plan', pmLoading:'Génération du plan…',
         errDup:'Un compte avec cet email existe déjà. Connecte-toi pour continuer.', errTimeout:'La connexion a pris trop de temps. Vérifie ton internet et réessaie.',
-        errOffline:'Impossible de joindre le serveur ({err}). Vérifie ton internet et réessaie.', errUnknown:'erreur inconnue', errDob:"Indique ta date de naissance complète", errMlody:"velm est réservé aux personnes de 16 ans et plus", errWiele:"Trop de tentatives. Attends un peu et réessaie.", zgReg:"J'accepte les {r} et la {p}.", zgRegL:"conditions d'utilisation", zgPolL:"politique de confidentialité", zgZdr:"J'accepte que velm traite mes données de santé (sommeil, forme du moment, fréquence cardiaque, douleurs, blessures) pour construire mes entraînements, y compris via son fournisseur d'IA, Anthropic, aux États-Unis.", zgZdrH:"Facultatif, tu peux retirer cet accord dans Options. Sans lui, le plan et le Coach fonctionnent, mais sans bilan du matin, sans Kiné et sans données de montre.", errZgoda:"Accepte les conditions d'utilisation pour créer un compte", zgInjT:"Enregistrer la blessure ?", zgInjS:"Une blessure est une donnée de santé. Le Kiné et le Coach ne peuvent en tenir compte qu'avec ton accord. Tu peux le retirer dans Options.", zgInjY:"J'accepte", zgInjYs:"Tu décriras la blessure à l'étape suivante", zgInjN:"Ne pas l'enregistrer", zgInjNs:"Le plan sera construit comme après une simple pause", errServerCode:'Erreur du serveur ({code})' },
-  es: { tag:'Tu equipo de entrenadores IA', title:'Empieza a entrenar', subtitle:'Crea una cuenta o inicia sesión en una existente.', create:'Crear cuenta', haveAccount:'Ya tengo cuenta',
-        regTitle:'Crear cuenta', regSubtitle:'Introduce email y contraseña — los usarás para iniciar sesión.',
-        namePh:'Nombre y apellido', errName:'Introduce tu nombre', emailPh:'Tu email', pwdPh:'Contraseña (mín. 8 caracteres)', pwd2Ph:'Repite la contraseña', next:'Siguiente →',
-        loginTitle:'Iniciar sesión', loginSubtitle:'Introduce los datos con los que te registraste', loginPwdPh:'Contraseña', loginBtn:'Iniciar sesión', back:'← Atrás',
-        forgot:'¿Olvidaste tu contraseña?', resetTitle:'Restablecer contraseña', resetSubtitle:'Te enviaremos un enlace de restablecimiento a tu email.', resetBtn:'Enviar enlace', resetSent:'Si la cuenta existe, hemos enviado las instrucciones a ese email.',
+        errOffline:'Impossible de joindre le serveur ({err}). Vérifie ton internet et réessaie.', errUnknown:'erreur inconnue', errDob:"Indique ta date de naissance complète", errMlody:"velm est réservé aux personnes de 16 ans et plus", errWiele:"Trop de tentatives. Attends un peu et réessaie.", zgReg:"J'accepte les {r} et la {p}.", zgRegL:"conditions d'utilisation", zgPolL:"politique de confidentialité", zgZdr:"J'accepte que velm traite mes données de santé (sommeil, forme du moment, fréquence cardiaque, douleurs, blessures) pour construire mes entraînements, y compris via son fournisseur d'IA, Anthropic, aux États-Unis.", zgZdrH:"Facultatif, tu peux retirer cet accord dans les Réglages. Sans lui, le plan et le Coach fonctionnent, mais sans bilan du matin, sans Kiné et sans données de montre.", errZgoda:"Accepte les conditions d'utilisation pour créer un compte", zgInjT:"Enregistrer la blessure ?", zgInjS:"Une blessure est une donnée de santé. Le Kiné et le Coach ne peuvent en tenir compte qu'avec ton accord. Tu peux le retirer dans les Réglages.", zgInjY:"J'accepte", zgInjYs:"Tu décriras la blessure à l'étape suivante", zgInjN:"Ne pas l'enregistrer", zgInjNs:"Le plan sera construit comme après une simple pause", errServerCode:'Erreur du serveur ({code})' },
+  es: { hide:"Ocultar", show:"Mostrar", pwdHint:"Mínimo 8 caracteres", lPwd:"Contraseña", lEmail:"Correo", lName:"Nombre", tag:'Tu equipo de entrenadores IA', title:"Empieza a entrenar", subtitle:"Un plan que cambia contigo.", create:"Crear cuenta", haveAccount:'Ya tengo cuenta',
+        regTitle:"Crea tu cuenta", regSubtitle:"Después unas preguntas y recibes tu primera semana de plan.",
+        namePh:'Nombre y apellido', errName:'Introduce tu nombre', emailPh:'Tu email', pwdPh:'Contraseña (mín. 8 caracteres)', pwd2Ph:'Repite la contraseña', next:"Siguiente",
+        loginTitle:"Iniciar sesión", loginSubtitle:"Tu plan y tus chats te esperan.", loginPwdPh:'Contraseña', loginBtn:'Iniciar sesión', back:"Volver",
+        forgot:"¿Olvidaste tu contraseña?", resetTitle:'Restablecer contraseña', resetSubtitle:'Te enviaremos un enlace de restablecimiento a tu email.', resetBtn:'Enviar enlace', resetSent:'Si la cuenta existe, hemos enviado las instrucciones a ese email.',
         errEmail:'Introduce un email válido', errPwd:'La contraseña debe tener al menos 8 caracteres', errMatch:'Las contraseñas no coinciden',
         errPwdEmpty:'Introduce tu contraseña', loginLoading:'Iniciando sesión…', errBadCreds:'Email o contraseña incorrectos',
         errNoServer:'El servidor no responde — comprueba tu conexión', errConn:'Error de conexión: ', errServer:'Error del servidor', errConnServer:'No se pudo conectar con el servidor',
         pmTitle:'Crea una contraseña', pmSub:'La usarás la próxima vez que inicies sesión', pmBtn:'Crear cuenta y generar mi plan', pmLoading:'Generando tu plan…',
         errDup:'Ya existe una cuenta con este email. Inicia sesión para continuar.', errTimeout:'La conexión tardó demasiado. Comprueba tu internet e inténtalo de nuevo.',
-        errOffline:'No se pudo conectar con el servidor ({err}). Comprueba tu internet e inténtalo de nuevo.', errUnknown:'error desconocido', errDob:"Indica tu fecha de nacimiento completa", errMlody:"velm es para mayores de 16 años", errWiele:"Demasiados intentos. Espera un poco y vuelve a intentarlo.", zgReg:"Acepto los {r} y la {p}.", zgRegL:"términos del servicio", zgPolL:"política de privacidad", zgZdr:"Acepto que velm trate mis datos de salud (sueño, cómo me siento, frecuencia cardíaca, dolor, lesiones) para preparar mis entrenamientos, también a través de su proveedor de IA, Anthropic, en EE. UU.", zgZdrH:"Opcional, puedes retirarlo en Opciones. Sin este permiso el plan y el Coach funcionan, pero sin check-in matinal, sin Fisio y sin datos del reloj.", errZgoda:"Acepta los términos del servicio para crear la cuenta", zgInjT:"¿Guardar la lesión?", zgInjS:"Una lesión es un dato de salud. El Fisio y el Coach solo pueden tenerla en cuenta con tu consentimiento. Puedes retirarlo en Opciones.", zgInjY:"Acepto", zgInjYs:"Describirás la lesión en el siguiente paso", zgInjN:"No guardarla", zgInjNs:"Prepararemos el plan como tras una pausa normal", errServerCode:'Error del servidor ({code})' },
-  de: { tag:'Dein KI-Trainerteam', title:'Mit dem Training beginnen', subtitle:'Erstelle ein Konto oder melde dich bei einem bestehenden an.', create:'Konto erstellen', haveAccount:'Ich habe bereits ein Konto',
-        regTitle:'Konto erstellen', regSubtitle:'Gib E-Mail und Passwort ein — damit meldest du dich an.',
-        namePh:'Vor- und Nachname', errName:'Gib deinen Namen ein', emailPh:'Deine E-Mail', pwdPh:'Passwort (mind. 8 Zeichen)', pwd2Ph:'Passwort wiederholen', next:'Weiter →',
-        loginTitle:'Anmelden', loginSubtitle:'Gib deine Anmeldedaten ein', loginPwdPh:'Passwort', loginBtn:'Anmelden', back:'← Zurück',
-        forgot:'Passwort vergessen?', resetTitle:'Passwort zurücksetzen', resetSubtitle:'Wir senden dir einen Link zum Zurücksetzen an deine E-Mail.', resetBtn:'Link senden', resetSent:'Falls ein Konto existiert, haben wir die Anleitung an diese E-Mail geschickt.',
+        errOffline:'No se pudo conectar con el servidor ({err}). Comprueba tu internet e inténtalo de nuevo.', errUnknown:'error desconocido', errDob:"Indica tu fecha de nacimiento completa", errMlody:"velm es para mayores de 16 años", errWiele:"Demasiados intentos. Espera un poco y vuelve a intentarlo.", zgReg:"Acepto los {r} y la {p}.", zgRegL:"términos del servicio", zgPolL:"política de privacidad", zgZdr:"Acepto que velm trate mis datos de salud (sueño, cómo me siento, frecuencia cardíaca, dolor, lesiones) para preparar mis entrenamientos, también a través de su proveedor de IA, Anthropic, en EE. UU.", zgZdrH:"Opcional, puedes retirarlo en Ajustes. Sin este permiso el plan y el Coach funcionan, pero sin check-in matinal, sin Fisio y sin datos del reloj.", errZgoda:"Acepta los términos del servicio para crear la cuenta", zgInjT:"¿Guardar la lesión?", zgInjS:"Una lesión es un dato de salud. El Fisio y el Coach solo pueden tenerla en cuenta con tu consentimiento. Puedes retirarlo en Ajustes.", zgInjY:"Acepto", zgInjYs:"Describirás la lesión en el siguiente paso", zgInjN:"No guardarla", zgInjNs:"Prepararemos el plan como tras una pausa normal", errServerCode:'Error del servidor ({code})' },
+  de: { hide:"Verbergen", show:"Zeigen", pwdHint:"Mindestens 8 Zeichen", lPwd:"Passwort", lEmail:"E-Mail", lName:"Vorname", tag:'Dein KI-Trainerteam', title:"Fang an zu trainieren", subtitle:"Ein Plan, der sich mit dir verändert.", create:"Konto erstellen", haveAccount:'Ich habe bereits ein Konto',
+        regTitle:"Erstelle dein Konto", regSubtitle:"Danach ein paar Fragen, dann bekommst du deine erste Planwoche.",
+        namePh:'Vor- und Nachname', errName:'Gib deinen Namen ein', emailPh:'Deine E-Mail', pwdPh:'Passwort (mind. 8 Zeichen)', pwd2Ph:'Passwort wiederholen', next:"Weiter",
+        loginTitle:"Anmelden", loginSubtitle:"Dein Plan und deine Chats warten.", loginPwdPh:'Passwort', loginBtn:'Anmelden', back:"Zurück",
+        forgot:"Passwort vergessen?", resetTitle:'Passwort zurücksetzen', resetSubtitle:'Wir senden dir einen Link zum Zurücksetzen an deine E-Mail.', resetBtn:'Link senden', resetSent:'Falls ein Konto existiert, haben wir die Anleitung an diese E-Mail geschickt.',
         errEmail:'Gib eine gültige E-Mail-Adresse ein', errPwd:'Das Passwort muss mindestens 8 Zeichen lang sein', errMatch:'Passwörter stimmen nicht überein',
         errPwdEmpty:'Gib dein Passwort ein', loginLoading:'Anmeldung…', errBadCreds:'E-Mail oder Passwort ist falsch',
         errNoServer:'Der Server antwortet nicht — prüfe deine Verbindung', errConn:'Verbindungsfehler: ', errServer:'Serverfehler', errConnServer:'Server nicht erreichbar',
         pmTitle:'Erstelle ein Passwort', pmSub:'Damit meldest du dich beim nächsten Mal an', pmBtn:'Konto erstellen und Plan generieren', pmLoading:'Dein Plan wird erstellt…',
         errDup:'Ein Konto mit dieser E-Mail existiert bereits. Melde dich an, um fortzufahren.', errTimeout:'Die Verbindung hat zu lange gedauert. Prüfe dein Internet und versuche es erneut.',
-        errOffline:'Server nicht erreichbar ({err}). Prüfe dein Internet und versuche es erneut.', errUnknown:'unbekannter Fehler', errDob:"Gib dein vollständiges Geburtsdatum an", errMlody:"velm ist ab 16 Jahren", errWiele:"Zu viele Versuche. Warte kurz und versuche es erneut.", zgReg:"Ich akzeptiere die {r} und die {p}.", zgRegL:"Nutzungsbedingungen", zgPolL:"Datenschutzerklärung", zgZdr:"Ich bin einverstanden, dass velm meine Gesundheitsdaten (Schlaf, Befinden, Herzfrequenz, Schmerzen, Verletzungen) für mein Training verarbeitet, auch über den KI-Anbieter Anthropic in den USA.", zgZdrH:"Freiwillig, du kannst das unter Optionen widerrufen. Ohne diese Einwilligung funktionieren Plan und Coach, aber ohne Morgen-Check-in, Physio und Uhrdaten.", errZgoda:"Akzeptiere die Nutzungsbedingungen, um ein Konto zu erstellen", zgInjT:"Verletzung speichern?", zgInjS:"Eine Verletzung gehört zu den Gesundheitsdaten. Physio und Coach können sie nur mit deiner Einwilligung berücksichtigen. Du kannst sie unter Optionen widerrufen.", zgInjY:"Ich stimme zu", zgInjYs:"Im nächsten Schritt beschreibst du die Verletzung", zgInjN:"Nicht speichern", zgInjNs:"Wir planen wie nach einer normalen Pause", errServerCode:'Serverfehler ({code})' }
+        errOffline:'Server nicht erreichbar ({err}). Prüfe dein Internet und versuche es erneut.', errUnknown:'unbekannter Fehler', errDob:"Gib dein vollständiges Geburtsdatum an", errMlody:"velm ist ab 16 Jahren", errWiele:"Zu viele Versuche. Warte kurz und versuche es erneut.", zgReg:"Ich akzeptiere die {r} und die {p}.", zgRegL:"Nutzungsbedingungen", zgPolL:"Datenschutzerklärung", zgZdr:"Ich bin einverstanden, dass velm meine Gesundheitsdaten (Schlaf, Befinden, Herzfrequenz, Schmerzen, Verletzungen) für mein Training verarbeitet, auch über den KI-Anbieter Anthropic in den USA.", zgZdrH:"Freiwillig, du kannst das in den Einstellungen widerrufen. Ohne diese Einwilligung funktionieren Plan und Coach, aber ohne Morgen-Check-in, Physio und Uhrdaten.", errZgoda:"Akzeptiere die Nutzungsbedingungen, um ein Konto zu erstellen", zgInjT:"Verletzung speichern?", zgInjS:"Eine Verletzung gehört zu den Gesundheitsdaten. Physio und Coach können sie nur mit deiner Einwilligung berücksichtigen. Du kannst sie in den Einstellungen widerrufen.", zgInjY:"Ich stimme zu", zgInjYs:"Im nächsten Schritt beschreibst du die Verletzung", zgInjN:"Nicht speichern", zgInjNs:"Wir planen wie nach einer normalen Pause", errServerCode:'Serverfehler ({code})' }
 };
 function _authT() {
   const at = AUTH_T[S.data.language] || AUTH_T.en, tag = document.querySelector('.auth-tag');
@@ -2932,15 +2932,26 @@ function _apiErr(data, fallbackKey) {
   return (S.data.language === 'pl' && data && data.error) || tr[fallbackKey];
 }
 
+/** Pole z podpisem nad nim. Podpis w środku pola znikał po pierwszej literze. */
+function _authPole(id, podpis, typ, ac, enter, pod = '') {
+  const t = _authT(), haslo = typ === 'password';
+  return `<label class="auth-pole" for="${id}">${podpis}</label>
+    <div class="auth-wrap"><input class="auth-inp${haslo ? ' z-okiem' : ''}" id="${id}" type="${typ}" autocomplete="${ac}"${typ === 'email' ? ' inputmode="email" autocapitalize="none"' : ''} onkeydown="if(event.key==='Enter'){event.preventDefault();${enter}}"/>${haslo ? `<button type="button" class="auth-oko" aria-pressed="false" onclick="_pokazHaslo('${id}',this)">${t.show}</button>` : ''}</div>${pod ? `<small class="auth-pod">${pod}</small>` : ''}`;
+}
+function _pokazHaslo(id, btn) {
+  const p = document.getElementById(id), t = _authT(), widac = p.type === 'password';
+  p.type = widac ? 'text' : 'password';
+  btn.textContent = widac ? t.hide : t.show;
+  btn.setAttribute('aria-pressed', String(widac));
+}
+
 function _renderAuthChoice() {
   const t = _authT();
   document.getElementById('auth-card').innerHTML = `
-    <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;color:#111;margin-bottom:6px;">${t.title}</h2>
-    <p style="font-size:13px;color:#5C6B85;line-height:1.5;margin-bottom:22px;">${t.subtitle}</p>
-    <div style="display:flex;flex-direction:column;gap:12px;">
-      <button class="btn-p" onclick="showRegisterForm()">${t.create}</button>
-      <button onclick="showLoginForm()" style="width:100%;padding:17px;border-radius:99px;border:1.5px solid #D8D2C4;background:transparent;color:#111;font-family:var(--font);font-size:16px;font-weight:600;cursor:pointer;transition:all .18s;">${t.haveAccount}</button>
-    </div>`;
+    <h2>${t.title}</h2>
+    <p>${t.subtitle}</p>
+    <button class="btn-p" onclick="showRegisterForm()">${t.create}</button>
+    <button class="auth-drugi" onclick="showLoginForm()">${t.haveAccount}</button>`;
 }
 
 // Regulamin i polityka istnieją po polsku i po angielsku. Reszta języków dostaje angielski.
@@ -2953,18 +2964,20 @@ function _zgodaRegulaminHtml(t) {
 function showRegisterForm() {
   const t = _authT();
   document.getElementById('auth-card').innerHTML = `
-    <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;color:#111;margin-bottom:6px;">${t.regTitle}</h2>
-    <p style="font-size:13px;color:#5C6B85;line-height:1.5;margin-bottom:22px;">${t.regSubtitle}</p>
-    <input class="auth-inp" id="reg-name" type="text" placeholder="${t.namePh}" autocomplete="name" onkeydown="if(event.key==='Enter')document.getElementById('reg-email').focus()"/>
-    <input class="auth-inp" id="reg-email" type="email" placeholder="${t.emailPh}" autocomplete="email" onkeydown="if(event.key==='Enter')document.getElementById('reg-pwd').focus()"/>
-    <input class="auth-inp" id="reg-pwd" type="password" placeholder="${t.pwdPh}" autocomplete="new-password" onkeydown="if(event.key==='Enter')document.getElementById('reg-pwd2').focus()"/>
-    <input class="auth-inp" id="reg-pwd2" type="password" placeholder="${t.pwd2Ph}" autocomplete="new-password" onkeydown="if(event.key==='Enter')_confirmRegister()"/>
+    <h2>${t.regTitle}</h2>
+    <p>${t.regSubtitle}</p>
+    ${_authPole('reg-name', t.lName, 'text', 'given-name', "document.getElementById('reg-email').focus()")}
+    ${_authPole('reg-email', t.lEmail, 'email', 'email', "document.getElementById('reg-pwd').focus()")}
+    ${_authPole('reg-pwd', t.lPwd, 'password', 'new-password', '_confirmRegister()', t.pwdHint)}
+    <div class="auth-zgody">
     <label class="auth-zg"><input type="checkbox" id="reg-terms" ${S.data.consents?.terms ? 'checked' : ''}><span>${_zgodaRegulaminHtml(t)}</span></label>
     <label class="auth-zg"><input type="checkbox" id="reg-health" ${S.data.consents?.health ? 'checked' : ''}><span>${t.zgZdr}<small>${t.zgZdrH}</small></span></label>
-    <button class="btn-p" id="reg-btn" onclick="_confirmRegister()" style="margin-top:4px;">${t.next}</button>
-    <div class="auth-err" id="reg-err"></div>
-    <span class="auth-link" onclick="_renderAuthChoice()">${t.back}</span>`;
-  document.getElementById('reg-name').focus();
+    </div>
+    <div class="auth-err" id="reg-err" role="alert"></div>
+    <button class="btn-p" id="reg-btn" onclick="_confirmRegister()">${t.next}</button>
+    <button class="auth-link" onclick="showLoginForm()">${t.haveAccount}</button>`;
+  if (S.data.name) document.getElementById('reg-name').value = S.data.name;
+  if (S.data.email) document.getElementById('reg-email').value = S.data.email;
 }
 
 function _confirmRegister() {
@@ -2972,14 +2985,12 @@ function _confirmRegister() {
   const name  = document.getElementById('reg-name')?.value.trim();
   const email = document.getElementById('reg-email')?.value.trim();
   const p1    = document.getElementById('reg-pwd')?.value;
-  const p2    = document.getElementById('reg-pwd2')?.value;
   const err   = document.getElementById('reg-err');
   const btn   = document.getElementById('reg-btn');
   err.textContent = '';
   if (!name)                         { err.textContent = t.errName;  return; }
-  if (!email || !email.includes('@')) { err.textContent = t.errEmail; return; }
+  if (!/^\S+@\S+\.\S+$/.test(email || '')) { err.textContent = t.errEmail; return; }
   if (p1.length < 8) { err.textContent = t.errPwd; return; }
-  if (p1 !== p2)     { err.textContent = t.errMatch; return; }
   if (!document.getElementById('reg-terms')?.checked) { err.textContent = t.errZgoda; return; }
   btn.disabled = true;
   // Zgoda zdrowotna jest dobrowolna i nigdy nie jest zaznaczona z góry (RODO art. 7 i 9).
@@ -2995,12 +3006,12 @@ function showLoginForm() {
   document.getElementById('auth-card').innerHTML = `
     <h2>${t.loginTitle}</h2>
     <p>${t.loginSubtitle}</p>
-    <input class="auth-inp" id="li-email" type="email" placeholder="${t.emailPh}" autocomplete="email" onkeydown="if(event.key==='Enter')document.getElementById('li-pwd').focus()"/>
-    <input class="auth-inp" id="li-pwd" type="password" placeholder="${t.loginPwdPh}" autocomplete="current-password" onkeydown="if(event.key==='Enter')handleLogin()"/>
-    <button class="btn-p" id="li-btn" onclick="handleLogin()" style="margin-top:4px;">${t.loginBtn}</button>
-    <div class="auth-err" id="li-err"></div>
-    <span class="auth-link" onclick="showPasswordResetForm()" style="display:block;margin-top:6px;font-size:13px;">${t.forgot}</span>
-    <span class="auth-link" onclick="_renderAuthChoice()">${t.back}</span>`;
+    ${_authPole('li-email', t.lEmail, 'email', 'email', "document.getElementById('li-pwd').focus()")}
+    ${_authPole('li-pwd', t.lPwd, 'password', 'current-password', 'handleLogin()')}
+    <div class="auth-err" id="li-err" role="alert"></div>
+    <button class="btn-p" id="li-btn" onclick="handleLogin()">${t.loginBtn}</button>
+    <button class="auth-link" onclick="showPasswordResetForm()">${t.forgot}</button>
+    <button class="auth-link" onclick="showRegisterForm()">${t.create}</button>`;
   document.getElementById('li-email').focus();
 }
 
@@ -3009,11 +3020,11 @@ function showPasswordResetForm() {
   document.getElementById('auth-card').innerHTML = `
     <h2>${t.resetTitle}</h2>
     <p>${t.resetSubtitle}</p>
-    <input class="auth-inp" id="pr-email" type="email" placeholder="${t.emailPh}" autocomplete="email" onkeydown="if(event.key==='Enter')handlePasswordResetRequest()"/>
-    <button class="btn-p" id="pr-btn" onclick="handlePasswordResetRequest()" style="margin-top:4px;">${t.resetBtn}</button>
-    <div class="auth-err" id="pr-err"></div>
-    <div class="auth-ok" id="pr-ok" style="color:#2A7F4F;font-size:13px;line-height:1.45;margin-top:6px;display:none;"></div>
-    <span class="auth-link" onclick="showLoginForm()">${t.back}</span>`;
+    ${_authPole('pr-email', t.lEmail, 'email', 'email', 'handlePasswordResetRequest()')}
+    <div class="auth-err" id="pr-err" role="alert"></div>
+    <div class="auth-ok" id="pr-ok" role="status" style="display:none;"></div>
+    <button class="btn-p" id="pr-btn" onclick="handlePasswordResetRequest()">${t.resetBtn}</button>
+    <button class="auth-link" onclick="showLoginForm()">${t.back}</button>`;
   document.getElementById('pr-email').focus();
 }
 
