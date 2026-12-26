@@ -148,7 +148,7 @@ function _wizSteps() {
             if (id === 'dist')     return !w.dist || (w.dist === 'other' && !(_wizKm(w) >= 1));
             if (id === 'target')   return !!(w.timeGoal || '').trim() && !_wizCzas(w.timeGoal, _wizKm(w));
             if (id === 'pb')       return !w.pbNone && !!(w.pb || '').trim() && !_wizCzas(w.pb, _wizKm(w));
-            if (id === 'racedate') return !w.raceDate;
+            if (id === 'racedate') return !w.raceDate || w.raceDate <= todayStr();   // start, który już był, nie jest celem
             if (id === 'injwhat')  return !(w.injArea || '').trim();
             return false;   // reszta to karty (auto-przejście) albo pola opcjonalne
         }
@@ -240,7 +240,7 @@ function _wizSteps() {
                     break;
                 case 'racedate':
                     body = head(t('gw.q.racedate'), t('gw.q.racedate.sub')) +
-                        '<input type="date" class="ob-txt" value="' + _goalWiz.raceDate + '" oninput="_goalWiz.raceDate=this.value;_wizSyncCta()" onchange="_goalWiz.raceDate=this.value;_wizSyncCta()">';
+                        '<input type="date" class="ob-txt" min="' + toDateStr(addDays(new Date(), 1)) + '" value="' + _goalWiz.raceDate + '" oninput="_goalWiz.raceDate=this.value;_wizSyncCta()" onchange="_goalWiz.raceDate=this.value;_wizSyncCta()">';
                     break;
                 case 'target':
                     body = head(t('gw.q.target'), t('gw.q.target.sub')) +
@@ -359,12 +359,18 @@ function _wizSteps() {
             const userId = localStorage.getItem('velm_user_id');
             if (!userId || !_goalWiz || !_wizStepReady()) return;
             const w = _goalWiz;
-            const u = { goalId: w.goalId };
+            // Nowy cel zamyka stary: data startu i czas docelowy nie przechodzą dalej. Po zmianie
+            // z półmaratonu 1:45 na maraton stało „Maraton 1:45:00", a po zmianie na cel zdrowotny
+            // apka i sztab dalej odliczały dni do zawodów, których już nie ma.
+            const u = {
+                goalId: w.goalId,
+                time_race_date: null, time_race_target: null, dist_goal_date: null, distance_race_target: null, distance_race_date: null,
+                time_target_hours: null, time_target_mins: null, time_target_secs: null
+            };
             if (w.goalId === 'time') {
                 u.time_distance = w.dist;
                 if (w.dist === 'other') u.time_custom_dist = _wizWlasnyDystans(w);
                 u.time_race_date = w.raceDate; u.dist_goal_date = w.raceDate; u.time_race_target = w.raceDate;
-                u.distance_race_target = null;   // data z rejestracji, nieaktualna po zmianie celu
                 // Puste pole też zapisujemy: cel 45:00 z dziesiątki zostawał przy maratonie.
                 const c = _wizCzas(w.timeGoal, _wizKm(w));
                 u.time_target_hours = c ? c.h : null; u.time_target_mins = c ? c.m : null; u.time_target_secs = c ? c.s : null;
@@ -379,7 +385,7 @@ function _wizSteps() {
                 // pod start, którego zawodnik właśnie się wyrzekł.
                 const start = (w.hasRace && w.raceDate) ? w.raceDate : null;
                 u.dist_goal_date = start; u.time_race_target = start; u.time_race_date = start;
-                u.distance_race_target = null;
+                u.distance_time_none = true;   // ten ekran nie pyta o czas na dystansie
                 _wizApplyPb(u, w, 'distance');
             } else if (w.goalId === 'health') {
                 u.health_focus = w.healthFocus;
@@ -402,8 +408,11 @@ function _wizSteps() {
                 const res = await authFetch(`${API_BASE}/api/user/${userId}/goal`, { method: 'PUT', headers: authHeaders(), body: JSON.stringify(u) });
                 const data = await res.json();
                 if (data.success) {
-                    showVelmToast(t('gw.saved'), false);
-                    setTimeout(() => { loadSettings(); openSettingsPane('cel'); }, 900);
+                    if (data.onboarding_data) window._userOnb = data.onboarding_data;
+                    showVelmToast(t(currentUserPremium ? 'gw.saved' : 'gw.saved.free'), false);
+                    // Plan pod stary cel potrafił zostać jeszcze sześć dni: interwały po zgłoszeniu
+                    // powrotu po kontuzji. Pytamy od razu, zawodnik decyduje.
+                    setTimeout(() => { loadSettings(); openSettingsPane('cel'); if (currentUserPremium) showNaradaConfirm(); }, 900);
                 } else {
                     showVelmToast(apiErr(data, 'gw.saveerr'), true);
                 }

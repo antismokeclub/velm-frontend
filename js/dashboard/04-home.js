@@ -34,7 +34,6 @@
             percent = Math.max(0, Math.min(100, Math.round(percent)));
 
             const ticker = document.getElementById('readiness-ticker');
-            const statusEl = document.getElementById('readiness-status');
             const liquidEl = document.querySelector('.liquid');
             const root = document.documentElement;
 
@@ -42,25 +41,17 @@
             const unitEl = ticker?.parentElement?.querySelector('.rolling-unit');
             if (unitEl) unitEl.style.display = '';
 
-            let color, status;
+            let color;
 
             // 3-Tier matte color system
-            if (percent >= 70) {
-                color = '#6B8F71'; // szałwiowy zielony
-                status = 'Wysoka';
-            } else if (percent >= 40) {
-                color = '#C4A35A'; // ochra
-                status = 'Umiarkowana';
-            } else {
-                color = '#C07264'; // ceglany
-                status = 'Niska';
-            }
+            if (percent >= 70) color = '#6B8F71'; // szałwiowy zielony
+            else if (percent >= 40) color = '#C4A35A'; // ochra
+            else color = '#C07264'; // ceglany
 
             if (ticker) {
                 ticker.setAttribute('data-value', percent);
                 initPremiumCounter(ticker);
             }
-            if (statusEl) statusEl.innerText = status;
             root.style.setProperty('--liquid-color', color);
 
             if (liquidEl) {
@@ -189,9 +180,9 @@
                 contentEl.style.display = 'flex';
                 contentEl.style.height = '300px';
                 contentEl.innerHTML = `
-                    <div style="opacity:0.55;margin-bottom:14px;color:#fff;">${velmIkona('wkrotce', 30)}</div>
-                    <div style="color:#fff;font-weight:600;font-size:16px;margin-bottom:6px;">${t('empty.soon.title')}</div>
-                    <div style="color:rgba(255,255,255,0.65);font-size:13px;text-align:center;max-width:260px;line-height:1.5;">${metric === 'xp' ? t('metric.xp.soon') : t('empty.soon.desc')}</div>
+                    <div style="opacity:0.55;margin-bottom:14px;color:#1A1A1A;">${velmIkona('wkrotce', 30)}</div>
+                    <div style="color:#1A1A1A;font-weight:600;font-size:16px;margin-bottom:6px;">${t('empty.soon.title')}</div>
+                    <div style="color:#6B6B6B;font-size:13px;text-align:center;max-width:260px;line-height:1.5;">${metric === 'xp' ? t('metric.xp.soon') : t('empty.soon.desc')}</div>
                 `;
             }
 
@@ -236,13 +227,13 @@
                 // Własne SVG, nie emotka — velm nigdzie nie używa systemowych emoji,
                 // bo wyglądają inaczej na każdym telefonie i psują spójność.
                 container.innerHTML = `
-                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.45)"
+                    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C4BFB4"
                          stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="margin-bottom:12px;">
                         <path d="M3 3v16a2 2 0 0 0 2 2h16"></path>
                         <path d="M7 15l3.5-4 3 3L20 7"></path>
                     </svg>
-                    <div style="color:#fff;font-weight:600;font-size:15px;margin-bottom:4px;">${t('chart.nodata')}</div>
-                    <div style="color:rgba(255,255,255,0.6);font-size:13px;text-align:center;max-width:240px;">${t(isSleep ? 'chart.nodata.sleep' : 'chart.nodata.hr')}</div>
+                    <div style="color:#1A1A1A;font-weight:600;font-size:15px;margin-bottom:4px;">${t('chart.nodata')}</div>
+                    <div style="color:#6B6B6B;font-size:13px;text-align:center;max-width:240px;">${t(isSleep ? 'chart.nodata.sleep' : 'chart.nodata.hr')}</div>
                 `;
                 return;
             }
@@ -268,9 +259,7 @@
                     if (pct >= 70) return '#C4A35A';
                     return '#C07264';
                 } else {
-                    if (val >= 50 && val <= 70) return '#6B8F71';
-                    if (val > 70 && val <= 85) return '#C4A35A';
-                    return '#C07264';
+                    return _kolorTetna(val);
                 }
             };
 
@@ -409,8 +398,8 @@
             const fillPct = isSleep ? Math.min((data[lastIdx]/9)*100,100) : Math.min((data[lastIdx]/100)*100,100);
             setTimeout(() => {
                 const l = document.getElementById('summary-liquid-layer');
-                const bg   = isSleep ? 'rgba(123,152,176,0.28)' : _statusColor(fillPct);
-                const solid = isSleep ? '#7B98B0' : _statusColorSolid(fillPct);
+                const solid = isSleep ? '#7B98B0' : _kolorTetna(data[lastIdx]);
+                const bg   = isSleep ? 'rgba(123,152,176,0.28)' : solid + '47';
                 if (l) { l.style.height = fillPct+'%'; l.style.background = bg; }
                 document.querySelectorAll('.summary-wave-container').forEach(el => el.style.fill = solid);
             }, 100);
@@ -424,16 +413,9 @@
             }
         }
 
-        function _statusColor(pct) {
-            if (pct >= 85) return 'rgba(107,143,113,0.28)';
-            if (pct >= 60) return 'rgba(196,163,90,0.28)';
-            return 'rgba(192,114,100,0.28)';
-        }
-        function _statusColorSolid(pct) {
-            if (pct >= 85) return '#6B8F71';
-            if (pct >= 60) return '#C4A35A';
-            return '#C07264';
-        }
+        // Tętno spoczynkowe: niższe znaczy lepiej. Szło przez progi „im więcej, tym lepiej",
+        // więc 48 u wytrenowanego biegacza świeciło na czerwono, a 90 na zielono.
+        function _kolorTetna(bpm) { return bpm <= 65 ? '#6B8F71' : bpm <= 80 ? '#C4A35A' : '#C07264'; }
 
         function selectChartDay(index) {
             if (!currentChartData) return;
@@ -462,8 +444,8 @@
             const liquidLayer = document.getElementById('summary-liquid-layer');
             if (liquidLayer) {
                 const fillPercent = isSleep ? Math.min((val / 9) * 100, 100) : Math.min((val / 100) * 100, 100);
-                const bg    = isSleep ? 'rgba(123,152,176,0.28)' : _statusColor(fillPercent);
-                const solid = isSleep ? '#7B98B0' : _statusColorSolid(fillPercent);
+                const solid = isSleep ? '#7B98B0' : _kolorTetna(val);
+                const bg    = isSleep ? 'rgba(123,152,176,0.28)' : solid + '47';   // 28% krycia
                 gsap.to(liquidLayer, { height: fillPercent + '%', backgroundColor: bg, duration: 1, ease: "power2.out" });
                 document.querySelectorAll('.summary-wave-container').forEach(el => el.style.fill = solid);
             }
@@ -483,17 +465,21 @@
             let days = _dayNamesShort();
             let values = [];
 
-            // Fetch readiness data from API
+            // 90 dni naraz: pasek dni bierze ostatnie 7, a średnie liczą się z prawdziwych wpisów
+            let wpisy = [];
             try {
-                const response = await authFetch(`${API_BASE}/api/health/${currentUserId}?type=readiness&days=7`, { headers: authHeaders() });
+                const response = await authFetch(`${API_BASE}/api/health/${currentUserId}?type=readiness&days=90`, { headers: authHeaders() });
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 const result = await response.json();
 
                 if (result.metrics && result.metrics.length > 0) {
-                    values = result.metrics.map(m => Math.round(m.value));
+                    const odDnia = n => toDateStr(addDays(new Date(), 1 - n));
+                    wpisy = result.metrics.filter(m => m.metric_date <= todayStr());
+                    const tydzien = wpisy.filter(m => m.metric_date >= odDnia(7));
+                    values = tydzien.map(m => Math.round(m.value));
                     const _dn = _dayNamesShort();          // 0 = poniedziałek
                     const plDays = [_dn[6], _dn[0], _dn[1], _dn[2], _dn[3], _dn[4], _dn[5]];   // getDay(): 0 = niedziela
-                    days = result.metrics.map(m => {
+                    days = tydzien.map(m => {
                         const d = new Date(m.metric_date + 'T12:00:00');
                         return plDays[d.getDay()];
                     });
@@ -510,9 +496,9 @@
                 container.style.justifyContent = 'center';
                 container.style.height = '320px';
                 container.innerHTML = `
-                    <div style="opacity:0.55;margin-bottom:12px;color:#fff;">${velmIkona('checkin', 28)}</div>
-                    <div style="color:#fff;font-weight:600;font-size:16px;margin-bottom:6px;">${t('home.readiness.empty.title')}</div>
-                    <div style="color:rgba(255,255,255,0.65);font-size:13px;text-align:center;max-width:260px;">${t('home.readiness.empty.desc')}</div>
+                    <div style="opacity:0.55;margin-bottom:12px;color:#1A1A1A;">${velmIkona('checkin', 28)}</div>
+                    <div style="color:#1A1A1A;font-weight:600;font-size:16px;margin-bottom:6px;">${t('home.readiness.empty.title')}</div>
+                    <div style="color:#6B6B6B;font-size:13px;text-align:center;max-width:260px;">${t('home.readiness.empty.desc')}</div>
                 `;
                 return;
             }
@@ -530,11 +516,17 @@
             };
 
             // Calculate averages from data
-            const weekAvg = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+            // Prawdziwe średnie z check-inów. „Miesiąc" był tygodniem × 0,95, a „Rok" × 1,04.
+            // Gdy wpisów jest za mało, żeby nazwać to miesiącem albo kwartałem, stoi „—".
+            const srednia = (dni, minWpisow) => {
+                const od = toDateStr(addDays(new Date(), 1 - dni));
+                const w = wpisy.filter(m => m.metric_date >= od).map(m => m.value);
+                return w.length >= minWpisow ? Math.round(w.reduce((a, b) => a + b, 0) / w.length) : null;
+            };
             const averages = [
-                { label: t('cal.week'), val: weekAvg, key: 'week' },
-                { label: t('cal.month'), val: Math.round(weekAvg * 0.95), key: 'month' },
-                { label: t('home.avg.year'), val: Math.round(weekAvg * 1.04), key: 'year' }
+                { label: t('cal.week'), val: srednia(7, 1), key: 'week' },
+                { label: t('cal.month'), val: srednia(30, 10), key: 'month' },
+                { label: t('home.avg.quarter'), val: srednia(90, 40), key: 'quarter' }
             ];
 
             let html = `
@@ -590,9 +582,9 @@
                                             <div style="position:absolute;bottom:50%;left:8px;right:8px;height:1px;background:rgba(0,0,0,0.08);z-index:3;"></div>
                                             <div style="position:absolute;bottom:25%;left:8px;right:8px;height:1px;background:rgba(0,0,0,0.08);z-index:3;"></div>
                                             <!-- Fill — kolor zależny od wartości -->
-                                            <div style="position:absolute;bottom:0;left:0;right:0;height:${avg.val}%;background:${avg.val>=70?'#6B8F71':avg.val>=40?'#C4A35A':'#C07264'};opacity:0.9;transition:height 1.2s cubic-bezier(0.22,1,0.36,1);"></div>
+                                            <div style="position:absolute;bottom:0;left:0;right:0;height:${avg.val ?? 0}%;background:${avg.val>=70?'#6B8F71':avg.val>=40?'#C4A35A':'#C07264'};opacity:0.9;transition:height 1.2s cubic-bezier(0.22,1,0.36,1);"></div>
                                             <!-- Value -->
-                                            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:900;color:#1A1A1A;text-shadow:none;z-index:5;white-space:nowrap;">${avg.val}%</div>
+                                            <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:14px;font-weight:900;color:#1A1A1A;text-shadow:none;z-index:5;white-space:nowrap;">${avg.val == null ? '—' : avg.val + '%'}</div>
                                         </div>
                                     </div>
                                     <span class="average-label">${avg.label}</span>

@@ -776,7 +776,6 @@
         let _chatHistoryLoaded = {};
         let _settingsSelectedDays = [];
         let _settingsLang = 'pl';
-        let _settingsUnit = 'km';
         // Baza trzyma selectedDays jako angielskie NAZWY dni (["Monday",...]) — onboarding
         // (index.html WDAYS) i plan-gen tak zapisują. UI ustawień działa na indeksach 0-6
         // (0=Pn). Konwertujemy w obie strony, inaczej dni się nie zaznaczają ani nie zapisują.
