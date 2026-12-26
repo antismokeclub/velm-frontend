@@ -217,18 +217,21 @@
         // Jedno zapytanie do /api/lab zamiast czterech do /api/health: gotowość, sen, tętno
         // i prognoza mają na Domu i w Laboratorium te same liczby, bo to te same dane.
         let _labKiedy = 0;
-        async function loadHomeForma(odNowa) {
+        /** `skok`: zawodnik właśnie coś zapisał, więc pokazujemy, jak zmieniła się Dyscyplina. 'wstecz' = dopisał miniony dzień. */
+        async function loadHomeForma(odNowa, skok) {
             if (!currentUserId) return;
             if (!odNowa && window._lab && Date.now() - _labKiedy < 60000) return _rysujForme(window._lab);
             try {
-                const d = await apiFetch('/api/lab/' + currentUserId);
+                const przed = window._lab?.dyscyplina?.wynik, d = await apiFetch('/api/lab/' + currentUserId);
                 window._lab = d; _labKiedy = Date.now();
                 _rysujForme(d);
+                if (skok) _dysSkok(przed, d.dyscyplina, skok !== 'wstecz');
+                if (odNowa && document.getElementById('view-charts')?.classList.contains('active')) loadLab();
             } catch (e) { console.error('loadHomeForma:', e?.message || e); }
         }
 
         const KOLOR_FORMY = s => (s >= 70 ? '#4A6B50' : s >= 45 ? '#8A6A1F' : '#A4513F');
-        const senTxt = h => { const m = Math.round(Number(h) * 12) * 5; return Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + (m % 60) + ' min' : ''); };   // do 5 minut, jak w check-inie
+        const senTxt = h => { const m = Math.round(Number(h) * 12) * 5; return Math.floor(m / 60) + '\u00a0h' + (m % 60 ? ' ' + (m % 60) + '\u00a0min' : ''); };   // do 5 minut, jak w check-inie
 
         /** Dlaczego gotowość jest taka: dwa, trzy krótkie zdania z prawdziwych danych. */
         function powodyGotowosci(r) {
@@ -259,6 +262,7 @@
 
         function _rysujForme(d) {
             const el = document.getElementById('home-ready'), r = d?.readiness;
+            _dysPasekDomu(d?.dyscyplina);
             if (el) {
                 const swieze = r && r.date === todayStr();
                 if (swieze) {

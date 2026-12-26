@@ -70,12 +70,3 @@
             updateStatsToggle();
             renderStats();
         }
-
-        // ── LABORATORIUM — wskaźniki + widoczna analiza AI ───────
-        // Pierścień 0-100, ten sam wzorzec co karta "Sen" na Dom (SVG stroke-dasharray,
-        // transform="rotate(-90 cx cy)" jako atrybut SVG a NIE css transform — css
-        // transform-origin na inline SVG bywa różny między silnikami przeglądarek).
-        // Pierścień renderuje się PUSTY (offset = pełny obwód, liczba "0") — realną
-        // wartość dokłada _labAnimateRing() po wstawieniu do DOM, żeby wypełnienie
-        // faktycznie się animowało (statyczny SVG od razu z gotowym offsetem nie ma
-        // czego animować, bo przeglądarka nigdy nie widzi stanu "przed").

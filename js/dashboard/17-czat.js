@@ -252,7 +252,7 @@
         // i przez chwilę oglądał stary tydzień.
         function _planZmienionyWCzacie() {
             if (typeof calendarPlan !== 'undefined') calendarPlan = null;
-            try { loadTodayCard(); loadPlanChanges(); } catch (e) { console.error('plan po czacie:', e?.message || e); }
+            try { loadTodayCard(); loadPlanChanges(); loadHomeForma(true); } catch (e) { console.error('plan po czacie:', e?.message || e); }
         }
 
         // ── KARTA „ZMIENIĆ PLAN?" ─────────────────────────────────────────────
